@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R11 2184 종료, 정밀 화면 대조 9장 차이로 실패 유지. R8과는 30장 일치, AA 42장 확인. 22:15 KST astra92/a011-r11-enhanced-tuner-2185.out·err 시작, 중복 실행 금지.
+
 - R11 이후 USB 버전 기한 수정 21d93b8c… 별도 ARM 대조 통과. 22:08 KST R11 개선형 가상 CE 2184 시작. astra92/a011-r11-enhanced-controls-2184.out·err 및 astra62/mtls89renderFooter174x2184 확인. 중복 부팅 금지.
 
 - R11 개선형 설치 후 지도 26M 후방 2.2723초, 검정 4회, 첫 8쌍·23,223픽셀·복귀 통과. CAMERA.md 참조. USB 버전 응답 반환 기한 비교는 astra92/a011-r11-usb-limit.out·err.

@@ -50,6 +50,15 @@ class Samples(unittest.TestCase):
         self.r['surfaces'][-1]['sha256']='123'
         with self.assertRaises(AssertionError):self.check()
 
+    def test_r11_requires_late_frames_and_shutdown(self):
+        from check_a011_motion import R11
+        for changed in (dict(video=30),dict(navi=dict(same_session=False)),
+                        dict(goodbye=False),dict(exit_seen=False)):
+            row=dict(self.r,video=42,navi=dict(same_session=True),goodbye=True,exit_seen=True)
+            row.update(changed)
+            with self.assertRaisesRegex(ValueError,'incomplete R11'):
+                timeline(R11,'2184',self.ref,row,self.clock,'example')
+
     def test_ack_is_not_an_image(self):
         for key,value in (('tick',17),('x',0),('sha256','100'),('ok',False),('n',1)):
             with self.subTest(key=key):

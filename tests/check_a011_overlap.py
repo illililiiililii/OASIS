@@ -9,7 +9,7 @@ from check89_closed import marked_windows,spectral
 from check199_capture import capture,ROW
 from check_a011_motion import R6,ROOT,TAGS,TRIALS,frames,inspect
 from check_a011_tuner import TAG
-from check_a011_controls import receipts,summary,R8,IDLE_R8
+from check_a011_controls import receipts,summary,R8,IDLE_R8,R11
 from check_a011_handoff import reference
 
 
@@ -61,6 +61,7 @@ def split_gap(folder,r,start,end):
 
 
 def pair(version):
+    if version==R11:return (TRIALS[R11][1],)
     if version==R8:return TRIALS[R8][1],IDLE_R8
     if version==R6:return TRIALS[R6][1:]
     raise ValueError('verified menu pair required')
@@ -69,7 +70,10 @@ def pair(version):
 def trial(number,ref,version=R6):
     assert number in pair(version)
     controls=number==TRIALS[version][1]
-    control_key='r6-2134-compare' if version==R6 else 'r8-2154-compare'
+    control_key={R6:'r6-2134-compare',R8:'r8-2154-compare',R11:'r11-2184-compare'}[version]
+    if version==R11:
+        menu=reference(control_key)
+        assert controls and not menu['exact_screen_pass'] and menu['identical_to_2154']==30
     tuner_key='r6-tuner' if version==R6 else 'r8-tuner'
     folder=ROOT/((TAGS[64] if controls else TAG)+number)
     assert folder.resolve(strict=True)==folder
@@ -120,8 +124,17 @@ def trial(number,ref,version=R6):
 
 
 if __name__=='__main__':
-    if not __debug__ or sys.argv[1:] not in ([],['--r8']):raise ValueError('saved R6 or R8 observations only')
-    version=R8 if sys.argv[1:] else R6
+    choices={():R6,('--r8',):R8,('--r11-menu',):R11}
+    if not __debug__ or tuple(sys.argv[1:]) not in choices:raise ValueError('saved observations only')
+    version=choices[tuple(sys.argv[1:])]
     ref=list(frames())
-    print(json.dumps(dict(physical=False,synthetic=True,clock='guest DMA transfer ticks',
-                          cases=[trial(k,ref,version) for k in pair(version)]),indent=2,allow_nan=False))
+    result=dict(physical=False,synthetic=True,clock='guest DMA transfer ticks',
+                cases=[trial(k,ref,version) for k in pair(version)])
+    if version==R11:
+        from check_a011_rejoin_gap import measure
+        row,=result['cases']
+        folder=ROOT/(TAGS[64]+row['trial'])
+        raw=(folder/'closed89.json').read_bytes()
+        assert sha256(raw).hexdigest()==row['closed']==reference('r11-2184-compare')['motion']['receipt']
+        result.update(exact_screen_pass=False,rejoin=measure(folder,json.loads(raw)))
+    print(json.dumps(result,indent=2,allow_nan=False))

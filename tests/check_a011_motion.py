@@ -2,7 +2,7 @@
 from hashlib import sha256
 import json
 import sys
-from check_a011_controls import R4,R6,R8,TRIALS,receipts,summary
+from check_a011_controls import R4,R6,R8,R11,TRIALS,receipts,summary
 from check194_route import ROOT,TAGS,frames
 
 
@@ -18,9 +18,12 @@ def inspect(version,ref):
 
 
 def timeline(version,number,ref,r,clock,pin):
-    if not __debug__ or (version,number) not in [(v,TRIALS[v][1]) for v in (R4,R6,R8)]:
+    if not __debug__ or (version,number) not in [(v,TRIALS[v][1]) for v in (R4,R6,R8,R11)]:
         raise ValueError('matched menu recording required')
     assert r['tls'] and r['media'] and clock['tick_hz']==32768 and not clock['terminal_time_error']
+    if version==R11:
+        if r['video']!=42 or not r['navi']['same_session'] or not r['goodbye'] or not r['exit_seen']:
+            raise ValueError('incomplete R11 session or return')
     assert r['audio_sent']==66 and r['guide']==12 and r['capture']['source']=='dma'
     before,=[q for q in r['navi']['events'] if q['name']=='before']
     assert before['video']==30 and before['parks']==before['returns']==0
@@ -80,8 +83,9 @@ def timeline(version,number,ref,r,clock,pin):
 
 
 if __name__=='__main__':
-    if not __debug__ or sys.argv[1:] not in ([],['--r6']):
+    if not __debug__ or sys.argv[1:] not in ([],['--r6'],['--r11']):
         raise ValueError('only fixed menu recordings')
     ref=list(frames())
     assert len(ref)==42
-    print(json.dumps([inspect(v,ref) for v in ((R4,R6) if sys.argv[1:] else (R4,))],indent=2))
+    versions={(): (R4,),('--r6',):(R4,R6),('--r11',):(R8,R11)}
+    print(json.dumps([inspect(v,ref) for v in versions[tuple(sys.argv[1:])]],indent=2))
