@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- [R5 ARM 통합 회귀](research/gd13my-hardware-acceleration/oasis91/AUDIO.md) 완료. R4 설치본 2114는 별도 시험 중.
+
 - 12시 07분 · [R4 개선형 정상 설치와 USB 없는 부팅 확인](research/gd13my-hardware-acceleration/oasis91/READY.md). 설정 2114 시작. R5 양형 검산 완료.
 
 - 12시 04분 · [A011-R5 양형 통합 및 복원본 재검산](research/gd13my-hardware-acceleration/oasis91/READY.md). [첫 안내 도중 출력 거절 시 터치 처리 분리](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R4 콜드부팅 PID 36992.
