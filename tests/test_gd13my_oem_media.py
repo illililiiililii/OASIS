@@ -518,6 +518,26 @@ class OemMediaRunTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'outside the original partition'):
                 read_recovery_series([second, first], table(20), 50)
 
+    def test_menu_and_disk_both_required_without_moving_first_picture_tick(self):
+        run = OemMediaRun.__new__(OemMediaRun)
+        run.stock_menu = {'consent_tap': 30, 'menu': 40}
+        run.uart = Mock(output=NAVIGATION_MENU_ACK + b'\nCShotMngr::CreateShot(24)')
+        run.display = Mock()
+        run.display.scanout_matches.side_effect = [True, False, True]
+        run.cold_menu_confirmed = Mock(side_effect=[False, True])
+        run.clock_ticks = Mock(side_effect=[50, 70, 100])
+        run.closing = Event()
+        with patch.object(WindowedRun, 'publish_frame'):
+            run.publish_frame()
+            self.assertFalse(run.closing.is_set())
+            run.publish_frame()
+            self.assertFalse(run.closing.is_set())
+            run.publish_frame()
+            self.assertTrue(run.closing.is_set())
+        self.assertEqual(run.stock_menu['menu_rendered'], 50)
+        self.assertEqual(run.cold_menu_confirmed.call_count, 2)
+        run.cold_menu_confirmed.assert_called_with(100)
+
     def test_menu_event_without_menu_pixels_does_not_finish(self):
         run = OemMediaRun.__new__(OemMediaRun)
         run.stock_menu = {'consent_tap': 30, 'menu': 40}

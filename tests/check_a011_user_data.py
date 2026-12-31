@@ -95,6 +95,11 @@ def run(version,side,cycle='cycle1',repeat=None):
                 data[offset:offset+512]=sector
             overlays.update(user)
             owned=settings(data)
+            if cycle=='cycle2' and phase in ('install-cold','restore-cold'):
+                from check_a011_cold_settle import validate
+                report=root/phase/'report.json'
+                assert report.resolve(strict=True)==report
+                validate(json.loads(report.read_bytes())['stock_menu'],sha256(data).hexdigest())
             with mount(image,parts,overlays,2) as fs:
                 assert verify_allocation(fs,list(fs.walk.files('/')),USER)==owned
                 now=read_files(fs)

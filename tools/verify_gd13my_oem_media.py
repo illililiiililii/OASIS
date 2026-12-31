@@ -113,6 +113,9 @@ class OemMediaRun(WindowedRun):
         staging.write_bytes(scanout_png(*self.last_frame_size, self.last_frame))
         staging.replace(live)
 
+    def cold_menu_confirmed(self, ticks):
+        return True
+
     def publish_frame(self):
         super().publish_frame()
         if self.stock_menu is None:
@@ -133,8 +136,9 @@ class OemMediaRun(WindowedRun):
                 marks.setdefault('menu_event', ticks)
                 if any(self.display.scanout_matches(800, 480, ref)
                        for ref in (STOCK_MENU_PIXELS, *EXTRA_STOCK_MENU_PIXELS)):
-                    marks['menu_rendered'] = ticks
-                    self.closing.set()
+                    marks.setdefault('menu_rendered', ticks)
+                    if self.cold_menu_confirmed(ticks):
+                        self.closing.set()
             elif 'menu_retry' not in marks and monotonic() - self.menu_at >= 8:
                 self.send_panel_command(['menu'])
                 marks['menu_retry'] = ticks

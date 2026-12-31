@@ -1,0 +1,32 @@
+{
+  "version": "A011-R13",
+  "cycle": 2,
+  "physical": false,
+  "accepted": false,
+  "previous_receipt": "eda23d1731514c0b76099e99d802605beb0a1952e8031f5f53c73c4c0e8efeaa",
+  "rejected_journal": "e79463ab3be32cdda959e404bf764cfd7987d3be04bd64707d3abc8668be0974",
+  "rejected_report": "b93deb76ec564e7e53655f9f95e9509297be8c7f01622254f879405b9fc7e801",
+  "menu": "59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb",
+  "menu_rendered": 16707974,
+  "writes": {
+    "started": 3208,
+    "completed": 3208
+  },
+  "overlay": [
+    0,
+    0,
+    873
+  ],
+  "initial_settings": "ffbc61b6a888e597032387af29650969a75d80f44995ba61ee0a8381340d87ed",
+  "final_settings": "f3ba2511f193b995a4db106507b6915836b3e19c3e68e49613f0de20016d269e",
+  "other_settings_unchanged": 17,
+  "invalid": {
+    "file": "/drfish/ergpsres.log",
+    "head": 1307,
+    "size": 83,
+    "fat_entries": [
+      0,
+      0
+    ]
+  }
+}

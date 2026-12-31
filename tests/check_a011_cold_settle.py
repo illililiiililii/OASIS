@@ -1,0 +1,105 @@
+"""Volatile R13 repeat only. Keep the original menu sample and wait for a coherent user volume."""
+from hashlib import sha256
+from pathlib import Path
+from struct import unpack_from
+import runpy
+import sys
+
+from check_a011_user_data import settings
+
+BASE=7997438
+COUNT=131072
+QUIET=1024
+BOUND=5*32768
+
+
+def disk3(card):
+    """Read the same seed and completed writes without disturbing the guest's next read."""
+    src=card.image
+    pos=src.position
+    try:
+        src.seek(0)
+        mbr=src.read(512)
+        first,n=unpack_from('<II',mbr,446+32+8)
+        if first+card.first_lba!=BASE or n!=COUNT or mbr[510:]!=b'\x55\xaa':
+            raise ValueError('unexpected DiskA3')
+        src.seek(first*512)
+        data=bytearray(src.read(n*512))
+    finally:
+        src.seek(pos)
+    if len(data)!=COUNT*512:
+        raise ValueError('short settings read')
+    for overlay in (card.initial_sectors,card.overlay):
+        for lba,sector in overlay.items():
+            if not BASE<=lba<BASE+COUNT:
+                if overlay is card.overlay:
+                    raise ValueError('cold write outside settings')
+                continue
+            if len(sector)!=512:
+                raise ValueError('bad settings sector')
+            i=(lba-BASE)*512
+            data[i:i+512]=sector
+    return data
+
+
+def checkpoint(card,marks,tick):
+    elapsed=tick-marks['menu_rendered']
+    if elapsed<0 or elapsed>BOUND or card.first_backing_error is not None:
+        raise ValueError('no clean bounded cold checkpoint')
+    writes=card.write_outcomes
+    if any(n for k,n in writes.items() if k not in ('started','completed')):
+        raise ValueError('guest write error')
+    samples=marks.setdefault('settings_observations',[])
+    if (writes['started']!=writes['completed'] or card.write_lba is not None or card.write_payload):
+        return False
+    n=writes['completed']
+    prior=samples[-1] if samples else None
+    if prior and prior['writes']==n and ('owned' not in prior or tick-prior['ticks']<QUIET):
+        return False
+    data=disk3(card)
+    row=dict(ticks=tick,writes=n,sha256=sha256(data).hexdigest())
+    samples.append(row)
+    try:
+        row['owned']=settings(data)
+    except ValueError as e:
+        # Record incomplete snapshots. They can never form either accepted endpoint.
+        row['error']=str(e)
+        return False
+    if not prior or prior['writes']!=n or 'owned' not in prior:
+        return False
+    if (prior['sha256'],prior['owned'])!=(row['sha256'],row['owned']):
+        raise ValueError('untracked settings change')
+    marks['settings_confirmed']=tick
+    return True
+
+
+def validate(marks,final=None):
+    samples=marks['settings_observations']
+    a,b=samples[-2:]
+    if (not marks['menu_event']<=marks['menu_rendered']<=samples[0]['ticks'] or
+            b['ticks']!=marks['settings_confirmed'] or b['ticks']-marks['menu_rendered']>BOUND or
+            b['ticks']-a['ticks']<QUIET or a['writes']!=b['writes'] or
+            'error' in a or 'error' in b or not 0<a['owned']==b['owned'] or
+            a['sha256']!=b['sha256'] or (final is not None and b['sha256']!=final)):
+        raise ValueError('unconfirmed cold snapshot')
+
+
+def main():
+    import verify_gd13my_oem_media as bench
+    profile,menu,observer,*args=sys.argv[1:]
+    frame=Path(args[args.index('--frame')+1])
+    step={'candidate':'install-cold','rollback':'restore-cold'}[profile]
+    root=Path(__file__).resolve().parents[2]/'Workspace/astra88/A011-R13-enhanced-cycle2'
+    if (not __debug__ or frame!=root/step/'oem.png' or frame.parent.resolve(strict=True)!=frame.parent or
+            '--volatile-writes' not in args or '--without-usb' not in args or
+            args.count('--update-journal')!=(9 if step=='install-cold' else 12) or
+            '--stop-after' in args or '--usb-disk' in args):
+        raise ValueError('fixed repeat cold only')
+    class Confirmed(bench.OemMediaRun):
+        def cold_menu_confirmed(self,ticks):
+            return checkpoint(self.card,self.stock_menu,ticks)
+    bench.OemMediaRun=Confirmed
+    runpy.run_path(str(Path(__file__).resolve().parents[1]/'tools/av11_cold.py'),run_name='__main__')
+
+
+if __name__=='__main__':main()

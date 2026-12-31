@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 진행 중인 2회차 install-cold 확인. Verified·정상 종료 후 check_a011_completion 및 check_a011_user_data로 마지막 설정 관측과 저장된 저널 해시 일치 확인. 불완전한 최초 저널로 복원 진행 금지.
+
 - 2회차 install-cold 영수증 확인 후 restore-prepared 정상 메뉴 단독 실행. 콜드 이후 check_a011_completion A011-R13 install cycle2 및 check_a011_user_data A011-R13 install cycle2 <콜드 해시>. 복원 준비 뒤 check_a011_tail_plan restore에서 분리된 관리자 선행 체인 대조.
 
 - install-cold 종료 확인 및 관리자 검산 실패 분석 우선. astra92/a011-r13-cycle2-install-apply.err 보존. 최종 EXE의 실제 체인과 해시를 검증하고 복원 시 선행 계획의 연속 가정 재검토.
