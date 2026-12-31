@@ -1,0 +1,71 @@
+{
+  "version": "A011-R13",
+  "ram_trial": "2229",
+  "client": "1cb5c9f886e6bb21d92c2b30df82e04c1c274f688b9f3db672bf402571b4e1c3",
+  "physical": false,
+  "signal": {
+    "pcm_sha256": "4304ec31b22bb69c95e8435218c4bac6ffcbaeeee66e31e69628ff84d2cd30c6",
+    "frames": 140363,
+    "peak": 3475,
+    "blocks20": 146,
+    "music": 87,
+    "guide": 10,
+    "coincident": 3,
+    "first": 15,
+    "last": 143,
+    "max_unmarked_ms": 240
+  },
+  "matched_screens": 30,
+  "visits": 23,
+  "installed_driver": false,
+  "release": false,
+  "phone": false,
+  "clock": {
+    "ticks": 44334,
+    "wall_ns": 1389473700,
+    "driver_ms": 1353,
+    "utc_ms": 1000,
+    "delta_ms": -353
+  },
+  "motion": {
+    "version": "A011-R13",
+    "trial": "2229",
+    "receipt": "4287e1a140846c3cd122ba97803a11327bd91682b119ece60229739c7ddb8678",
+    "resume": {
+      "verified_frames": 12,
+      "grant_to_first_ms": 248.108,
+      "p95_age_ms": 306.183,
+      "max_gap_ms": 307.007,
+      "last_gap_ms": 296.326
+    },
+    "verified_frames": 30,
+    "simulated": true,
+    "whole_session_pass": null,
+    "first_age_ms": 417.328,
+    "p95_age_ms": 691.132,
+    "p95_gap_ms": 692.261,
+    "max_gap_ms": 884.186,
+    "max_ends_at": 2,
+    "last_gap_ms": 364.014,
+    "guide_interval_ends": [
+      2
+    ],
+    "music_send_interval_ends": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "observed_fps": 2.43
+  },
+  "ack": 42,
+  "aac": 66,
+  "guide": 12,
+  "submissions": 80,
+  "nonzero": 80,
+  "same_session": true,
+  "goodbye": true,
+  "replug": false,
+  "prior_failure_injected": false
+}

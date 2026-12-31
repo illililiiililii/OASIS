@@ -65,10 +65,21 @@ def verify_r13(pe):
     return verified_call(pe,image,0x21190)
 
 
+def verify_attach(pe):
+    from oasis50_audio import check_attach_lab
+    image=pe.get_memory_mapped_image()
+    check_attach_lab(pe,image)
+    site=bytes.fromhex('0a00a0e1141081e2cc7fffeb003058e20130a013')
+    if image.count(site)!=1 or image[0x21310:0x21324]!=site:
+        raise ValueError('unexpected attach WaveOut site')
+    return verified_call(pe,image,0x21318)
+
+
 class Boundary:
-    def __init__(self,pe,clock,*,drained=False,r13=False):
+    def __init__(self,pe,clock,*,drained=False,r13=False,attach=False):
+        if attach and not r13:raise ValueError('isolated attach uses R13')
         if r13 and drained:raise ValueError('R13 excludes early submission')
-        self.call,self.site=verify_r13(pe) if r13 else verify(pe,drained=drained)
+        self.call,self.site=verify_attach(pe) if attach else verify_r13(pe) if r13 else verify(pe,drained=drained)
         self.clock=clock
         self.rows=[]
         self.pending=None

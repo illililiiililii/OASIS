@@ -28,12 +28,16 @@ def inspect(version,ref,*,tuner=False):
     return timeline(version,number,ref,r,clock,sha256(raw).hexdigest(),tuner=tuner)
 
 
-def timeline(version,number,ref,r,clock,pin,*,tuner=False,isolated_clock=False):
+def timeline(version,number,ref,r,clock,pin,*,tuner=False,isolated_clock=False,attach=False):
     allowed=(R11,R12,R13,DRAINED,MIX) if tuner else (R4,R6,R8,R11,R12,R13,DRAINED,MIX,WAVE)
     if isolated_clock:
         from check_a011_controls import rejected_clock
         if version!=R13 or tuner:raise ValueError('isolated R13 menu only')
-    if not __debug__ or version not in allowed or (rejected_clock(ROOT) if isolated_clock else TRIALS[version][2 if tuner else 1])!=number:
+    if attach:
+        from check_a011_controls import ATTACH_R13
+        if version!=R13 or tuner or isolated_clock or r['renderer'].get('ram_trial')!='attach-2229':
+            raise ValueError('separate 2229 receiver trial required')
+    if not __debug__ or version not in allowed or (ATTACH_R13 if attach else rejected_clock(ROOT) if isolated_clock else TRIALS[version][2 if tuner else 1])!=number:
         raise ValueError('matched recording required')
     assert r['tls'] and r['media'] and clock['tick_hz']==32768 and not clock['terminal_time_error']
     if version in (R11,R12,R13,DRAINED,MIX,WAVE):

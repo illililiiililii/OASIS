@@ -88,6 +88,22 @@ def installed_r13(profile,*,exercise=None):
     return _installed(profile,R13,exercise)
 
 
+def attached_r13(profile):
+    from check_a011_pair import R13
+    return _installed(profile,R13,None,attach=True)
+
+
+def checked_attach(raw):
+    import pefile
+    from check_a011_wave_boundary import verify_attach
+    from oasis50_audio import AudioMonitor
+    if not __debug__ or len(raw)!=254976:raise ValueError('isolated attach required')
+    with pefile.PE(data=raw) as pe:
+        assert verify_attach(pe)[0]==0x21318
+    monitor=AudioMonitor(raw,attach_lab=True)
+    assert (monitor.lr,monitor.marker)==(0x3c3c,0x52bc)
+
+
 def checked_r13(raw):
     import pefile
     from check_a011_wave_boundary import verify_r13
@@ -133,7 +149,7 @@ def checked_mix(raw):
     assert (monitor.lr,monitor.marker)==(0x3a4c,0x50cc)
 
 
-def _installed(profile,version,exercise,*,drained=False,full_mix=False):
+def _installed(profile,version,exercise,*,drained=False,full_mix=False,attach=False):
     """Isolated RAM receiver. Match the actual composition and display to this revision."""
     from check194_extent import checked_receiver,checked_image
     from check188_worker import _build,certificates
@@ -142,6 +158,7 @@ def _installed(profile,version,exercise,*,drained=False,full_mix=False):
     import json
     if not __debug__ or profile!='Route205Packet' or version not in (R7,R8,R9,R10,R11,R12,R13):
         raise ValueError('R7 through R13 split receiver only')
+    if attach and (version!=R13 or exercise is not None):raise ValueError('R13 attach only')
     if drained and full_mix:raise ValueError('cannot combine receiver trials')
     if (drained or full_mix) and version!=R12:raise ValueError('R12 laboratory base only')
     def build(callback):
@@ -149,6 +166,10 @@ def _installed(profile,version,exercise,*,drained=False,full_mix=False):
         source=(DOC/'oasis91'/(version+'.json')).read_bytes().replace(b'\r\n',b'\n')
         assert sha256(source).hexdigest()==REVISIONS[version]
         fixed=json.loads(source)['receiver']
+        if attach:
+            from oasis_a011_receiver import CLIENT,DRAINED_ATTACH
+            assert CLIENT in fixed['composition'] and fixed['composition'][CLIENT]!=DRAINED_ATTACH
+            fixed['composition'][CLIENT]=DRAINED_ATTACH
         if drained:
             from oasis_a011_receiver import UNIT,DRAINED_PROJECTION
             assert fixed['sizes']['i30usb.dll']==254464 and UNIT in fixed['composition']
@@ -171,12 +192,14 @@ def _installed(profile,version,exercise,*,drained=False,full_mix=False):
                     swipe=version in (R10,R11,R12,R13),retry=version in (R10,R11,R12,R13),
                     display_retry=version in (R11,R12,R13),retry_read=version in (R11,R12,R13),
                     wave_open=version in (R12,R13),version_return=version in (R12,R13),
-                    media_head=drained,full_mix=full_mix,version_event=version==R13)
+                    media_head=drained,full_mix=full_mix,version_event=version==R13,
+                    switch_event=attach,drain_event=attach)
         for key in ('composition','sizes','usb_cases','controls','sw','imports','route'):
             assert test[key]==fixed[key],key
         return test
     if full_mix:return checked_receiver(build,checked_mix)
     if drained:return checked_receiver(build,checked_drained)
+    if attach:return checked_receiver(build,checked_attach)
     if version==R13:return checked_receiver(build,checked_r13)
     geometry=(254464,209920) if version in (R10,R11,R12) else (253440,208896) if version in (R8,R9) else (252928,208384)
     return checked_receiver(build,lambda raw:checked_image(raw,*geometry,r12=version==R12))

@@ -141,6 +141,24 @@ def check_full_mix_trial(pe, mapped):
         raise ValueError('unexpected full mix trial')
 
 
+ATTACH_CLOCK=bytes.fromhex('0c008de824f5ffeb4c308fe20c0093e8')
+
+
+def check_attach_lab(pe,mapped):
+    from check89_clockarm import compare_site
+    if (not __debug__ or pe.FILE_HEADER.Machine!=450 or pe.OPTIONAL_HEADER.Subsystem!=9 or
+            pe.OPTIONAL_HEADER.SizeOfImage!=274432 or pe.get_overlay() or
+            pe.OPTIONAL_HEADER.DATA_DIRECTORY[4].Size or
+            [s.SizeOfRawData for s in pe.sections]!=[210432,39936,512,512,512,2048] or
+            pe.sections[0].VirtualAddress!=0x1000 or
+            mapped.count(ATTACH_CLOCK)!=1 or mapped.index(ATTACH_CLOCK)!=0x3c34 or
+            mapped.count(MARK)!=1 or mapped.index(MARK)!=0x52bc or
+            sha256(mapped[0x1000:0x5800]).hexdigest()!='82d3b8ddefb1c6e7b8fa7caca029ab9a2327e6620b597231a723424047f9d365' or
+            sha256(pe.sections[0].get_data()).hexdigest()!='df9524022c0faff23f1098d02f4173bdbe1e8cb9ce17c672198c8430b7f1623a' or
+            compare_site(pe,worker194=True,r13=True,attach=True)[0]!=0x573c):
+        raise ValueError('unexpected attach laboratory receiver')
+
+
 def check_r13_lab(pe,mapped):
     from check89_clockarm import compare_site
     if (not __debug__ or pe.FILE_HEADER.Machine!=450 or pe.OPTIONAL_HEADER.Subsystem!=9 or
@@ -157,14 +175,18 @@ def check_r13_lab(pe,mapped):
 
 
 class AudioMonitor(Monitor):
-    def __init__(self, image, *, drained_trial=False, full_mix_trial=False, r13_lab=False):
+    def __init__(self, image, *, drained_trial=False, full_mix_trial=False, r13_lab=False, attach_lab=False):
         super().__init__('--dev49')
         import pefile
-        if sum(map(bool,(full_mix_trial,drained_trial,r13_lab)))>1:
+        if sum(map(bool,(full_mix_trial,drained_trial,r13_lab,attach_lab)))>1:
             raise ValueError('conflicting monitor trials')
-        with pefile.PE(data=image,fast_load=not (drained_trial or full_mix_trial or r13_lab)) as pe:
+        with pefile.PE(data=image,fast_load=not (drained_trial or full_mix_trial or r13_lab or attach_lab)) as pe:
             mapped = pe.get_memory_mapped_image()
-            if r13_lab:
+            if attach_lab:
+                check_attach_lab(pe,mapped)
+            elif ATTACH_CLOCK in mapped:
+                raise ValueError('select the isolated attach observer')
+            elif r13_lab:
                 check_r13_lab(pe,mapped)
             elif R13_CLOCK in mapped:
                 raise ValueError('select the isolated R13 observer')
@@ -178,7 +200,7 @@ class AudioMonitor(Monitor):
                 raise ValueError('unexpected R12 monitor code')
         # Synthetic peers enroll a fresh CA, changing the image digest.
         # Live drivers are independently pinned in the launcher.
-        clocks=[x for x in (CLOCK,R12_CLOCK,R13_CLOCK,bytes.fromhex('0c008de8b8f3ffeb4c308fe20c0093e8'),
+        clocks=[x for x in (CLOCK,R12_CLOCK,R13_CLOCK,ATTACH_CLOCK,bytes.fromhex('0c008de8b8f3ffeb4c308fe20c0093e8'),
                             bytes.fromhex('0c008de8b4f3ffeb4c308fe20c0093e8'),
                             bytes.fromhex('0c008de864f3ffeb4c308fe20c0093e8'),  # PC poll86, BL 0x10e0
                             bytes.fromhex('0c008de8fcf2ffeb4c308fe20c0093e8'),  # PC fence87, BL 0x10e0

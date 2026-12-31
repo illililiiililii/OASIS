@@ -407,14 +407,18 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
 
 def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False,preferences166=None,route170=False,rotations172=False,copy173=False,worker194=False,voice199=None,menu_a011=False):
     tuner_a011=rear_a011=False
-    drained=full_mix=wave_only=False
+    drained=full_mix=wave_only=attach_a011=False
     if menu_a011:
         from check111_controls import Controls,TAGS
-        from check_a011_controls import TRIALS,TUNERS,IDLE_R13,REAR_R13,PAINT_R13,rejected_clock,R4,R7,R8,R9,R10,R11,R12,R13,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
+        from check_a011_controls import TRIALS,TUNERS,IDLE_R13,REAR_R13,PAINT_R13,ATTACH_R13,rejected_clock,R4,R7,R8,R9,R10,R11,R12,R13,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
         from check178_dmb import Notice,TAG as tuner_prefix
         versions=[v for v,(_,panel,_) in TRIALS.items() if tag==TAGS[64]+panel]
         versions.extend(v for n,v in TUNERS.items() if tag==tuner_prefix+n)
         isolated_clock=tag==TAGS[64]+IDLE_R13
+        attach_a011=tag==TAGS[64]+ATTACH_R13
+        if attach_a011:
+            from check_a011_attach_ce import Attach
+            versions.append(R13)
         paint_a011=tag==TAGS[64]+PAINT_R13
         rear_a011=paint_a011 or tag==TAGS[64]+REAR_R13
         if rear_a011:
@@ -432,12 +436,13 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         wave_only=version==WAVE
         PROFILE,NUMBER,TUNER=TRIALS[version]
         if isolated_clock:NUMBER=rejected_clock(ROOT)
+        if attach_a011:NUMBER=ATTACH_R13
         if rear_a011:NUMBER=PAINT_R13 if paint_a011 else REAR_R13
         if tag.startswith(tuner_prefix):
             TUNER=tag.removeprefix(tuner_prefix)
             if TUNERS.get(TUNER)!=version:raise ValueError('isolated tuner required')
         tuner_a011=TUNER is not None and tag==tuner_prefix+TUNER and guest is Notice
-        panel_a011=tag==TAGS[64]+NUMBER and guest is (Rear if rear_a011 else Controls)
+        panel_a011=tag==TAGS[64]+NUMBER and guest is (Rear if rear_a011 else Attach if attach_a011 else Controls)
         if (not __debug__ or menu_a011 is not True or not worker194 or voice199 is not None or
                 preferences166 is not None or not (tuner_a011 or panel_a011) or
                 renderer!=64 or not route170 or rotations172 or copy173 or
@@ -595,7 +600,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             raise ValueError('isolated PC63 FM rotation only')
     elif renderer in (60,62,63,64) and not controls114 and voice199 is None:
         from check111_controls import Controls,TAGS
-        if guest is not (Rear if rear_a011 else Controls) or sample!='stages' or not tag.startswith(TAGS[renderer]) or art is not None:
+        if guest is not (Rear if rear_a011 else Attach if attach_a011 else Controls) or sample!='stages' or not tag.startswith(TAGS[renderer]) or art is not None:
             raise ValueError('isolated settings only')
     if renderer==53 and (not tag.startswith('mtls89renderRoute96') or sample!='stages'):
         raise ValueError('isolated PC53 route study only')
@@ -622,7 +627,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     elif route170 and voice199 is None:
         from check111_controls import Controls,TAGS
         number=tag.removeprefix(TAGS[64 if renderer==64 else 63])
-        if not (__debug__ and guest is (Rear if rear_a011 else Controls) and renderer in (63,64) and home and sample=='stages' and
+        if not (__debug__ and guest is (Rear if rear_a011 else Attach if attach_a011 else Controls) and renderer in (63,64) and home and sample=='stages' and
                 kind=='retire' and number.startswith(NUMBER if menu_a011 else '194' if worker194 else '177' if copy173 else '174' if renderer==64 else '172' if rotations172 else '170') and number.isascii() and number.isdecimal() and
                 not external104 and preferences166 is None and art is None):
             raise ValueError('isolated new PC63 SW route observations only')
@@ -640,6 +645,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     elif drained:
         from check_a011_source import drained_r12
         selected=drained_r12
+    elif attach_a011:
+        from check_a011_source import attached_r13
+        selected=attached_r13
     elif menu_a011 and version==R13:
         from check_a011_source import installed_r13
         selected=installed_r13
@@ -686,7 +694,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         if rows92:
             assert virtual_video and hold and kind=='drain92' and packed and not home
         if menu_a011:
-            card.initial_sectors,proof=installed_overlay(image,js,app,files,dll,version=version)
+            card.initial_sectors,proof=installed_overlay(image,js,app,files,dll,version=version,attach=attach_a011)
         else:
             card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
                                                color=color,packed=packed,rows92=rows92,
@@ -753,7 +761,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             from oasis64_stages import Stages
             from gd13my_arm import translate
             r13=menu_a011 and version==R13
-            monitor=AudioMonitor(dll,drained_trial=drained,full_mix_trial=full_mix,r13_lab=r13)
+            monitor=AudioMonitor(dll,drained_trial=drained,full_mix_trial=full_mix,r13_lab=r13 and not attach_a011,attach_lab=attach_a011)
             monitor.clock=machine.clock_ticks
             stages=Stages(monitor)
             clock89=Filetime89()
@@ -768,10 +776,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                         observer=WaveOnly if wave_only else MixBoundary
                         boundary=observer(pe,machine.clock_ticks)
                     else:
-                        boundary=Boundary(pe,machine.clock_ticks,drained=drained,r13=r13)
-                site89=compare_site(pe,external104=external104,worker194=worker194 or voice199 is not None,r12=r12,r13=r13)
+                        boundary=Boundary(pe,machine.clock_ticks,drained=drained,r13=r13,attach=attach_a011)
+                site89=compare_site(pe,external104=external104,worker194=worker194 or voice199 is not None,r12=r12,r13=r13,attach=attach_a011)
                 if worker194:
-                    assert (monitor.lr,monitor.marker)==((0x3ab4,0x5134) if r13 else (0x3a4c,0x50cc) if r12 else (0x3a34,0x50b4))
+                    assert (monitor.lr,monitor.marker)==((0x3c3c,0x52bc) if attach_a011 else (0x3ab4,0x5134) if r13 else (0x3a4c,0x50cc) if r12 else (0x3a34,0x50b4))
                 if external104:
                     assert monitor.lr==0x44ec
                 if edge:

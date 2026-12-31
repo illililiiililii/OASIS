@@ -45,6 +45,9 @@ PANELS[REAR_R13]=R13
 PAINT_R13='2228'
 assert PAINT_R13 not in PANELS and PAINT_R13 not in TUNERS
 PANELS[PAINT_R13]=R13
+ATTACH_R13='2229'
+assert ATTACH_R13 not in PANELS and ATTACH_R13 not in TUNERS
+PANELS[ATTACH_R13]=R13
 
 
 def rejected_clock(root):
@@ -122,7 +125,8 @@ def driver_clusters(version):
     return {R4:493,R6:493,R7:494,R8:495,R9:495,R10:497,R11:497,R12:497,R13:498}[version]
 
 
-def overlay(image,js,app,files,dll,*,version=R4):
+def overlay(image,js,app,files,dll,*,version=R4,attach=False):
+    if attach and version!=R13:raise ValueError('R13 attach only')
     if not __debug__ or not isinstance(image,v.AppPartitionOverlay):
         raise ValueError('volatile laboratory overlay required')
     receipt=receipts(version)
@@ -132,6 +136,9 @@ def overlay(image,js,app,files,dll,*,version=R4):
         from check_a011_source import checked_drained,checked_mix
         from check_a011_head_ram import ownership,extension
         {DRAINED:checked_drained,MIX:checked_mix,WAVE:checked_mix}[version](dll)
+    elif attach:
+        from check_a011_source import checked_attach
+        checked_attach(dll)
     elif version==R13:
         from check_a011_source import checked_r13
         checked_r13(dll)
@@ -193,6 +200,7 @@ def overlay(image,js,app,files,dll,*,version=R4):
     layout=summary(receipt)
     assert layout['driver_clusters']==len(after[0]) and layout['media_extents']==len(runs(before[1]))
     assert layout['media']==app[TARGET].hex()
+    if attach:layout=dict(layout,ram_trial='attach-2229')
     return sectors,layout
 
 
