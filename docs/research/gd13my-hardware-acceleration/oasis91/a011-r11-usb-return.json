@@ -1,0 +1,188 @@
+{
+  "version": "A011-R11",
+  "receiver": "0dbae43a11e70e23cfcd5e39bc0e9d43729a27fe4bce621b397bd9c476fad091",
+  "physical": false,
+  "authenticated_session": false,
+  "hardware_adapter_verified": false,
+  "standard": 26,
+  "rows": [
+    {
+      "pid": "0x2d02",
+      "case": "version",
+      "reply_ms": 0,
+      "wait_ms": 0,
+      "claimed": false,
+      "events": [],
+      "sent": 0,
+      "pipes": [],
+      "closed": 0
+    },
+    {
+      "pid": "0x2d03",
+      "case": "version",
+      "reply_ms": 0,
+      "wait_ms": 0,
+      "claimed": false,
+      "events": [],
+      "sent": 0,
+      "pipes": [],
+      "closed": 0
+    },
+    {
+      "pid": "0x2d00",
+      "case": "version",
+      "reply_ms": 0,
+      "wait_ms": 0,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Ready"
+      ],
+      "sent": 1,
+      "pipes": [
+        129,
+        1
+      ],
+      "closed": 2
+    },
+    {
+      "pid": "0x2d00",
+      "case": "version-disconnect",
+      "reply_ms": 0,
+      "wait_ms": 0,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "sent": 1,
+      "pipes": [
+        129,
+        1
+      ],
+      "closed": 1
+    },
+    {
+      "pid": "0x2d00",
+      "case": "version",
+      "reply_ms": 100,
+      "wait_ms": 100,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Ready"
+      ],
+      "sent": 1,
+      "pipes": [
+        129,
+        1
+      ],
+      "closed": 2
+    },
+    {
+      "pid": "0x2d00",
+      "case": "version",
+      "reply_ms": 2900,
+      "wait_ms": 2900,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Ready"
+      ],
+      "sent": 1,
+      "pipes": [
+        129,
+        1
+      ],
+      "closed": 2
+    },
+    {
+      "pid": "0x2d00",
+      "case": "version",
+      "reply_ms": 3200,
+      "wait_ms": 3000,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "sent": 1,
+      "pipes": [
+        129,
+        1
+      ],
+      "closed": 2
+    },
+    {
+      "pid": "0x2d00",
+      "case": "version",
+      "reply_ms": 0,
+      "wait_ms": 0,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Ready"
+      ],
+      "sent": 1,
+      "pipes": [
+        129,
+        1
+      ],
+      "closed": 2
+    },
+    {
+      "pid": "0x2d00",
+      "case": "version",
+      "reply_ms": 8500,
+      "wait_ms": 3000,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "sent": 1,
+      "pipes": [
+        129,
+        1
+      ],
+      "closed": 2
+    },
+    {
+      "pid": "0x2d00",
+      "case": "version",
+      "reply_ms": 0,
+      "wait_ms": 0,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Ready"
+      ],
+      "sent": 1,
+      "pipes": [
+        129,
+        1
+      ],
+      "closed": 2
+    }
+  ],
+  "late_callback_uptime_ms": 12000,
+  "late_callback": {
+    "pid": "0x2d00",
+    "case": "version",
+    "reply_ms": 0,
+    "wait_ms": 0,
+    "claimed": true,
+    "events": [
+      "Switch",
+      "Ready"
+    ],
+    "sent": 1,
+    "pipes": [
+      129,
+      1
+    ],
+    "closed": 2
+  },
+  "unrelated_switch_requests": 0,
+  "remaining_events": 0
+}
