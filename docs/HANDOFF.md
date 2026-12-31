@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 16시 39분 · [USB 안내 거절 5~10회 신규 조건](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 후방 128개 경계 관측 후 검산 중.
+
 - 16시 35분 · [설정·튜너 시험의 영상과 DMA 시점 대조](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 가상 CE, 실제 휴대전화 미사용.
 
 - 16시 31분 · [시동 상한·음악 무음 ARM 시험](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R6 후방 및 안내 지연 시험 진행.
