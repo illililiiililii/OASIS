@@ -249,3 +249,7 @@ A011-R1-enhanced-cycle1/restore-prepared.json SHA256 99b2a3ff07454a30c55ad575dbe
 - `python -B -m check_a011_cycle enhanced preflight A011-R1 cycle2`로 검증을 마친 R1의 실제 저널을 읽기 전용으로 재구성했다. 새 부팅이나 재설치는 없었다. 시작 스냅숏과 여섯 저널, 원본 119개와 설정 18개, 사전 반환 감시와 MMC 대조, 최종 영수증 fac33611ea098679ca60d581aed97315ba5aa11629a3c74bae1786a48c9b191d가 모두 일치했다. RBMedia 12구간과 빈 클러스터 70,795개를 유지했다.
 - R4 각 형식의 첫 복원 후 정상 콜드부팅을 마친 다음에만 `check_a011_cycle enhanced install-prepared A011-R4 cycle2` 등으로 진행한다. base도 같은 형식이다. 두 번째 준비·적용·재부팅·복원 세 단계 모두 첫 복원본의 배치에서 이어가며 이전 저널과 버전·형식·영수증을 재검사한다. 첫 실행 저널을 덮어쓰거나 다른 입력을 섞지 않는다. 두 번째 복원의 소유권 검사에도 전체 앞선 기록을 전달한다.
 - `python -B -m unittest test_a011_lineage test_a011_revision test_a011_camera test_a011_controls test_a011_release test_a011_archive` 17건 통과. 순서·파일 누락·버전과 형식 혼용·복원 미완료·최종 영수증 변경 등을 거부했다. R4 첫 준비 단계가 진행 중이며 두 번째 주기 실측은 대기다.
+
+### 11시 52분 · R4 개선형 설치 준비 단계 통과
+
+- `check_a011_cycle enhanced install-prepared A011-R4` 정상 종료. .061 가상 USB 44개 파일과 양쪽 패키지 대조. 준비 영수증 SHA256 01f366cbf4570eb0885226d6d1eb360bb8f208f6537da97a309748b665b94765, 쓰기 저널 4d4320dacf2e89fe50c339445a1f7d8e82f57ad862deadbb26c6a79019024ddd. APP 순정 119개와 marker 01, 설정 18개 중 GPS 로그만 변동. APP 최소 여유 97,065,472바이트. 준비 프로세스 종료 후 11시 52분 53초에 install-applied를 별도로 시작했다. 기본형과 반복 복원은 대기.

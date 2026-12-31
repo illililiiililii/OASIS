@@ -1,4 +1,4 @@
-"""Guard the single R4 UI path without starting a guest or mounting an image."""
+"""Guard each R4 UI path without starting a guest or mounting an image."""
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -20,6 +20,24 @@ class Menu(unittest.TestCase):
                     main(tag,'retire','stages',**(args|delta))
             with self.assertRaisesRegex(ValueError,'isolated R4'):
                 main(TAGS[64]+'1941','retire','stages',**args)
+            with self.assertRaisesRegex(RuntimeError,'check receipt'):
+                main(tag,'retire','stages',**args)
+
+    def test_tuner_and_panel_cannot_cross(self):
+        from check178_dmb import Notice,TAG
+        from check137_dmb import Tuner
+        args=dict(guest=Notice,home=True,renderer=64,route170=True,worker194=True,menu_a011=True)
+        tag=TAG+panel.TUNER
+        with self.assertRaisesRegex(ValueError,'reserved R4'):
+            main(tag,'retire','stages',guest=Tuner,home=True,renderer=63)
+        with patch.object(panel,'receipts',side_effect=RuntimeError('check receipt')):
+            for delta in (dict(guest=Controls),dict(guest=Tuner),dict(renderer=63),
+                          dict(route170=False),dict(worker194=False),dict(copy173=True)):
+                with self.subTest(delta=delta),self.assertRaisesRegex(ValueError,'isolated R4'):
+                    main(tag,'retire','stages',**(args|delta))
+            for other in (TAG+'1781',TAGS[64]+panel.NUMBER,tag+'1'):
+                with self.assertRaisesRegex(ValueError,'isolated R4'):
+                    main(other,'retire','stages',**args)
             with self.assertRaisesRegex(RuntimeError,'check receipt'):
                 main(tag,'retire','stages',**args)
 

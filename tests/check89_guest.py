@@ -406,14 +406,23 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
 
 
 def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False,preferences166=None,route170=False,rotations172=False,copy173=False,worker194=False,voice199=None,menu_a011=False):
+    tuner_a011=False
     if menu_a011:
         from check111_controls import Controls,TAGS
-        from check_a011_controls import PROFILE,NUMBER,receipts,overlay as installed_overlay
+        from check_a011_controls import PROFILE,NUMBER,TUNER,receipts,overlay as installed_overlay
+        from check178_dmb import Notice,TAG as tuner_prefix
+        tuner_a011=tag==tuner_prefix+TUNER and guest is Notice
+        panel_a011=tag==TAGS[64]+NUMBER and guest is Controls
         if (not __debug__ or menu_a011 is not True or not worker194 or voice199 is not None or
-                preferences166 is not None or guest is not Controls or tag!=TAGS[64]+NUMBER or
+                preferences166 is not None or not (tuner_a011 or panel_a011) or
+                renderer!=64 or not route170 or rotations172 or copy173 or
                 kind!='retire' or sample!='stages' or not home or art is not None):
             raise ValueError('isolated R4 enhanced controls only')
         receipts()
+    elif tag.startswith('mtls89renderTuner137'):
+        from check_a011_controls import TUNER
+        if tag=='mtls89renderTuner137'+TUNER:
+            raise ValueError('reserved R4 tuner tag')
     if voice199 is not None:
         from check199_profile import ExternalHome,Prompt,tag_for,confirm as confirm199
         if (guest is not ExternalHome or worker194 or not route170 or renderer!=64 or
@@ -535,9 +544,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     if tuner137:
         from check137_dmb import Tuner,TAG as tuner_tag
         number=tag.removeprefix(tuner_tag)
-        if number.startswith('178'):
+        if tuner_a011 or number.startswith('178'):
             from check178_dmb import Notice as Tuner
-        if (renderer!=63 or guest is not Tuner or sample!='stages' or kind!='retire' or not home or
+        if (renderer!=(64 if tuner_a011 else 63) or guest is not Tuner or sample!='stages' or kind!='retire' or not home or
                 art is not None or not number.isascii() or not number.isdecimal()):
             raise ValueError('isolated PC63 RF-off test only')
     elif tag.startswith('mtls89renderBands129'):
@@ -581,7 +590,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             raise ValueError('only pinned PC64 controls retain the original AAC provider')
     if rotations172 and not route170:
         raise ValueError('private PC63 route170 required')
-    if route170 and voice199 is None:
+    if tuner_a011:
+        if not (menu_a011 and worker194 and route170 and tuner137 and number==TUNER):
+            raise ValueError('isolated R4 menu tuner required')
+    elif route170 and voice199 is None:
         from check111_controls import Controls,TAGS
         number=tag.removeprefix(TAGS[64 if renderer==64 else 63])
         if not (__debug__ and guest is Controls and renderer in (63,64) and home and sample=='stages' and

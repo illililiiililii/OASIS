@@ -58,7 +58,13 @@ def check(n):
     report=inspect(n)
     folder=ROOT/(TAG+n)
     session=json.loads((folder/'closed89.json').read_bytes())
-    assert session['renderer']['notice178']==dict(physical=False,sha256=PINS[SOURCE89],pixels=48,sectors=12)
+    from check_a011_controls import TUNER
+    if n==TUNER:
+        from check_a011_controls import receipts,summary
+        assert session['renderer']==summary(receipts())
+        assert session['renderer']['media']==PINS[MEDIA95]
+    else:
+        assert session['renderer']['notice178']==dict(physical=False,sha256=PINS[SOURCE89],pixels=48,sectors=12)
     assert not report['body_pass'] and report['records'][2]['body']==BODY
     ref=report['layers']
     assert not ref['video_planes'] and not set(ref['graphics']).intersection(KEYS+(ref['key'],))

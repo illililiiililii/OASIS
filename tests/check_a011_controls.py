@@ -14,6 +14,7 @@ from check_a011_cycle import HOME
 
 PROFILE='a011r4-enhanced'
 NUMBER='2114'
+TUNER='2115'
 DRIVER=PREFIX+'i30usb.dll'
 
 
