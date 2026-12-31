@@ -1,0 +1,71 @@
+{
+  "version": "A011-R8",
+  "synthetic": true,
+  "physical": false,
+  "frequency": 44100,
+  "cases": [
+    {
+      "trial": "2154",
+      "closed": "3a38d1b13c641d0734f3818cfa2ed157a52f50d6abc8f71d9cc5e8e661de0909",
+      "restart": 16737026,
+      "anchor": 61440,
+      "drained": [
+        16737802
+      ],
+      "resumed": [
+        16740921
+      ],
+      "fade": [
+        16742530
+      ],
+      "driver": [
+        60278,
+        65537
+      ],
+      "dma": [
+        66551,
+        74819
+      ],
+      "driver_frames": 5259,
+      "dma_frames": 8268,
+      "uncovered": [
+        {
+          "first": 67712,
+          "frames": 3008,
+          "last_mix_tick": 16737802,
+          "next_mix_tick": 16740921
+        }
+      ],
+      "uncovered_frames": 3008,
+      "boundary_delta": 1,
+      "driver_ms": 119.252,
+      "dma_ms": 187.483,
+      "uncovered_ms": 68.209
+    },
+    {
+      "trial": "2156",
+      "closed": "87c2538348e278ce407b73030ce0af5e38dbf98a87d1a37d672d079b31d992a8",
+      "restart": 18198738,
+      "anchor": 61440,
+      "drained": [],
+      "resumed": [],
+      "fade": [],
+      "driver": [
+        61160,
+        67585
+      ],
+      "dma": [
+        67433,
+        73857
+      ],
+      "driver_frames": 6425,
+      "dma_frames": 6424,
+      "uncovered": [],
+      "uncovered_frames": 0,
+      "boundary_delta": -1,
+      "driver_ms": 145.692,
+      "dma_ms": 145.669,
+      "uncovered_ms": 0.0
+    }
+  ]
+}

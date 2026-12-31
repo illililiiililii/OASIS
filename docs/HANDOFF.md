@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R11 개선형 가상 CE 준비 중. R8 AAC 재합류 입력과 DMA 무음의 차이를 AUDIO.md에 분리했다. 시험 중복 금지.
+
 - R11 현장 점검 초안 및 PAIRING.json은 astra92/A011-R11-field-PC-HOLD/06-Field-Guide에 분리했다. READY.md 참조. 가상 CE 준비 계속.
 
 - R11 개선형 cycle1 준비가 계속되는 동안 8번 같은 연결의 지연 응답·무효 전원 처리를 수정했다. 독립 ARM 전용이며 설치본 불변. FEATURES.md 참조.
