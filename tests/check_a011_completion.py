@@ -26,11 +26,16 @@ def terminal(report, serial, deletion):
     return done['ticks'] - deletion
 
 
-def cuts(volume, stream, tail):
+def cuts(volume, stream, tail, *, repeat_side=None):
     """Only call after check89_tail.analyze has verified every owner and FAT change."""
     steps = tail['steps']
     deleted = tail['deleted']
-    expected = [deleted+i for i in range(1,22)]
+    count = 21
+    if repeat_side is not None:
+        from check_a011_tail_plan import before,verify
+        head,marker = before(volume,repeat_side)
+        count = verify(repeat_side,head,marker,tail)
+    expected = [deleted+i for i in range(1,count+1)]
     if [s['cmd'] for s in steps] != expected:
         raise ValueError('missing or reordered tail')
     pending = [tail['backup_clusters']+1]*2
@@ -65,7 +70,7 @@ def cuts(volume, stream, tail):
         complete = fat_equal and pending == [0,0] and not backup
         observations.append(dict(cmd=n, fats_equal=fat_equal, outstanding=pending.copy(),
                                  backup_present=backup, tail_closed=complete))
-    if len(observations) != 22 or [s['tail_closed'] for s in observations] != [False]*21+[True]:
+    if len(observations) != count+1 or [s['tail_closed'] for s in observations] != [False]*count+[True]:
         raise ValueError('no unique completed tail')
     return observations
 
@@ -110,8 +115,11 @@ def inspect(version, side, cycle='cycle1'):
         if initial is not None:
             assert sha256(read_disk(base)).hexdigest()==initial['volume_sha256']
         volume = read_disk(js[:-2])
+        if cycle=='cycle2':
+            from check_a011_tail_plan import match_preparation
+            match_preparation(report,volume,side,tail)
         with trace.open('rb') as f:
-            observed = cuts(volume,f,tail)
+            observed = cuts(volume,f,tail,repeat_side=side if cycle=='cycle2' else None)
         assert sha256(volume).hexdigest()==row['raw']['volume_sha256']
         assert volume == read_disk(js)
         actual = snapshot(volume,'apply' if side=='install' else 'rollback',stock,active)

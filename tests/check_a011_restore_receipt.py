@@ -75,7 +75,13 @@ def summarize(profile,version,cycle='cycle1'):
         assert trace.resolve(strict=True)==trace and lab.file_hash(trace)==tail['trace']
         assert tail['journal']==row['pin'] and tail['same_chain_as_old_exe']
         cmds=[s['cmd'] for s in tail['steps']]
-        assert len(cmds)==21 and cmds==sorted(set(cmds)) and cmds[0]>tail['deleted']
+        count=21
+        if cycle=='cycle2':
+            from check_a011_completion import inspect
+            verified=inspect(version,phase.split('-')[0],cycle)
+            assert verified['trace']==tail['trace'] and verified['volume']==row['raw']['volume_sha256']
+            count=len(verified['observations'])-1
+        assert cmds==list(range(tail['deleted']+1,tail['deleted']+count+1))
         report['after_marker']=dict(deleted=tail['deleted'],count=len(cmds),last=cmds[-1])
         if phase=='restore-applied':
             assert row['raw']['differing']==0
