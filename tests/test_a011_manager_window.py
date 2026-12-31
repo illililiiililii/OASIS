@@ -23,6 +23,17 @@ class Manager(TestCase):
         pack_into('<I',disk,RES*512+4*22,99)
         self.assertEqual(image(disk,slot,tail),'unconfirmed-chain')
 
+    def test_repeat_cannot_watch_overlapping_or_unverified_manager(self):
+        from unittest.mock import patch
+        import check_a011_manager_window as window
+        previous=(242317,495104)
+        with patch.object(window,'slot',return_value=previous),patch.object(window,'image',return_value='old'):
+            for other in ((242316,496128),(243283,496128),(1,496128),(512000,496128),(323923,495104)):
+                with self.assertRaisesRegex(ValueError,'overlapping'):
+                    window.replay('install',None,None,{},None,[previous,other])
+            with self.assertRaisesRegex(ValueError,'overlapping'):
+                window.replay('install',None,None,{},None,[(1509,495104),(323923,496128)])
+
     def test_alias_checksum(self):
         entry=bytes.fromhex('41750043006f006d0048000f00275f004e00650077002e006500000078006500')
         self.assertEqual(filename(entry,b'UCOMH_NEEXE'),'ucomh_new.exe')

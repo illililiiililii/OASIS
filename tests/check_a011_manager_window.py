@@ -75,7 +75,7 @@ def image(disk,entry,tail):
     return 'unconfirmed-bytes'
 
 
-def inspect(disk,tail):
+def inspect(disk,tail,previous):
     if slot(disk,ROOT,4,'application')!=(4,0):raise ValueError('not the stock APP directory')
     pin=tail['marker_cluster']
     marker=slot(disk,ROOT,8,'install.a')
@@ -88,7 +88,7 @@ def inspect(disk,tail):
                for n,f in zip(heads,(RES,RES+FAT),strict=True))
     exe=slot(disk,ROOT+2,7,'ucomh_new.exe')
     up=slot(disk,ROOT+322421-2,1,'ucomh_new.up') if linked else None
-    if up and up not in ((1509,495104),(323923,496128)):
+    if up and up!=previous:
         raise ValueError('unexpected manager backup extent')
     return dict(marker=marker is not None,marker_size=marker_size,marker_byte=marker_byte,dir_links=linked,exe=image(disk,exe,tail),
                 backup='one-directory-link' if linked==1 else image(disk,up,tail),
@@ -120,37 +120,47 @@ def check(side):
         initial=slot(disk,ROOT+2,7,'ucomh_new.exe')
         assert initial==((1509,495104) if side=='install' else (323923,496128))
         heads=[initial,(323923,496128) if side=='install' else (242317,495104)]
-        # The pinned records each use one contiguous range for each manager.
-        watched={ROOT,ROOT+2,ROOT+322421-2,ROOT+tail['marker_cluster']-2}
-        for base in (RES,RES+FAT):
-            watched.update((base,base+322421//128))
-            for head,size in heads:
-                watched.update(range(base+head//128,base+(head+size//512-1)//128+1))
-        windows=[(ROOT+h-2,ROOT+h-2+n//512) for h,n in heads]
-        changes=[dict(first=0,**inspect(disk,tail))]
-        assert changes[0]['exe']=='old' and changes[0]['backup']=='absent'
-        with trace.open('rb') as stream:
-            for n,lba,data in records(stream):
-                a=lba-START
-                b=a+len(data)//512
-                assert 0<=a<b<=524288
-                disk[a*512:b*512]=data
-                if not (any(a<=s<b for s in watched) or any(a<t and s<b for s,t in windows)):continue
-                exe=slot(disk,ROOT+2,7,'ucomh_new.exe')
-                assert exe in [None,(0,0),*heads]
-                current=inspect(disk,tail)
-                assert current['marker']==(n<tail['deleted'])
-                if 1<=n<5:assert current['marker_size']==0
-                elif n<tail['deleted']:assert current['marker_size']==1
-                if any(changes[-1][k]!=v for k,v in current.items()):
-                    changes[-1]['last']=n-1
-                    changes.append(dict(first=n,**current))
-        changes[-1]['last']=n
-        assert n==tail['steps'][-1]['cmd'] and sha256(disk).hexdigest()==expected
-        assert changes[-1]['exe']=='new' and changes[-1]['backup']=='absent'
-        assert all(c['marker_byte']==1 for c in changes if c['marker_size'])
-        return dict(side=side,trace=tail['trace'],final=expected,commands=n,
-                    window=exposure(changes),changes=changes)
+        return replay(side,disk,trace,tail,expected,heads)
+
+
+def replay(side,disk,trace,tail,expected,heads):
+    initial,new=heads
+    if (initial!=slot(disk,ROOT+2,7,'ucomh_new.exe') or image(disk,initial,tail)!='old' or
+            new[1]!=(496128 if side=='install' else 495104) or
+            not 2<=new[0]<new[0]+new[1]//512<=512002 or
+            not (initial[0]+initial[1]//512<=new[0] or new[0]+new[1]//512<=initial[0])):
+        raise ValueError('unconfirmed or overlapping manager placements')
+    # The pinned records each use one contiguous range for each manager.
+    watched={ROOT,ROOT+2,ROOT+322421-2,ROOT+tail['marker_cluster']-2}
+    for base in (RES,RES+FAT):
+        watched.update((base,base+322421//128))
+        for head,size in heads:
+            watched.update(range(base+head//128,base+(head+size//512-1)//128+1))
+    windows=[(ROOT+h-2,ROOT+h-2+n//512) for h,n in heads]
+    changes=[dict(first=0,**inspect(disk,tail,initial))]
+    assert changes[0]['exe']=='old' and changes[0]['backup']=='absent'
+    with trace.open('rb') as stream:
+        for n,lba,data in records(stream):
+            a=lba-START
+            b=a+len(data)//512
+            assert 0<=a<b<=524288
+            disk[a*512:b*512]=data
+            if not (any(a<=s<b for s in watched) or any(a<t and s<b for s,t in windows)):continue
+            exe=slot(disk,ROOT+2,7,'ucomh_new.exe')
+            assert exe in [None,(0,0),*heads]
+            current=inspect(disk,tail,initial)
+            assert current['marker']==(n<tail['deleted'])
+            if 1<=n<5:assert current['marker_size']==0
+            elif n<tail['deleted']:assert current['marker_size']==1
+            if any(changes[-1][k]!=v for k,v in current.items()):
+                changes[-1]['last']=n-1
+                changes.append(dict(first=n,**current))
+    changes[-1]['last']=n
+    assert n==tail['steps'][-1]['cmd'] and sha256(disk).hexdigest()==expected
+    assert changes[-1]['exe']=='new' and changes[-1]['backup']=='absent'
+    assert all(c['marker_byte']==1 for c in changes if c['marker_size'])
+    return dict(side=side,trace=tail['trace'],final=expected,commands=n,
+                window=exposure(changes),changes=changes)
 
 
 def run():

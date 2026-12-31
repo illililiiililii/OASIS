@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 2회차 적용 로그와 프로세스·영수증 확인. 정상 종료 후 install-cold 단독 시작, check_a011_repeat_apply install은 별도 읽기 전용. 콜드 이후 check_a011_completion A011-R13 install cycle2.
+
 - 설치 적용 Verified·영수증·오류와 프로세스 종료 확인 후 R13 cycle2 install-cold 단독 실행. check_a011_completion A011-R13 install cycle2로 사전 예측과 비교한다. 이후 restore-prepared 검증 시 check_a011_tail_plan restore 사용.
 
 - 2회차 설치 적용의 표식 이후 명령 수와 관리자 체인을 대조한다. 두 번째 복원본 RBMedia 위치가 바뀌면 MatchedA011R13EnhancedUndoRepeat26. 별도 AA 후방 2227 대기.
