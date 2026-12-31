@@ -23,7 +23,7 @@ SITES89={
 
 def pin(app,profile=None):
     key=app[APP].hex()
-    if profile in ('a011r10-enhanced','a011r11-enhanced','a011r12-enhanced'):
+    if profile in ('a011r10-enhanced','a011r11-enhanced','a011r12-enhanced','a011r13-enhanced'):
         from check_a011_pair import RADIO10
         if key!=RADIO10:raise ValueError('wrong installed A011 radio revision')
         return FILL

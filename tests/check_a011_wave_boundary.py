@@ -55,9 +55,20 @@ def chunks(read,ptr,n):
         n-=size
 
 
+def verify_r13(pe):
+    from oasis50_audio import check_r13_lab
+    image=pe.get_memory_mapped_image()
+    check_r13_lab(pe,image)
+    site=bytes.fromhex('0a00a0e1141081e22e80ffeb003058e20130a013')
+    if image.count(site)!=1 or image[0x21188:0x2119c]!=site:
+        raise ValueError('unexpected R13 WaveOut site')
+    return verified_call(pe,image,0x21190)
+
+
 class Boundary:
-    def __init__(self,pe,clock,*,drained=False):
-        self.call,self.site=verify(pe,drained=drained)
+    def __init__(self,pe,clock,*,drained=False,r13=False):
+        if r13 and drained:raise ValueError('R13 excludes early submission')
+        self.call,self.site=verify_r13(pe) if r13 else verify(pe,drained=drained)
         self.clock=clock
         self.rows=[]
         self.pending=None

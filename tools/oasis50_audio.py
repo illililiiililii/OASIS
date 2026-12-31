@@ -6,6 +6,7 @@ from unicorn import UC_HOOK_CODE
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3
 from oasis49_observe import Monitor, CLOCK
 
+R13_CLOCK=bytes.fromhex('0c008de886f5ffeb4c308fe20c0093e8')
 R12_CLOCK=bytes.fromhex('0c008de8a0f5ffeb4c308fe20c0093e8')
 # Validate the region containing all three measurement sites. The complete
 # deployment image is pinned by check_a011_pair, not by the PC observer.
@@ -140,15 +141,34 @@ def check_full_mix_trial(pe, mapped):
         raise ValueError('unexpected full mix trial')
 
 
+def check_r13_lab(pe,mapped):
+    from check89_clockarm import compare_site
+    if (not __debug__ or pe.FILE_HEADER.Machine!=450 or pe.OPTIONAL_HEADER.Subsystem!=9 or
+            pe.OPTIONAL_HEADER.SizeOfImage!=274432 or pe.get_overlay() or
+            pe.OPTIONAL_HEADER.DATA_DIRECTORY[4].Size or
+            [s.SizeOfRawData for s in pe.sections]!=[210432,39936,512,512,512,2048] or
+            pe.sections[0].VirtualAddress!=0x1000 or
+            mapped.count(R13_CLOCK)!=1 or mapped.index(R13_CLOCK)!=0x3aac or
+            mapped.count(MARK)!=1 or mapped.index(MARK)!=0x5134 or
+            sha256(mapped[0x1000:0x5600]).hexdigest()!='5fe3b8be413138db1998e1e128a9dd2f43e978562fef82135a20f8993f00493d' or
+            sha256(pe.sections[0].get_data()).hexdigest()!='73c99cae0bf548e64785616d70cd8bc7525fe0b73fd47291101dedf4054d45e5' or
+            compare_site(pe,worker194=True,r13=True)[0]!=0x55b4):
+        raise ValueError('unexpected R13 laboratory receiver')
+
+
 class AudioMonitor(Monitor):
-    def __init__(self, image, *, drained_trial=False, full_mix_trial=False):
+    def __init__(self, image, *, drained_trial=False, full_mix_trial=False, r13_lab=False):
         super().__init__('--dev49')
         import pefile
-        if full_mix_trial and drained_trial:
+        if sum(map(bool,(full_mix_trial,drained_trial,r13_lab)))>1:
             raise ValueError('conflicting monitor trials')
-        with pefile.PE(data=image,fast_load=not (drained_trial or full_mix_trial)) as pe:
+        with pefile.PE(data=image,fast_load=not (drained_trial or full_mix_trial or r13_lab)) as pe:
             mapped = pe.get_memory_mapped_image()
-            if full_mix_trial:
+            if r13_lab:
+                check_r13_lab(pe,mapped)
+            elif R13_CLOCK in mapped:
+                raise ValueError('select the isolated R13 observer')
+            elif full_mix_trial:
                 check_full_mix_trial(pe,mapped)
             elif drained_trial:
                 check_drained_trial(pe,mapped)
@@ -158,7 +178,7 @@ class AudioMonitor(Monitor):
                 raise ValueError('unexpected R12 monitor code')
         # Synthetic peers enroll a fresh CA, changing the image digest.
         # Live drivers are independently pinned in the launcher.
-        clocks=[x for x in (CLOCK,R12_CLOCK,bytes.fromhex('0c008de8b8f3ffeb4c308fe20c0093e8'),
+        clocks=[x for x in (CLOCK,R12_CLOCK,R13_CLOCK,bytes.fromhex('0c008de8b8f3ffeb4c308fe20c0093e8'),
                             bytes.fromhex('0c008de8b4f3ffeb4c308fe20c0093e8'),
                             bytes.fromhex('0c008de864f3ffeb4c308fe20c0093e8'),  # PC poll86, BL 0x10e0
                             bytes.fromhex('0c008de8fcf2ffeb4c308fe20c0093e8'),  # PC fence87, BL 0x10e0

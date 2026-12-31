@@ -1,0 +1,17 @@
+{
+  "version": "A011-R13",
+  "physical": false,
+  "installed": false,
+  "synthetic": true,
+  "speaker_verified": false,
+  "layout": {
+    "text": "73c99cae0bf548e64785616d70cd8bc7525fe0b73fd47291101dedf4054d45e5",
+    "region": "5fe3b8be413138db1998e1e128a9dd2f43e978562fef82135a20f8993f00493d",
+    "clock": "0c008de886f5ffeb4c308fe20c0093e8",
+    "marker": 20788,
+    "wave": 135568,
+    "route_frames": 48,
+    "display_frames": 48,
+    "rear_bytes": 0
+  }
+}

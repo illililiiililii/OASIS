@@ -5,7 +5,7 @@ import json
 import sys
 
 from check89_sync import A011_MATCH
-from check_a011_pair import folder,read,app_files,TARGET,MEDIA95,NOTICES,R2,R3,R4,R5,R6,R7,R8,R9,R10,R11,R12
+from check_a011_pair import folder,read,app_files,TARGET,MEDIA95,NOTICES,R2,R3,R4,R5,R6,R7,R8,R9,R10,R11,R12,R13
 from check_a011_cycle import (HOME,VERSION,ORDER,SEED,check,record,validate,observe,lab,
                               commands,selection)
 
@@ -13,7 +13,7 @@ from check_a011_cycle import (HOME,VERSION,ORDER,SEED,check,record,validate,obse
 def revision(name):
     if not __debug__ or name not in {v[0] for v in A011_MATCH.values()}:
         raise ValueError('checked A011 receipt required')
-    return {'a011':VERSION,'a011r2':R2,'a011r3':R3,'a011r4':R4,'a011r5':R5,'a011r6':R6,'a011r7':R7,'a011r8':R8,'a011r9':R9,'a011r10':R10,'a011r11':R11,'a011r12':R12}[name.split('-',1)[0]]
+    return {'a011':VERSION,'a011r2':R2,'a011r3':R3,'a011r4':R4,'a011r5':R5,'a011r6':R6,'a011r7':R7,'a011r8':R8,'a011r9':R9,'a011r10':R10,'a011r11':R11,'a011r12':R12,'a011r13':R13}[name.split('-',1)[0]]
 
 
 def verify_radio(version,actual):
@@ -22,7 +22,7 @@ def verify_radio(version,actual):
     from check89_path import SITES89,FILL,APP
     from check_a011_pair import RADIO10
     import pefile
-    assert version in (R10,R11,R12) and actual[APP].hex()==RADIO10
+    assert version in (R10,R11,R12,R13) and actual[APP].hex()==RADIO10
     meta=record('enhanced',version)
     src=folder('enhanced',version)
     assert src.resolve(strict=True)==src
@@ -59,7 +59,7 @@ def installed(name):
     stock,target=({k:bytes.fromhex(d) for k,d in files.items()} for files in check(profile,version))
     actual=stock if restored else target
     if profile=='enhanced' and not restored:
-        if version in (R10,R11,R12):verify_radio(version,actual)
+        if version in (R10,R11,R12,R13):verify_radio(version,actual)
         assert actual[TARGET]==sha256(enhanced_media(version)).digest()
     else:
         assert actual[TARGET]==stock[TARGET]
@@ -95,7 +95,7 @@ def control(key,row,doc):
     ref='Matched96'+tag+'26'
     base=json.loads((doc/('rear96'+ref+'.json')).read_bytes())
     assert base['key']==ref and base['physical'] is False
-    if name.endswith('-enhanced') and revision(name) in (R10,R11,R12):
+    if name.endswith('-enhanced') and revision(name) in (R10,R11,R12,R13):
         from check_a011_pair import RADIO9,RADIO10
         assert row['dispatcher']==RADIO10 and base['dispatcher']==RADIO9
     else:
@@ -171,7 +171,7 @@ def score(key,row):
     report=dict(observation=row,copy=detail,partial=partial,delta_ticks=delta,
                 dispatcher_control=variant['key'],variant_delta_ticks=variant_delta,
                 same_map=row['screens']['map']==prior['screens']['map'],release=False)
-    if revision(row['profile']) in (R10,R11,R12):
+    if revision(row['profile']) in (R10,R11,R12,R13):
         report['milestones_32768hz']=[milestones(v) for v in (prior,variant,row)]
     return report
 

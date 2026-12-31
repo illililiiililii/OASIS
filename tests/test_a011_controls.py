@@ -61,6 +61,12 @@ class Menu(unittest.TestCase):
         self.assertEqual(panel.driver_clusters(panel.R12),497)
         self.lineage(panel.R11,panel.R12)
 
+    def test_r13_uses_new_receiver_and_distinct_install_journal(self):
+        self.route(panel.R13,'--r13',('a011r13-enhanced','2224','2225'))
+        self.assertEqual(panel.driver_clusters(panel.R13),498)
+        self.assertNotIn(panel.R13,panel.RAM_TRIALS)
+        self.lineage(panel.R12,panel.R13)
+
     def test_ram_trial_is_not_a_new_package_or_installed_r12(self):
         self.route(panel.DRAINED,'--media-head',('a011r12-enhanced','2204','2205'))
         self.assertEqual(panel.driver_clusters(panel.R12),497)
@@ -113,6 +119,26 @@ class Menu(unittest.TestCase):
                       {panel.TARGET:(4,3)}, {folder:(7,)}, {panel.PREFIX+'temp':(508,)},
                       {'/unexpected':(510,)}):
             with self.assertRaises(AssertionError):extension(old,new|delta,files)
+
+    def test_r13_public_kit_cannot_substitute_for_synthetic_receiver(self):
+        from check_a011_pair import read,app_files
+        from check194_extent import pefile
+        from check_a011_wave_boundary import Boundary
+        from check_a011_source import checked_r13
+        from check89_clockarm import compare_site
+        from oasis50_audio import AudioMonitor
+        info=panel.record('enhanced',panel.R13)
+        pair=read(panel.folder('enhanced',panel.R13)/'USB/GD13MY',tuple(info['archive']))
+        raw,=[v for k,v in app_files(*pair) if k.casefold()==panel.DRIVER]
+        self.assertEqual(panel.sha256(raw).hexdigest(),panel.INPUT13)
+        with pefile.PE(data=raw) as pe:
+            self.assertEqual(compare_site(pe,worker194=True,r13=True)[0],0x55b4)
+            with self.assertRaises(ValueError):compare_site(pe,worker194=True,r12=True)
+            with self.assertRaises(ValueError):compare_site(pe,worker194=True,r12=True,r13=True)
+            with self.assertRaises(ValueError):Boundary(pe,None,r13=True)
+        with self.assertRaisesRegex(ValueError,'laboratory receiver'):checked_r13(raw)
+        for options in ({},{'r13_lab':True},{'r13_lab':True,'full_mix_trial':True}):
+            with self.assertRaises(ValueError):AudioMonitor(raw,**options)
 
     def test_r12_rejects_the_old_monitor_and_modified_text(self):
         from check_a011_pair import read,app_files
@@ -185,7 +211,7 @@ class Menu(unittest.TestCase):
             return {k:bytes.fromhex(h) for k,h in json.loads(raw).items()}
         a,b=files(old),files(new)
         display=panel.PREFIX+'i30nav.dll'
-        if new in (panel.R9,panel.R11,panel.R12):
+        if new in (panel.R9,panel.R11,panel.R12,panel.R13):
             self.assertEqual(a[display],b[display])
             self.assertEqual(a[panel.BT],b[panel.BT])
         elif new==panel.R8:
@@ -204,11 +230,11 @@ class Menu(unittest.TestCase):
             self.assertNotEqual(a[panel.RADIO],b[panel.RADIO])
             with self.assertRaises(AssertionError):
                 panel.guard(b|{panel.RADIO:a[panel.RADIO]},js,proof)
-        if new in (panel.R7,panel.R8,panel.R9,panel.R10,panel.R11,panel.R12):
+        if new in (panel.R7,panel.R8,panel.R9,panel.R10,panel.R11,panel.R12,panel.R13):
             self.assertNotEqual(a[panel.DRIVER],b[panel.DRIVER])
             with self.assertRaises(AssertionError):
                 panel.guard(b|{panel.DRIVER:a[panel.DRIVER]},js,proof)
-        copied=panel.DRIVER if new in (panel.R9,panel.R11,panel.R12) else panel.BT if new==panel.R8 else display
+        copied=panel.DRIVER if new in (panel.R9,panel.R11,panel.R12,panel.R13) else panel.BT if new==panel.R8 else display
         with self.assertRaises(AssertionError):
             panel.guard(b|{copied:a[copied]},js,proof)
         with self.assertRaises(AssertionError):

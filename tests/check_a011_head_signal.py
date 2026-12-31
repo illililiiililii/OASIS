@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 import sys
 
-from check_a011_controls import TRIALS,R12,DRAINED,MIX,WAVE,summary,receipts
+from check_a011_controls import TRIALS,R12,R13,DRAINED,MIX,WAVE,summary,receipts
 from check_a011_restart_receipt import around_restart,relay,blocks,clips,pin,ROW,reference,ROOT,TAGS,TAG
 from check_a011_rejoin_gap import capture,verified_mixer_blocks,span
 
@@ -30,7 +30,7 @@ def transfer(events,lo,hi,start):
 
 
 def inspect(version,tuner):
-    if not __debug__ or version not in (R12,DRAINED,MIX,WAVE) or (version==WAVE and tuner):raise ValueError('R12 pair only')
+    if not __debug__ or version not in (R12,R13,DRAINED,MIX,WAVE) or (version==WAVE and tuner):raise ValueError('R12 pair only')
     n=TRIALS[version][2 if tuner else 1]
     folder=ROOT/((TAG if tuner else TAGS[64])+n)
     assert folder.resolve(strict=True)==folder
@@ -91,8 +91,8 @@ def inspect(version,tuner):
 
 
 if __name__=='__main__':
-    if sys.argv[1:] not in ([],['--paired'],['--paired-tuner'],['--full-mix'],['--full-mix-tuner'],['--mix-wave']):raise ValueError('fixed lab traces only')
+    if sys.argv[1:] not in ([],['--paired'],['--paired-tuner'],['--full-mix'],['--full-mix-tuner'],['--mix-wave'],['--r13'],['--r13-tuner']):raise ValueError('fixed lab traces only')
     cases=[inspect(R12,False),inspect(R12,True)] if not sys.argv[1:] else [
-        inspect(v,sys.argv[1].endswith('-tuner')) for v in (R12,WAVE if sys.argv[1]=='--mix-wave' else MIX if sys.argv[1].startswith('--full-mix') else DRAINED)]
+        inspect(v,sys.argv[1].endswith('-tuner')) for v in (R12,R13 if sys.argv[1].startswith('--r13') else WAVE if sys.argv[1]=='--mix-wave' else MIX if sys.argv[1].startswith('--full-mix') else DRAINED)]
     print(json.dumps(dict(physical=False,synthetic=True,speaker_verified=False,
                           ticks_per_second=32768,cases=cases),indent=2,allow_nan=False))

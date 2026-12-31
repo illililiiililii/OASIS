@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R13 실험 관측기는 독립 코드 핀에 한정한다. 2224·2225를 이전 R12 실행 결과로 대체하지 않는다. 정상 메뉴 설치 준비 완료 후 다음 단계.
+
 - R13 개선형 준비 단계 Verified 및 정상 종료 뒤 check_a011_cycle enhanced install-applied A011-R13 cycle1, 이후 install-cold. R12 시험과 독립.
 
 - 2215 보류. R13은 별도 검증한 Version 이벤트 보호만 적용하고 물리 매체 없이 빌드·검산.

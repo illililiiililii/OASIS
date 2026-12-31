@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 대형 CE는 개선형 install-prepared 한 개. 이후 install-applied와 install-cold 검산 후 메뉴 2224·튜너 2225 및 MatchedA011R13Enhanced26 순차 실행.
+
 - A011-R13 두 판본 PC 빌드·재읽기 통과. 02:02:43 KST 개선형 install-prepared 시작. astra92/a011-r13-enhanced-install-prepared.out과 .err 확인.
 
 - 2216 복귀 12장과 정상 종료 확인. 1742 대조 실패, 2154·2194에는 30장 동일. 루프 관측 효과 단정 금지.

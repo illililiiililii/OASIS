@@ -9,7 +9,9 @@ _COMPARE=bytes.fromhex('085045e0935a25e0fa3fa0e3930505e07d3e80e2030055e1')
 _SECOND=bytes.fromhex('7d5e85e2050050e1')
 
 
-def compare_site(pe,*,external104=False,worker194=False,r12=False):
+def compare_site(pe,*,external104=False,worker194=False,r12=False,r13=False):
+    if r13 and (not worker194 or r12):
+        raise ValueError('R13 requires its own isolated worker')
     if r12 and not worker194:
         raise ValueError('R12 requires the isolated worker')
     if worker194 and external104:
@@ -23,7 +25,7 @@ def compare_site(pe,*,external104=False,worker194=False,r12=False):
         sequence=bytes.fromhex('095045e0935b25e0fa3fa0e3930505e07d3e80e2030055e1')
     if image.count(sequence)!=1:raise ValueError('missing or ambiguous ARM clock comparison')
     pc=image.index(sequence)+16
-    expected=0x554c if r12 else 0x5534 if worker194 else 0x62a4
+    expected=0x55b4 if r13 else 0x554c if r12 else 0x5534 if worker194 else 0x62a4
     if (external104 or worker194) and (pc!=expected or image[pc-32:pc-24]!=bytes.fromhex('0ab04be001005be3')
                         or image[pc-40:pc-36]!=bytes.fromhex('030050e1')):
         raise ValueError('unexpected external-music timing site')

@@ -83,6 +83,22 @@ def installed_r12(profile,*,exercise=None):
     return _installed(profile,R12,exercise)
 
 
+def installed_r13(profile,*,exercise=None):
+    from check_a011_pair import R13
+    return _installed(profile,R13,exercise)
+
+
+def checked_r13(raw):
+    import pefile
+    from check_a011_wave_boundary import verify_r13
+    from oasis50_audio import AudioMonitor
+    if not __debug__ or len(raw)!=254976:raise ValueError('isolated R13 required')
+    with pefile.PE(data=raw) as pe:
+        assert verify_r13(pe)[0]==0x21190
+    monitor=AudioMonitor(raw,r13_lab=True)
+    assert (monitor.lr,monitor.marker)==(0x3ab4,0x5134)
+
+
 def drained_r12(profile):
     from check_a011_pair import R12
     return _installed(profile,R12,None,drained=True)
@@ -121,11 +137,11 @@ def _installed(profile,version,exercise,*,drained=False,full_mix=False):
     """Isolated RAM receiver. Match the actual composition and display to this revision."""
     from check194_extent import checked_receiver,checked_image
     from check188_worker import _build,certificates
-    from check_a011_pair import verify_handoff,R7,R8,R9,R10,R11,R12
+    from check_a011_pair import verify_handoff,R7,R8,R9,R10,R11,R12,R13
     from check_a011_readback import record,REVISIONS,DOC
     import json
-    if not __debug__ or profile!='Route205Packet' or version not in (R7,R8,R9,R10,R11,R12):
-        raise ValueError('R7 through R12 split receiver only')
+    if not __debug__ or profile!='Route205Packet' or version not in (R7,R8,R9,R10,R11,R12,R13):
+        raise ValueError('R7 through R13 split receiver only')
     if drained and full_mix:raise ValueError('cannot combine receiver trials')
     if (drained or full_mix) and version!=R12:raise ValueError('R12 laboratory base only')
     def build(callback):
@@ -151,14 +167,16 @@ def _installed(profile,version,exercise,*,drained=False,full_mix=False):
                 exercise(path,files,ctx)
             return session
         test=_build(public,True,True,True,True,False,inspect,handoff=True,r7=True,
-                    r8=version in (R8,R9,R10,R11,R12),r9=version in (R9,R10,R11,R12),
-                    swipe=version in (R10,R11,R12),retry=version in (R10,R11,R12),
-                    display_retry=version in (R11,R12),retry_read=version in (R11,R12),
-                    wave_open=version==R12,version_return=version==R12,media_head=drained,full_mix=full_mix)
+                    r8=version in (R8,R9,R10,R11,R12,R13),r9=version in (R9,R10,R11,R12,R13),
+                    swipe=version in (R10,R11,R12,R13),retry=version in (R10,R11,R12,R13),
+                    display_retry=version in (R11,R12,R13),retry_read=version in (R11,R12,R13),
+                    wave_open=version in (R12,R13),version_return=version in (R12,R13),
+                    media_head=drained,full_mix=full_mix,version_event=version==R13)
         for key in ('composition','sizes','usb_cases','controls','sw','imports','route'):
             assert test[key]==fixed[key],key
         return test
     if full_mix:return checked_receiver(build,checked_mix)
     if drained:return checked_receiver(build,checked_drained)
+    if version==R13:return checked_receiver(build,checked_r13)
     geometry=(254464,209920) if version in (R10,R11,R12) else (253440,208896) if version in (R8,R9) else (252928,208384)
     return checked_receiver(build,lambda raw:checked_image(raw,*geometry,r12=version==R12))

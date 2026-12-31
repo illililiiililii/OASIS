@@ -7,7 +7,7 @@ from check_a011_music_head import (worker, DIR, payload, R12, Library, ASC, clip
                                    measure, driver, sizing12, verify, emu)
 
 
-def paths(frames,*args,observe=False):
+def paths(frames,*args,observe=False,r13=False):
     path=DIR/'i30lc50.dll'
     assert path.read_bytes()==payload(R12)
     au=clips(37)[0]
@@ -22,10 +22,10 @@ def paths(frames,*args,observe=False):
     baseline=reference('r12-drained-matrix')['cases'][0]
     assert baseline['source']==sizing12()['sources'][driver.UNIT]
     mix=worker.mix
-    with patch.object(mix,'AudioMonitor',partial(mix.AudioMonitor,full_mix_trial=True)):
+    with patch.object(mix,'AudioMonitor',partial(mix.AudioMonitor,full_mix_trial=not r13,r13_lab=r13)):
         if observe:
             sample=checked(partial(measure,path=path,frames=frames,au=au,decoded=decoded,
-                                   mode='refusal',observe=True,full_mix_probe=True),*args)
+                                   mode='refusal',observe=True,full_mix_probe=not r13,r13=r13),*args)
             expected=baseline['paths']['refusal']['hashes']
             assert sample['hashes']==expected+[expected[-1]]
             return sample

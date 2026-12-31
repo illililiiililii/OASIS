@@ -410,12 +410,12 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     drained=full_mix=wave_only=False
     if menu_a011:
         from check111_controls import Controls,TAGS
-        from check_a011_controls import TRIALS,TUNERS,R4,R7,R8,R9,R10,R11,R12,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
+        from check_a011_controls import TRIALS,TUNERS,R4,R7,R8,R9,R10,R11,R12,R13,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
         from check178_dmb import Notice,TAG as tuner_prefix
         versions=[v for v,(_,panel,_) in TRIALS.items() if tag==TAGS[64]+panel]
         versions.extend(v for n,v in TUNERS.items() if tag==tuner_prefix+n)
         if len(versions)!=1:
-            raise ValueError('isolated R4 or R6 through R12 menu trial required')
+            raise ValueError('isolated R4 or R6 through R13 menu trial required')
         version,=versions
         drained=version==DRAINED
         full_mix=version in (MIX,WAVE)
@@ -430,13 +430,13 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                 preferences166 is not None or not (tuner_a011 or panel_a011) or
                 renderer!=64 or not route170 or rotations172 or copy173 or
                 kind!='retire' or sample!='stages' or not home or art is not None):
-            raise ValueError('isolated R4 or R6 through R12 enhanced controls only')
+            raise ValueError('isolated R4 or R6 through R13 enhanced controls only')
         receipts(version)
     elif tag.startswith(('mtls89renderTuner137','mtls89renderFooter174x')):
         from check_a011_controls import PANELS,TUNERS
         if (tag.removeprefix('mtls89renderTuner137') in TUNERS or
                 tag.removeprefix('mtls89renderFooter174x') in PANELS):
-            raise ValueError('reserved R4 or R6 through R12 installed trial tag')
+            raise ValueError('reserved R4 or R6 through R13 installed trial tag')
     if voice199 is not None:
         from check199_profile import ExternalHome,Prompt,tag_for,confirm as confirm199
         if (guest is not ExternalHome or worker194 or not route170 or renderer!=64 or
@@ -628,6 +628,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     elif drained:
         from check_a011_source import drained_r12
         selected=drained_r12
+    elif menu_a011 and version==R13:
+        from check_a011_source import installed_r13
+        selected=installed_r13
     elif menu_a011 and version==R12:
         from check_a011_source import installed_r12
         selected=installed_r12
@@ -737,7 +740,8 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             from oasis50_audio import AudioMonitor
             from oasis64_stages import Stages
             from gd13my_arm import translate
-            monitor=AudioMonitor(dll,drained_trial=drained,full_mix_trial=full_mix)
+            r13=menu_a011 and version==R13
+            monitor=AudioMonitor(dll,drained_trial=drained,full_mix_trial=full_mix,r13_lab=r13)
             monitor.clock=machine.clock_ticks
             stages=Stages(monitor)
             clock89=Filetime89()
@@ -745,17 +749,17 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             from check89_clockarm import compare_site,observe as observe_clock
             with pefile.PE(data=dll) as pe:
                 r12=menu_a011 and (version==R12 or drained or full_mix)
-                if r12:
+                if r12 or r13:
                     from check_a011_wave_boundary import Boundary
                     if full_mix:
                         from check_a011_wave_boundary import MixBoundary,WaveOnly
                         observer=WaveOnly if wave_only else MixBoundary
                         boundary=observer(pe,machine.clock_ticks)
                     else:
-                        boundary=Boundary(pe,machine.clock_ticks,drained=drained)
-                site89=compare_site(pe,external104=external104,worker194=worker194 or voice199 is not None,r12=r12)
+                        boundary=Boundary(pe,machine.clock_ticks,drained=drained,r13=r13)
+                site89=compare_site(pe,external104=external104,worker194=worker194 or voice199 is not None,r12=r12,r13=r13)
                 if worker194:
-                    assert (monitor.lr,monitor.marker)==((0x3a4c,0x50cc) if r12 else (0x3a34,0x50b4))
+                    assert (monitor.lr,monitor.marker)==((0x3ab4,0x5134) if r13 else (0x3a4c,0x50cc) if r12 else (0x3a34,0x50b4))
                 if external104:
                     assert monitor.lr==0x44ec
                 if edge:
@@ -775,7 +779,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                 if first and monitor.bound:
                     clock89.anchor=lr
                     observe_clock(cpu,lr-monitor.lr,site89,read,elapsed89)
-                    if r12:boundary.install(cpu,lr-monitor.lr,read)
+                    if r12 or r13:boundary.install(cpu,lr-monitor.lr,read)
                     if edge:edges.install(cpu,lr-monitor.lr,read)
             install_test_filetime(machine,observer=observe,sample=clock89.sample)
         else:
@@ -880,7 +884,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             assert monitor.bound and stages.used and not stages.dropped
             stages.save(out)
             summary['stage_sha']=sha256((out/'stages64.bin').read_bytes()).hexdigest()
-            if r12:summary['wave_submissions']=boundary.finish()
+            if r12 or r13:summary['wave_submissions']=boundary.finish()
             if wave_only:
                 assert not boundary.blocks and not boundary.intervals
                 summary['mix_wave_only']=True

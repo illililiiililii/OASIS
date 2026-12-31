@@ -82,7 +82,7 @@ def installed_r6(*,restored=False):
 
 def installed(revision,*,restored=False):
     """Compare matched APP boots, keeping original verdicts and all raw evidence."""
-    if not __debug__ or revision not in ('r6','r7','r8','r9','r10','r11','r12') or type(restored) is not bool:
+    if not __debug__ or revision not in ('r6','r7','r8','r9','r10','r11','r12','r13') or type(restored) is not bool:
         raise ValueError('strict local checks required')
     def load(name):
         item=json.loads((DOC/(name+'.json')).read_bytes())
@@ -115,7 +115,7 @@ def installed(revision,*,restored=False):
     old=enhanced('r1')
     stock=load(TRIALS[0])
     version=load(TRIALS[1] if restored else 'rear96Matched96A010Enhanced26')
-    if not restored and revision in ('r10','r11','r12'):
+    if not restored and revision in ('r10','r11','r12','r13'):
         from check_a011_pair import RADIO9,RADIO10
         assert current['dispatcher']==RADIO10 and old['dispatcher']==version['dispatcher']==RADIO9
     else:
@@ -124,10 +124,14 @@ def installed(revision,*,restored=False):
     summary=inspect(current)
     result=dict(physical=False,rate=32768,current=summary,pairs=current['pairs'],
                 vs_stock=compare(current,stock),vs_a010=compare(current,version),vs_r1=compare(current,old))
-    if revision in ('r7','r8','r9','r10','r11','r12'):
+    if revision in ('r7','r8','r9','r10','r11','r12','r13'):
         previous=enhanced('r6')
         assert previous['dispatcher']==old['dispatcher']
         result['vs_r6']=compare(current,previous)
+    if revision=='r13':
+        prior=enhanced('r12')
+        assert prior['dispatcher']==current['dispatcher']
+        result['vs_r12']=compare(current,prior)
     return result
 
 
