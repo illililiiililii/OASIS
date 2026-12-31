@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 07:32:15 R13 개선형 2차 복원 후 콜드 Verified 830b0d76… / c50c443b…. 정상 메뉴 6단계·지도·설정·화면 검산. 07:34:06 MatchedA011R13EnhancedUndoRepeat26 단독 기동 PID 21908, 로그 astra92/a011-r13-enhanced-cycle2-rear.out 및 .err. 중복 금지.
+
 - R13 2차 복원 적용 Verified ee1ae0b2… / 232e4c6d…. 07:24:39 KST restore-cold PID 38000 단독 기동. 07 현장 지침·체크섬과 보관 목록 검산. 실기·USB·DSP HOLD.
 
 - 2차 정상 복원 적용 중. 저널 12개와 순정 119개 파일 체인 비교, 콜드 영수증과 각 완료 관측 대조를 추가했다. 실제 2차 결과는 별도 검산한다.

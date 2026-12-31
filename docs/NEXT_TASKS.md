@@ -1,5 +1,7 @@
 # 다음 작업
 
+- PID 21908 및 a011-r13-enhanced-cycle2-rear 로그 확인. 정상 완료 후 check_a011_camera MatchedA011R13EnhancedUndoRepeat26, 순정 및 1차와 같은 입력·674번 요청·검정·첫 8쌍·23,223픽셀·해제 비교. 2227은 별도 0x00f 단독. D 16 GiB 유지, 패키징 예상 잔여 여유가 약 250 MB인 점 유의.
+
 - 2차 복원 콜드 Verified 후 check_a011_directory_growth --r13 cycle2 및 check_a011_user_data A011-R13 restore cycle2 cb87ab439ddb6be14dc1c8af80ff8f32d17ffd7cd0de9060a0ebd797b0ac3d04 검산. 통과 후에만 check96_rear MatchedA011R13EnhancedUndoRepeat26 단독 0xf00. 가상 AA 2227은 별도다.
 
 - 2차 restore-applied Verified 및 선반환 검산 뒤 restore-cold. 적용 영수증 SHA-256으로 check_a011_restored_sectors --repeat 수행. 콜드 뒤 check_a011_directory_growth --r13 cycle2의 normal_menu에 설치 및 복원 완료 검산 포함. 설정·지도와 후방은 별도다.

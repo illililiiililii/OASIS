@@ -1,0 +1,186 @@
+{
+  "version": "A011-R13",
+  "side": "restore",
+  "physical": false,
+  "release": false,
+  "receipt": "c50c443bc1d251ac6d758ed50183657be140da819617bd4d7340b6e16d98b3a7",
+  "cycle": 2,
+  "first_return": {
+    "receipt": "498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb",
+    "pins": [
+      "de5b583dc2cc1fa6b80f757f3d1adc9c749de30e77ce5fbcadc93246eb588f7a",
+      "94c7b2fc3f5fe4cda20fa3bfdc9c14048433f545258f3c3e15d0b6862d625e46",
+      "b13ba44d1790d50f62e57e59e8da3d1c9da0cab9ad92f2350a1f4bb1254f10fe",
+      "c7ae89c50df85f2365590fce4229be369cb818c0b0e43fbbd4132f0219c933a8",
+      "cc3e111a6983beb8c561a816183d1510247de09ce11927ac9b99620028b15aec",
+      "02107d7fc1863cd40b4f7a21e39eeaafde2a2470daeeaad559470bd857b66062",
+      "a4e38429ec2ea7ee6b5014b1422ed1a0c16bfb54c853a89505af7a434b08b570"
+    ],
+    "media": {
+      "free": 70795,
+      "runs": [
+        [
+          244639,
+          17761
+        ],
+        [
+          264448,
+          51993
+        ],
+        [
+          316448,
+          2339
+        ],
+        [
+          322420,
+          1
+        ],
+        [
+          322422,
+          1501
+        ],
+        [
+          324892,
+          68324
+        ],
+        [
+          394624,
+          27
+        ],
+        [
+          394752,
+          941
+        ],
+        [
+          5,
+          1501
+        ],
+        [
+          11480,
+          1223
+        ],
+        [
+          14408,
+          52
+        ],
+        [
+          14732,
+          7104
+        ]
+      ],
+      "extents": 12
+    }
+  },
+  "cold_install": "cb87ab439ddb6be14dc1c8af80ff8f32d17ffd7cd0de9060a0ebd797b0ac3d04",
+  "map_partition_sha256": "fbb98060ee11ca485e1b3277454acda19627f50758f56f31ff012c35b4d77750",
+  "map_files": 914,
+  "map_bytes": 3346862982,
+  "map_sectors": 7340032,
+  "profile_retained": true,
+  "history": {
+    "seed": {
+      "user_overlay": 3067,
+      "owned": 520,
+      "files": 18,
+      "different": 0,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "cycle1/install-prepared": {
+      "user_overlay": 10037,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "cycle1/install-applied": {
+      "user_overlay": 0,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "cycle1/install-cold": {
+      "user_overlay": 870,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "cycle1/restore-prepared": {
+      "user_overlay": 10215,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "cycle1/restore-applied": {
+      "user_overlay": 0,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "cycle1/restore-cold": {
+      "user_overlay": 907,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "install-prepared": {
+      "user_overlay": 10011,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "install-applied": {
+      "user_overlay": 0,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "install-cold": {
+      "user_overlay": 876,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "restore-prepared": {
+      "user_overlay": 10210,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "restore-applied": {
+      "user_overlay": 0,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "restore-cold": {
+      "user_overlay": 892,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    }
+  }
+}

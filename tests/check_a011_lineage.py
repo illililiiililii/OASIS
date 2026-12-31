@@ -85,6 +85,7 @@ def check_install_pin(cycle,digest,first,repeat=None):
     raise ValueError('wrong installation receipt')
 
 
+SECOND_RETURN='c50c443bc1d251ac6d758ed50183657be140da819617bd4d7340b6e16d98b3a7'
 SECOND_COLD='cb87ab439ddb6be14dc1c8af80ff8f32d17ffd7cd0de9060a0ebd797b0ac3d04'
 SECOND_JOURNAL='c1dc6b8417a5053cc3838bb30b7abc4c091b112cfac2f1b567b3f4db8d223c0a'
 SECOND_REPORT='e41f11d04fa427f36083ae1082cc0747a9378840f5a7170643da949a79bd9d1d'

@@ -59,10 +59,14 @@ def changed_return(first,cold):
 
 def repeat_ready():
     """Refuse a duplicate layout or incomplete cycle before making the trial folder."""
-    from check_a011_lineage import read_receipt,verify_origin,audit_start
+    from check_a011_lineage import read_receipt,verify_origin,audit_start,SECOND_RETURN,require_cold
+    from check_a011_tail_plan import require_preparation
     dest,_,proof,_=audit_start('enhanced',R13,'cycle2')
-    row,_=read_receipt(dest,'restore-cold','enhanced',R13)
+    row,pin=read_receipt(dest,'restore-cold','enhanced',R13)
+    if pin!=SECOND_RETURN:raise ValueError('unverified second return')
     verify_origin(row,proof)
+    require_cold(dest,row)
+    require_preparation(dest,row)
     changed_return(proof,row['restore-cold'])
 
 
