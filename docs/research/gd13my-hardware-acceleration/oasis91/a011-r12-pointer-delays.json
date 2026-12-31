@@ -1,0 +1,76 @@
+{
+  "physical": false,
+  "installed": false,
+  "clock": "simulated ms",
+  "before": [
+    {
+      "timeouts": 1,
+      "release": 121,
+      "last": 163,
+      "max_gap": 217,
+      "after_last_timeout": 21,
+      "disable": 0,
+      "frames": 36,
+      "pcm": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1"
+    },
+    {
+      "timeouts": 2,
+      "release": 221,
+      "last": 263,
+      "max_gap": 317,
+      "after_last_timeout": 21,
+      "disable": 0,
+      "frames": 36,
+      "pcm": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1"
+    },
+    {
+      "timeouts": 3,
+      "release": 300,
+      "last": 363,
+      "max_gap": 417,
+      "after_last_timeout": 0,
+      "disable": 1,
+      "frames": 36,
+      "pcm": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1"
+    }
+  ],
+  "after": [
+    {
+      "timeouts": 1,
+      "release": 154,
+      "last": 196,
+      "max_gap": 154,
+      "after_last_timeout": 54,
+      "disable": 0,
+      "frames": 36,
+      "pcm": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1"
+    },
+    {
+      "timeouts": 2,
+      "release": 288,
+      "last": 330,
+      "max_gap": 154,
+      "after_last_timeout": 55,
+      "disable": 0,
+      "frames": 36,
+      "pcm": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1"
+    },
+    {
+      "timeouts": 3,
+      "release": 367,
+      "last": 463,
+      "max_gap": 154,
+      "after_last_timeout": 0,
+      "disable": 1,
+      "frames": 36,
+      "pcm": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1"
+    }
+  ],
+  "preemption_cases": 2
+}
