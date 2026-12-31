@@ -25,7 +25,7 @@ def compare(*args):
     return actual
 
 
-def candidate():
+def candidate(*,guards=False):
     public,ctx,files=certificates()
     compose=kit.last_window
 
@@ -39,6 +39,9 @@ def candidate():
         from check_a011_close import trial
         from check_a011_lease import suite
         from check188_worker import emu
+        if guards:
+            from check_a011_completion_flags import guards_only
+            return checked(guards_only,path,files,ctx)
         cases=compare(path,files,ctx)
         timed=emu.NativeUsbStress.SendMessageTimeout
         def scalar(g,window,code,request,detail,*args):
@@ -62,5 +65,5 @@ def candidate():
 
 
 if __name__=='__main__':
-    if not __debug__ or sys.argv[1:]:raise ValueError('fixed offline comparison only')
-    print(json.dumps(candidate(),indent=2))
+    if not __debug__ or sys.argv[1:] not in ([],['--guards']):raise ValueError('fixed offline comparison only')
+    print(json.dumps(candidate(guards=bool(sys.argv[1:])),indent=2))

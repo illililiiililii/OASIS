@@ -1,0 +1,22 @@
+{
+  "physical": false,
+  "installed": false,
+  "profile": "A011-R8",
+  "hashes": {
+    "/application/av/gddmedia.exe": "3401f40158a9af2e9b9091646a721104e477cd5bf20f806a859fdb95e81a8097",
+    "/application/bt/bthabigp.exe": "975a836d3f0b9eb9d638bf403292c014a6b0ec2c615364eec6eae27b9b6df941"
+  },
+  "checks": [
+    "test_av_switch_while_bt_is_querying_foreground",
+    "test_transport",
+    "test_home_intent_survives_only_while_source_and_owner_are_current",
+    "test_unknown_playback_or_profile_disables_controls",
+    "test_metadata",
+    "test_invalidation",
+    "test_expired_snapshot_and_metadata_boundaries",
+    "test_track_invalidation_cancels_queued_toggle_without_blocking_fresh_input",
+    "test_track_is_rechecked_after_publishing_the_bluetooth_snapshot"
+  ],
+  "input": "AV listener commands in RAM",
+  "output": "intercepted before Bluetooth I/O"
+}

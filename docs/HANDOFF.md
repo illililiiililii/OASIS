@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 18시 18분 · [R8 개선형 홈→AV→BT·USB 터치 및 안내 종료 수정본 52시점 검증](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R8 개선형 정상 설치 준비 1건 진행 중. 종료 또는 중복 실행 금지.
+
 - 18시 10분 · [R6 복원 후방 실패 및 불확실한 한 픽셀](research/gd13my-hardware-acceleration/oasis91/CAMERA.md). R8 개선형 cycle1 install-prepared 단독 시작. 로그는 astra92/a011-r8-enhanced-install-prepared.out 및 .err.
 
 - 18시 08분 · [R8 이후 ARM 음향 수정](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 안내 종료와 포커스 반환 사이의 불필요한 장치 재점유를 독립 빌드에서 수정했다. R8은 불변.

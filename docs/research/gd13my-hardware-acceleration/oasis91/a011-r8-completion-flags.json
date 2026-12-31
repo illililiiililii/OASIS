@@ -1,0 +1,170 @@
+{
+  "release": false,
+  "physical": false,
+  "installed": false,
+  "identity": "temporary laboratory",
+  "route": "session choice and AA WaveOut lease only",
+  "imports": 54,
+  "sw": {
+    "matched": true,
+    "missing": [],
+    "providers": 2,
+    "required": 9
+  },
+  "sizes": {
+    "i30usb.dll": 253440,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 33280
+  },
+  "controls": 10,
+  "usb_cases": [
+    "adb-first",
+    "audio-only",
+    "extra-endpoints",
+    "malformed-endpoint",
+    "malformed-interface",
+    "missing-bulk",
+    "not-armed",
+    "pid-2d04",
+    "pid-2d05",
+    "read-timeout",
+    "reserved-endpoint",
+    "second-pipe-fails",
+    "storage",
+    "switch",
+    "timeout",
+    "unrelated-vendor",
+    "unsupported",
+    "version",
+    "version-disconnect",
+    "version-old-minor",
+    "version-options",
+    "version-overlength",
+    "version-short",
+    "version-status",
+    "version-unsupported",
+    "wrong-interface"
+  ],
+  "composition": {
+    "ce_aa_projection.c": "8c7fbac872490342a302936a9aa3b6f0a3a14c5c975e4a0a6b7feddfc86b0cb2",
+    "ce_aa_native_display.cpp": "aed6af38df9d95bfeb214b424e85a2552c9245f032c9a1674c86b55bffe4db59",
+    "ce_aa_video.c": "a9c58d65ebfbe1e572f646ae6833af6ce02cee33cb4d99417bb3203836ba0279"
+  },
+  "session": {
+    "cases": [
+      {
+        "flags": 2,
+        "rear": false,
+        "cancelled": true,
+        "held": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "route": [
+          153,
+          155,
+          155,
+          155,
+          139,
+          155,
+          155,
+          155,
+          155,
+          155,
+          139,
+          139,
+          0
+        ],
+        "video": 12,
+        "guide_acks": 2
+      },
+      {
+        "flags": 19,
+        "rear": false,
+        "cancelled": true,
+        "held": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "route": [
+          153,
+          155,
+          155,
+          155,
+          139,
+          155,
+          155,
+          155,
+          155,
+          155,
+          139,
+          139,
+          0
+        ],
+        "video": 12,
+        "guide_acks": 2
+      },
+      {
+        "flags": 3,
+        "rear": true,
+        "cancelled": false,
+        "held": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "route": [
+          153,
+          155,
+          155,
+          155,
+          139,
+          155,
+          155,
+          155,
+          155,
+          155,
+          139,
+          139,
+          0
+        ],
+        "video": 12,
+        "guide_acks": 2
+      },
+      {
+        "flags": 3,
+        "rear": false,
+        "cancelled": false,
+        "held": [
+          9
+        ],
+        "route": [
+          153,
+          155,
+          155,
+          155,
+          139,
+          139,
+          139,
+          139,
+          139,
+          155,
+          139,
+          139,
+          0
+        ],
+        "video": 12,
+        "guide_acks": 2
+      }
+    ],
+    "speaker_verified": false
+  }
+}
