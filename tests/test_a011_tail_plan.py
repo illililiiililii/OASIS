@@ -19,6 +19,26 @@ class TailPlan(unittest.TestCase):
         for head,n in ((0,967),(242317,966),(512000,969)):
             with self.assertRaises(ValueError):list(groups(head,n))
 
+    def test_restore_preparation_is_not_a_product_write(self):
+        from check_a011_restore_prepared import app_change
+        from struct import pack_into
+        for marker in (1509,1510,8192,8319):
+            first=3072+marker//128
+            keys=(first,first+4608,12288,12288+marker-2)
+            before={k:bytes(512) for k in keys}
+            after={k:bytearray(512) for k in keys}
+            for k in keys[:2]:pack_into('<I',after[k],4*(marker%128),0xfffffff)
+            after[keys[2]][224:288]=bytes([1])*64
+            after[keys[3]][0]=1
+            app_change(before,after,marker)
+            for k,off in ((keys[0],4*((marker+1)%128)),(keys[1],4*(marker%128)),
+                          (12288,223),(12288,288),(keys[3],0)):
+                after[k][off]^=1
+                with self.assertRaises(ValueError):app_change(before,after,marker)
+                after[k][off]^=1
+            with self.assertRaises(ValueError):app_change(before,{**after,120:bytes(512)},marker)
+            with self.assertRaises(ValueError):app_change(before,after,marker+1)
+
     def test_second_restore_does_not_release_intervening_clusters(self):
         rows=plan('restore',167551,1509)
         self.assertEqual(len(rows),23)

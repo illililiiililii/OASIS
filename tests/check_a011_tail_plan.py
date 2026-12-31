@@ -103,6 +103,8 @@ def predict(side):
     assert prep['app_count']==(119 if side=='install' else 125)
     assert set(prep['changed_from_user_snapshot'])<={'/drfish/ergpsres.log'}
     if side=='restore':
+        from check_a011_lineage import require_cold
+        require_cold(root,row)
         for k in ('install-prepared','install-applied','install-cold'):
             previous,_=read_receipt(root,k,'enhanced',R13)
             assert previous=={key:value for key,value in row.items() if key not in ORDER[ORDER.index(k)+1:]}
@@ -118,10 +120,14 @@ def predict(side):
         disk=read_disk(js)
         head,marker=before(disk,side)
         volume=sha256(disk).hexdigest()
+        safety={}
+        if side=='restore':
+            from check_a011_restore_prepared import check
+            safety['before_apply']=check(root,js,row,disk,marker)
     rows=plan(side,head,marker)
     return dict(version=R13,cycle=2,side=side,physical=False,completion_verified=False,
                 prior=proof['receipt'],receipt=pin,prepared=prep,space=result,volume=volume,
-                head=head,marker=marker,expected_writes=len(rows),expected=rows)
+                head=head,marker=marker,expected_writes=len(rows),expected=rows,**safety)
 
 
 if __name__=='__main__':
