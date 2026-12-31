@@ -2,7 +2,7 @@
 from hashlib import sha256
 import json
 import sys
-from check_a011_controls import R4,R6,R8,R11,R12,DRAINED,MIX,TRIALS,receipts,summary
+from check_a011_controls import R4,R6,R8,R11,R12,DRAINED,MIX,WAVE,TRIALS,receipts,summary
 from check194_route import ROOT,TAGS,frames
 
 
@@ -21,16 +21,19 @@ def inspect(version,ref,*,tuner=False):
     r=json.loads(raw)
     clock=json.loads((path/'clock89.json').read_bytes())
     assert r['renderer']==summary(receipts(version))
+    if version==WAVE:
+        assert r['mix_wave_only'] is True and r['wave_submissions']
+        assert 'full_mix_indices' not in r and 'full_mix_intervals' not in r
     if tuner:assert evidence['events']==r['navi']['events']
     return timeline(version,number,ref,r,clock,sha256(raw).hexdigest(),tuner=tuner)
 
 
 def timeline(version,number,ref,r,clock,pin,*,tuner=False):
-    allowed=(R11,R12,DRAINED,MIX) if tuner else (R4,R6,R8,R11,R12,DRAINED,MIX)
+    allowed=(R11,R12,DRAINED,MIX) if tuner else (R4,R6,R8,R11,R12,DRAINED,MIX,WAVE)
     if not __debug__ or version not in allowed or TRIALS[version][2 if tuner else 1]!=number:
         raise ValueError('matched recording required')
     assert r['tls'] and r['media'] and clock['tick_hz']==32768 and not clock['terminal_time_error']
-    if version in (R11,R12,DRAINED,MIX):
+    if version in (R11,R12,DRAINED,MIX,WAVE):
         if r['video']!=42 or not r['navi']['same_session'] or not r['goodbye'] or not r['exit_seen']:
             raise ValueError(f'incomplete {version.split("-")[-1]} session or return')
     assert r['audio_sent']==66 and r['guide']==12 and r['capture']['source']=='dma'
@@ -102,7 +105,7 @@ def timeline(version,number,ref,r,clock,pin,*,tuner=False):
 
 
 if __name__=='__main__':
-    if not __debug__ or sys.argv[1:] not in ([],['--r6'],['--r11'],['--r11-tuner'],['--r12'],['--r12-tuner'],['--media-head'],['--media-head-tuner'],['--full-mix'],['--full-mix-tuner']):
+    if not __debug__ or sys.argv[1:] not in ([],['--r6'],['--r11'],['--r11-tuner'],['--r12'],['--r12-tuner'],['--media-head'],['--media-head-tuner'],['--full-mix'],['--full-mix-tuner'],['--mix-wave']):
         raise ValueError('only fixed menu recordings')
     ref=list(frames())
     assert len(ref)==42
@@ -110,5 +113,6 @@ if __name__=='__main__':
     versions.update({('--r11-tuner',):(R11,),('--r12',):(R12,),('--r12-tuner',):(R12,)})
     versions.update({('--media-head',):(R12,DRAINED),('--media-head-tuner',):(R12,DRAINED)})
     versions.update({('--full-mix',):(R12,MIX),('--full-mix-tuner',):(R12,MIX)})
+    versions[('--mix-wave',)]=(R12,WAVE)
     tuner=any(a.endswith('-tuner') for a in sys.argv[1:])
     print(json.dumps([inspect(v,ref,tuner=tuner) for v in versions[tuple(sys.argv[1:])]],indent=2))

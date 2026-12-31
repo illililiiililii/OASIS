@@ -407,10 +407,10 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
 
 def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False,preferences166=None,route170=False,rotations172=False,copy173=False,worker194=False,voice199=None,menu_a011=False):
     tuner_a011=False
-    drained=full_mix=False
+    drained=full_mix=wave_only=False
     if menu_a011:
         from check111_controls import Controls,TAGS
-        from check_a011_controls import TRIALS,TUNERS,R4,R7,R8,R9,R10,R11,R12,DRAINED,MIX,receipts,overlay as installed_overlay
+        from check_a011_controls import TRIALS,TUNERS,R4,R7,R8,R9,R10,R11,R12,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
         from check178_dmb import Notice,TAG as tuner_prefix
         versions=[v for v,(_,panel,_) in TRIALS.items() if tag==TAGS[64]+panel]
         versions.extend(v for n,v in TUNERS.items() if tag==tuner_prefix+n)
@@ -418,12 +418,13 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             raise ValueError('isolated R4 or R6 through R12 menu trial required')
         version,=versions
         drained=version==DRAINED
-        full_mix=version==MIX
+        full_mix=version in (MIX,WAVE)
+        wave_only=version==WAVE
         PROFILE,NUMBER,TUNER=TRIALS[version]
         if tag.startswith(tuner_prefix):
             TUNER=tag.removeprefix(tuner_prefix)
             if TUNERS.get(TUNER)!=version:raise ValueError('isolated tuner required')
-        tuner_a011=tag==tuner_prefix+TUNER and guest is Notice
+        tuner_a011=TUNER is not None and tag==tuner_prefix+TUNER and guest is Notice
         panel_a011=tag==TAGS[64]+NUMBER and guest is Controls
         if (not __debug__ or menu_a011 is not True or not worker194 or voice199 is not None or
                 preferences166 is not None or not (tuner_a011 or panel_a011) or
@@ -747,8 +748,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                 if r12:
                     from check_a011_wave_boundary import Boundary
                     if full_mix:
-                        from check_a011_wave_boundary import MixBoundary
-                        boundary=MixBoundary(pe,machine.clock_ticks)
+                        from check_a011_wave_boundary import MixBoundary,WaveOnly
+                        observer=WaveOnly if wave_only else MixBoundary
+                        boundary=observer(pe,machine.clock_ticks)
                     else:
                         boundary=Boundary(pe,machine.clock_ticks,drained=drained)
                 site89=compare_site(pe,external104=external104,worker194=worker194 or voice199 is not None,r12=r12)
@@ -879,7 +881,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             stages.save(out)
             summary['stage_sha']=sha256((out/'stages64.bin').read_bytes()).hexdigest()
             if r12:summary['wave_submissions']=boundary.finish()
-            if full_mix:
+            if wave_only:
+                assert not boundary.blocks and not boundary.intervals
+                summary['mix_wave_only']=True
+            elif full_mix:
                 summary['full_mix_indices']=boundary.blocks
                 summary['full_mix_intervals']=boundary.intervals
         if gain_probe:

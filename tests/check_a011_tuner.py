@@ -22,6 +22,7 @@ def idle_receipt():
 def audit(version=R4,*,idle=False):
     if idle and version!=R8:raise ValueError('idle trial is for R8 only')
     TUNER=idle_receipt() if idle else TRIALS[version][2]
+    if TUNER is None:raise ValueError('menu-only trial')
     from check194_route import frames
     folder=ROOT/(TAG+TUNER)
     assert folder.resolve(strict=True)==folder
@@ -44,7 +45,7 @@ if __name__=='__main__':
         version,auditing=R8,sys.argv[1]=='--audit'
         TUNER=idle_receipt()
     else:
-        version,auditing=options(sys.argv[1:])
+        version,auditing=options(sys.argv[1:],tuner=True)
         TUNER=TRIALS[version][2]
     if not auditing:
         if (ROOT/(TAG+TUNER)).exists():raise ValueError('preserve prior test')

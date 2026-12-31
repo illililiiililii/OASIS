@@ -81,6 +81,27 @@ class Menu(unittest.TestCase):
         with self.assertRaises(ValueError):_installed('Route205Packet',panel.R11,None,full_mix=True)
         with self.assertRaises(ValueError):_installed('Route205Packet',panel.R12,None,drained=True,full_mix=True)
 
+    def test_mix_wave_only_has_a_separate_menu_and_no_tuner(self):
+        from check_a011_tuner import audit
+        from check_a011_wave_boundary import Boundary,MixBoundary,WaveOnly
+        self.assertEqual(panel.options(['--mix-wave']),(panel.WAVE,False))
+        self.assertEqual(panel.PANELS['2216'],panel.WAVE)
+        self.assertNotIn(None,panel.TUNERS)
+        self.assertNotIn(panel.WAVE,panel.TUNERS.values())
+        self.assertIs(WaveOnly.install,Boundary.install)
+        self.assertIs(WaveOnly.__init__,MixBoundary.__init__)
+        self.assertIs(WaveOnly.finish,MixBoundary.finish)
+        with self.assertRaises(ValueError):panel.options(['--mix-wave'],tuner=True)
+        with self.assertRaises(ValueError):panel.options(['--mix-wave','--full-mix'])
+        with self.assertRaises(ValueError):audit(panel.WAVE)
+        args=dict(home=True,renderer=64,route170=True,worker194=True,guest=Controls)
+        tag=TAGS[64]+'2216'
+        with self.assertRaisesRegex(ValueError,'reserved'):main(tag,'retire','stages',**args)
+        with patch.object(panel,'receipts',side_effect=RuntimeError('receipt')) as proof:
+            with self.assertRaisesRegex(RuntimeError,'receipt'):
+                main(tag,'retire','stages',menu_a011=True,**args)
+            proof.assert_called_once_with(panel.WAVE)
+
     def test_ram_extension_cannot_relocate_any_old_chain(self):
         from check_a011_head_ram import extension
         folder=panel.PREFIX.rstrip('/')

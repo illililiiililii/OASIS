@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 기본형 restore-prepared 정상 검산 뒤 다음 복원 단계. 다른 CE가 없을 때만 2216 check_a011_controls --mix-wave를 4코어 0x00f에서 한 번 실행. check_a011_2184, check_a011_motion, check_a011_head_signal에 같은 옵션 사용.
+
 - 기본형 restore-prepared Verified와 정상 종료 확인 후 restore-applied. 2214 보존, 2215 보류. 별도 기록에서 루프 계측 영향과 첫 키프레임·개별 표면 실패 구분을 우선한다.
 
 - astra92/a011-r12-base-restore-prepared.out 및 .err 확인, Verified 및 정상 종료 뒤 restore-applied. 2214 복귀 후 첫 키프레임과 LCD 개별 불일치 구분 전 후보 보류.

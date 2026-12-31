@@ -14,7 +14,8 @@ from check_a011_cycle import HOME
 # Laboratory-only R12 variant, never a package revision or a new journal.
 DRAINED='R12-media-head-ram'
 MIX='R12-full-mix-ram'
-RAM_TRIALS=(DRAINED,MIX)
+WAVE='R12-full-mix-wave-ram'
+RAM_TRIALS=(DRAINED,MIX,WAVE)
 TRIALS={R4:('a011r4-enhanced','2114','2115'),
         R6:('a011r6-enhanced','2134','2135'),
         R7:('a011r7-enhanced','2144','2145'),
@@ -24,10 +25,11 @@ TRIALS={R4:('a011r4-enhanced','2114','2115'),
         R11:('a011r11-enhanced','2184','2185'),
         R12:('a011r12-enhanced','2194','2195'),
         DRAINED:('a011r12-enhanced','2204','2205'),
-        MIX:('a011r12-enhanced','2214','2215')}
+        MIX:('a011r12-enhanced','2214','2215'),
+        WAVE:('a011r12-enhanced','2216',None)}
 PROFILE,NUMBER,TUNER=TRIALS[R4]
 PANELS={n:v for v,(_,n,_) in TRIALS.items()}
-TUNERS={n:v for v,(_,_,n) in TRIALS.items()}
+TUNERS={n:v for v,(_,_,n) in TRIALS.items() if n is not None}
 # Keep 2155 as the rejected clock observation. Never overwrite its evidence.
 IDLE_R8='2156'
 assert IDLE_R8 not in TUNERS and IDLE_R8 not in PANELS
@@ -35,8 +37,9 @@ TUNERS[IDLE_R8]=R8
 DRIVER=PREFIX+'i30usb.dll'
 
 
-def options(args):
+def options(args,*,tuner=False):
     choices={():R4,('--r6',):R6,('--r7',):R7,('--r8',):R8,('--r9',):R9,('--r10',):R10,('--r11',):R11,('--r12',):R12,('--media-head',):DRAINED,('--full-mix',):MIX}
+    if not tuner:choices[('--mix-wave',)]=WAVE
     audit=args[:1]==['--audit']
     key=tuple(args[1:] if audit else args)
     if not __debug__ or key not in choices:
@@ -102,7 +105,7 @@ def overlay(image,js,app,files,dll,*,version=R4):
     if extended:
         from check_a011_source import checked_drained,checked_mix
         from check_a011_head_ram import ownership,extension
-        {DRAINED:checked_drained,MIX:checked_mix}[version](dll)
+        {DRAINED:checked_drained,MIX:checked_mix,WAVE:checked_mix}[version](dll)
     elif version in (R10,R11,R12):
         checked_image(dll,254464,209920,r12=version==R12)
     elif version in (R8,R9):

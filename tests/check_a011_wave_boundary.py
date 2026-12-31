@@ -156,3 +156,8 @@ class MixBoundary(Boundary):
         if len(self.blocks)!=len(self.intervals):
             raise ValueError('unfinished stereo block')
         return rows
+
+
+class WaveOnly(MixBoundary):
+    """Use the identical validated receiver and WaveOut site without loop hooks."""
+    install=Boundary.install

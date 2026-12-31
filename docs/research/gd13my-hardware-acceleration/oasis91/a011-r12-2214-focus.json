@@ -1,0 +1,92 @@
+{
+  "physical": false,
+  "release": false,
+  "synthetic": true,
+  "ticks_per_second": 32768,
+  "scope": "published state samples, no packet or pixel timestamps inferred",
+  "cases": {
+    "2194": {
+      "grant": 17856008,
+      "focus_after_grant": [
+        [
+          0,
+          [
+            1,
+            2,
+            1
+          ]
+        ]
+      ],
+      "first_two_ack_observations": [
+        9329,
+        19799
+      ],
+      "ack_gap_ticks": 10470,
+      "reported_back": true,
+      "output": "b23fc22578e9618679027e8ee52d7ee7704692fad6a1f05209e38016b0af61ca",
+      "uart": "d3b2aa528b192663eda79f2881e3152d5c2a5954eb4e2283495656491946ad1e"
+    },
+    "2204": {
+      "grant": 17778779,
+      "focus_after_grant": [
+        [
+          0,
+          [
+            1,
+            2,
+            1
+          ]
+        ]
+      ],
+      "first_two_ack_observations": [
+        10135,
+        18189
+      ],
+      "ack_gap_ticks": 8054,
+      "reported_back": true,
+      "output": "283df61253975896a611cf7195e601039e230c09423b82b6d064479199ca1123",
+      "uart": "92b3ca45e70452acb981aeac594d64ffc4a75f5b7a8dbe3467bfbe49087c42e1"
+    },
+    "2214": {
+      "grant": 17802415,
+      "focus_after_grant": [
+        [
+          0,
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        [
+          9665,
+          [
+            1,
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          30671,
+          [
+            1,
+            2,
+            1,
+            2,
+            1
+          ]
+        ]
+      ],
+      "first_two_ack_observations": [
+        9665,
+        38859
+      ],
+      "ack_gap_ticks": 29194,
+      "reported_back": false,
+      "output": "7540c3ffeb8cec0dcec941694721c25d9106d68afa116a431810634abcd3c935",
+      "uart": "a47147bed18e59efe51f35fcaa0c3d61d7bb4bd312768066464879598df40b3f",
+      "extra_native_ticks": 21006
+    }
+  }
+}
