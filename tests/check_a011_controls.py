@@ -39,6 +39,9 @@ TUNERS[IDLE_R8]=R8
 IDLE_R13='2226'
 assert IDLE_R13 not in PANELS and IDLE_R13 not in TUNERS
 PANELS[IDLE_R13]=R13
+REAR_R13='2227'
+assert REAR_R13 not in PANELS and REAR_R13 not in TUNERS
+PANELS[REAR_R13]=R13
 
 
 def rejected_clock(root):

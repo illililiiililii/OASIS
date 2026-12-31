@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R13 두 번째 메뉴 설치·복원 검증 우선. CE 유휴 시 0x00f 단독 check_a011_aa_rear --run 2227은 astra62/mtls89renderFooter174x2227과 기존 프로세스부터 점검. 재시험은 새 근거 없이 금지.
+
 - 실제 두 번째 정상 메뉴 시험으로 할당 집합 변화 확인. 고정 집합 내 순서 변경 반복 금지. 다음 단계는 기존 준비 시험 종료와 검증 후 한 번만 진행.
 
 - R13 cycle2 install-prepared Verified와 영수증·종료 확인 후에만 check_a011_cycle enhanced install-applied A011-R13 cycle2. 두 번째 콜드 영수증 별도 고정. READY.md에 검산 방법 기록.
