@@ -1,0 +1,85 @@
+"""One guarded, virtual-only A011-R1 normal menu step. Keep every journal."""
+import json
+import sys
+
+from check_a011_pair import folder, HOME, VERSION, PROFILES, selection
+from check_a011_readback import record,check
+from check89_minimal import commands
+from check87_cycle import SEED, setup, observe, lab
+from check87_audit import check_step
+from check98_repeat import ORDER,media
+from check89_tail import analyze
+from check89_early import audit_applied
+from gates46_return import ROOT as EXISTING
+from gates46_resume import read_disk
+from av9_inventory import snapshot
+
+
+def validate(run,action,js,stock,target,prior):
+    side,step=action.split('-')
+    expected=target if ORDER.index(action) in (1,2,3) else stock
+    assert len(js)==2+ORDER.index(action)
+    got=check_step(run/action,js,expected,prior,step)
+    assert got['settings_count']==18 and set(got['changed_from_user_snapshot'])<={'/drfish/ergpsres.log'}
+    if step!='prepared':
+        with lab.hold(lab.STOCK,lab.MEDIA,js):
+            got['raw']=snapshot(read_disk(js),'apply' if side=='install' else 'rollback',stock,target)
+        assert got['raw']['members']==len(expected)
+        got['media']=media(js,expected)
+    if step=='applied':
+        trace=lab.file_hash(run/action/'oem.mmc')
+        got['tail']=analyze(js,trace)
+        if side=='restore':
+            got['release']=audit_applied(js,target,trace)
+    return json.loads(json.dumps(got))
+
+
+def run(profile,action):
+    if not __debug__ or profile not in PROFILES or action not in ORDER:
+        raise ValueError('one named PC profile and one normal menu step required')
+    dest=HOME/f'{VERSION}-{profile}-cycle1'
+    if dest.resolve()!=dest or dest.exists()!=(action!=ORDER[0]) or (dest/action).exists():
+        raise ValueError('refuse duplicate, missing or redirected phase')
+    assert not (dest/(action+'.json')).exists()
+    assert EXISTING.resolve()==EXISTING and EXISTING.is_dir() and lab.disk_usage(HOME).free>14<<30
+    setup()
+    assert lab.file_hash(lab.REPLAY)=='02df2976336c6019bb46613fa91637b9f1224192607d85f1124c4df1e4c8a38c'
+    data=record(profile)
+    roots=selection(profile=='enhanced')[1]
+    playback=commands(*roots)
+    stock,target=({k:bytes.fromhex(d) for k,d in files.items()} for files in check(profile))
+    print('A011-R1 pair reread',profile,len(stock),len(target),flush=True)
+    js=[SEED]
+    prior,seed=observe(js,stock)
+    assert seed['settings']==18 and seed['marker'] is None
+    report=dict(version=VERSION,profile=profile,physical=False,seed=seed,
+                pins=data['pins'],rollback_pins=data['rollback_pins'])
+    for previous in ORDER[:ORDER.index(action)]:
+        receipt=dest/(previous+'.json')
+        journal=dest/previous/'writes.bin'
+        assert all(p.resolve(strict=True)==p for p in (receipt,journal))
+        js.append((journal,lab.file_hash(journal)))
+        report[previous]=validate(dest,previous,js,stock,target,prior)
+        assert json.loads(receipt.read_bytes())==report
+    replay=dest/'consent.json'
+    if action==ORDER[0]:
+        dest.mkdir()
+        with replay.open('x') as out:json.dump(playback,out,indent=2)
+    assert replay.resolve(strict=True)==replay and json.loads(replay.read_bytes())==playback
+    lab.RUN=dest
+    side,step=action.split('-')
+    restore=side=='restore'
+    old=lab.RESTORE_UI
+    if restore:lab.RESTORE_UI=replay
+    try:
+        lab.phase(action,js,None if step=='cold' else step,
+                  roots[1] if restore else folder(profile),restore=restore)
+    finally:
+        lab.RESTORE_UI=old
+    report[action]=validate(dest,action,js,stock,target,prior)
+    with (dest/(action+'.json')).open('x',encoding='utf8') as out:json.dump(report,out,indent=2)
+    print('Verified',profile,action,report[action]['pin'],flush=True)
+
+
+if __name__=='__main__':
+    run(*sys.argv[1:])

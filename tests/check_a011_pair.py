@@ -1,0 +1,146 @@
+"""A011-R1, two .061 virtual APP-only kits. No credentials or drive arguments."""
+from hashlib import sha256
+import json
+import sys
+
+from check188_worker import a011_receiver
+from check89_factory_cycle import selection
+from check175_budget import AAC, UI, NEW, DIR, FOOTER, NAV, budget, sizes, LIMITED
+from oasis88_package import (HOME, OEM, OFFICIAL, ARCHIVE_NAMES, OWNED, TARGET, directory,
+                             read, load, app_files, hashes, check_ini, inventory, stage_install,
+                             verify_copy, disk_usage, digest, derive, PINS)
+from oasis89_delta import _stream_table, identify
+from oasis91_rear import candidate, MEDIA95, SOURCE89
+from oasis92_notice import opaque, PINS as NOTICES
+from oasis91_runtime import interface, SYMBOLS, DYNAMIC, require_sw
+
+VERSION='A011-R1'
+PREFIX='/application/navi/'
+PROFILES=('base','enhanced')
+
+
+def folder(profile):
+    if not __debug__ or profile not in PROFILES or HOME.resolve()!=HOME:
+        raise ValueError('only fixed PC .061 builds')
+    return HOME/f'{VERSION}-{profile}-PC-HOLD'
+
+
+def checksum(blob):
+    return sha256(blob).hexdigest()
+
+
+def integration():
+    shared,checks=a011_receiver()
+    assert not any(checks[k] for k in ('release','physical','installed'))
+    assert len(checks['usb_cases'])==26 and checks['controls']==10
+    assert set(shared)=={'i30usb.dll','i30aa.exe','i30nav.dll'}
+    assert all(len(b)==checks['sizes'][name] for name,b in shared.items())
+    assert all(x.encode('utf-16le') not in shared['i30usb.dll']
+               for x in ('VID1:', 'VID23.PC','Swap58.PC','i30sf48.dll'))
+    prior={p.name:p.read_bytes() for p in DYNAMIC if p.name in SYMBOLS}
+    require_sw(shared['i30usb.dll'],prior)
+    aac=(DIR/'i30lc50.dll').read_bytes()
+    assert checksum(aac)==NEW
+    interface(aac,SYMBOLS['i30lc50.dll'])
+    return {PREFIX+k:v for k,v in shared.items()}|{AAC:aac},checks
+
+
+def assemble(profile,original,shared):
+    enhanced=profile=='enhanced'
+    _,sources,pins,archives,changed=selection(enhanced)
+    up,back=sources
+    for src,hashes_expected in zip(sources,pins,strict=True):
+        assert src.resolve()==src
+        assert tuple(digest(src/(k+'.json')) for k in ('manifest','installed'))==hashes_expected
+    base=read(up/'USB/GD13MY',archives[0])
+    undo=read(back/'USB/GD13MY',archives[1])
+    check_ini(back/'USB/GD13MY/install.ini',True)
+    stock=hashes(original)
+    assert len(stock)==119 and json.loads((back/'installed.json').read_bytes())==stock
+    source=json.loads((up/'installed.json').read_bytes())
+    assert stock|hashes(base)==source and hashes(base).keys()==changed|OWNED
+    patches=shared.copy()
+    if enhanced:
+        padded=FOOTER[0].read_bytes()
+        assert checksum(padded)==FOOTER[1] and not any(padded[6205952:])
+        patches[NAV]=padded[:6205952]
+        assert checksum(patches[NAV])==UI
+        root=directory('enhanced')
+        assert root.resolve()==root and digest(root/'installed.json')==PINS['enhanced'][1]
+        raw=load(root/'USB/GD13MY')
+        assert hashes(raw)==json.loads((root/'installed.json').read_bytes())
+        media,=[b for k,b in app_files(*raw) if k.casefold()==TARGET]
+        assert checksum(media)==SOURCE89
+        patches[TARGET]=opaque(candidate(media))
+        assert checksum(patches[TARGET])==NOTICES[MEDIA95]
+    pair=_stream_table(base,changed|OWNED,patches)
+    delta=hashes(pair)
+    expected=stock|delta
+    assert expected==source|{k:checksum(b) for k,b in patches.items()}
+    assert len(expected)==125 and delta.keys()==changed|OWNED
+    assert {k for k in stock if stock[k]!=expected[k]}==changed
+    assert (TARGET in delta)==enhanced and (enhanced or stock[NAV]!=expected[NAV])
+    assert expected[AAC]==NEW
+    for p,pin in DYNAMIC.items():
+        if p.name=='i30sf9.dll':assert expected[PREFIX+p.name]==pin
+    restore=hashes(undo)
+    assert restore=={k:stock[k] for k in changed}
+    assert {k:v for k,v in (expected|restore).items() if k not in OWNED}==stock
+    old,update,down=map(sizes,(original,pair,undo))
+    present=old|update
+    retained={k:v for k,v in present.items() if k not in OWNED}
+    stages=dict(install=budget(old,update),before_release=budget(present,{}),
+                no_release=budget(present,down),conditional_restore=budget(retained,down))
+    assert min(stages[k]['margin'] for k in ('install','before_release','conditional_restore'))>=0
+    return pair,expected,dict(profile=profile,stock=len(stock),installed_files=len(expected),
+           changes=len(delta),retained=len(stock)-len(changed),owned_clusters=sum(present[k] for k in OWNED),
+           rollback_files=len(restore),rollback=back.name,rollback_pins=pins[1],
+           restored_inventory=len(stock),stages=stages,clusters_limit=LIMITED,
+           restore_release_proven=False,files={k:expected[k] for k in sorted(patches)},
+           archive=identify(pair),bytes=list(map(len,pair)))
+
+
+def stage(profile,pair,expected,source):
+    dest=folder(profile)
+    assert dest.resolve()==dest and disk_usage(HOME).free>16<<30
+    dest.mkdir()
+    archive=dest/'archive'
+    archive.mkdir()
+    for name,b in zip(ARCHIVE_NAMES,pair,strict=True):
+        (archive/name).write_bytes(b)
+    for name,b in derive(OEM,archive).items():
+        (archive/name).write_bytes(b)
+    check_ini(archive/'install.ini',False)
+    usb=dest/'USB'
+    usb.mkdir()
+    refs=directory('full119')/'USB/COMMON'
+    info=stage_install(usb,OEM,source,archive,dest,pc_maps88=refs)
+    assert len(info)==verify_copy(usb,info)==44
+    assert identify(load(usb/'GD13MY'))==identify(pair)
+    for name,obj in [('installed',expected),('manifest',{'files':info})]:
+        with (dest/(name+'.json')).open('xb') as f:
+            f.write(json.dumps(obj,sort_keys=True,indent=2).encode())
+    return dict(verified=44,pins=[digest(dest/(n+'.json')) for n in ('manifest','installed')])
+
+
+def build():
+    if not __debug__ or any(folder(p).exists() or folder(p).resolve()!=folder(p) for p in PROFILES):
+        raise ValueError('require two unused PC destinations and enabled assertions')
+    assert disk_usage(HOME).free>16<<30
+    shared,checks=integration()
+    print('strict receiver',checks['sizes'],file=sys.stderr,flush=True)
+    original=read(OEM/'GD13MY',OFFICIAL)
+    jobs={p:assemble(p,original,shared) for p in PROFILES}
+    source=inventory(OEM)
+    profiles={}
+    for p,(pair,expected,record) in jobs.items():
+        print('stage',p,record['stages'],file=sys.stderr,flush=True)
+        profiles[p]=record|stage(p,pair,expected,source)
+    return dict(version=VERSION,release=False,physical=False,virtual_install_verified=False,
+                receiver=checks,profiles=profiles)
+
+
+if __name__=='__main__':
+    if sys.argv[1:]!=['--pc-pair']:
+        raise ValueError('no user specified output or media')
+    print(json.dumps(build(),indent=2))

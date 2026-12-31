@@ -109,8 +109,18 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
     profile={WORK/'astra88/enhanced89selectW':(1988,128,1048576),
              WORK/'astra88/enhanced89firstW':(1988,128,1048576),
              WORK/'astra88/enhanced89slimW':(1760,127,245760)}.get(RUN)
+    a011=RUN in (WORK/'astra88/A011-R1-enhanced-cycle1', WORK/'astra88/A011-R1-base-cycle1')
+    if a011:
+        enhanced=RUN.name=='A011-R1-enhanced-cycle1'
+        up='A011-R1-enhanced-PC-HOLD' if enhanced else 'A011-R1-base-PC-HOLD'
+        back='A010-select12pc-PC-HOLD' if enhanced else 'A010-factory6pc-PC-HOLD'
+        assert RUN.resolve()==RUN and root==WORK/'astra88'/(back if restore else up)
+        assert name==('restore-' if restore else 'install-')+(stage or 'cold')
     if stage:
-        if stage=='prepared' and profile:
+        if a011 and (stage=='prepared' or restore):
+            assert ordered==(stage=='applied')
+            command+=['-m','check_a011_transport']
+        elif stage=='prepared' and profile:
             assert not ordered and RUN.resolve()==RUN
             command+=['-m','check89_window_oem']
         elif stage=='applied' and root in (WORK/'astra88/A010-factory6pc-PC-HOLD',
@@ -122,7 +132,7 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
     else:
         profile,ref=('candidate','cold11') if not restore else ('rollback','coldfour')
         menu=WORK/'accel10'/ref/'oem.png'
-        if root==WORK/'astra88/A010-factory12pc-PC-HOLD':
+        if root in (WORK/'astra88/A010-factory12pc-PC-HOLD',WORK/'astra88/A011-R1-base-PC-HOLD'):
             assert not restore and name=='install-cold'
             profile='factory89'
             menu=Path('docs/research/gd13my-hardware-acceleration/oasis89/menu-factory89.png')
@@ -159,6 +169,9 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
         assert installer_stage_passed(stage,report) and report['requested_stage_passed']
         if stage=='prepared':
             assert report['staged_usb']['files_verified']==44
+            if a011:
+                window=report['usb_storage']['window89']
+                assert window['n'] and window['total']
             if profile:
                 window=report['usb_storage']['window89']
                 assert window['n'] and window['total']
@@ -168,7 +181,7 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
         else:
             if root in (WORK/'astra88/A010-factory6pc-PC-HOLD',WORK/'astra88/A010-select12pc-PC-HOLD'):
                 released=json.loads((folder/'release.json').read_bytes())
-                assert sum(e['clusters'] for e in released['events'].values())==5687
+                assert sum(e['clusters'] for e in released['events'].values())==(5716 if a011 else 5687)
             trace=report['native_installer']
             assert {'manifest_crc_parent','app_header_md5_ok'}<=trace.keys()
             assert not {'app_force_format_call','app_normal_format_enabled','app_format_helper'} & trace.keys()

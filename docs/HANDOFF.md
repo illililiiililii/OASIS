@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 12월 31일 09시 51분 KST · [A011-R1 양형 PC 설치본](research/gd13my-hardware-acceleration/oasis91/READY.md) 통합·무결성 1/6. 개선형 첫 설치 준비 진행 중. Workspace/astra88/A011-R1-enhanced-cycle1과 astra92/a011-r1-enhanced-prepare 로그 확인. 중복 실행 금지.
+
 - 12월 31일 09시 33분 KST · [90→91 종합 점검 확장판](research/gd13my-hardware-acceleration/oasis91/COMPARE90.md). 로컬 OASIS-90-91-Full.pdf 70쪽, 중간보고 60건과 검색판 73건. 09시 27분 기준 시험 207까지 반영.
 
 - 09시 27분 KST · [207 시작부 감쇠](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 3회 기존 신호 대조. 첫 8ms DMA/드라이버 RMS 비율 0.058%, 72~80ms 99.91%. 초기 표식은 93/96 유지.

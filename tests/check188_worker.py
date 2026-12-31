@@ -39,6 +39,34 @@ def check(exercise=None,*,split=False,idle=False,packet=False,reserve=False,cade
     if not __debug__:
         raise ValueError('all checks required')
     public,ctx,creds=certificates()
+    return _build(public,split,idle,packet,reserve,cadence,
+                  (lambda dll: exercise(dll,creds,ctx)) if exercise else None)
+
+
+def a011_receiver():
+    """Build against the public A010 binding only. Never package a lab certificate."""
+    if not __debug__:
+        raise ValueError('all checks required')
+    profile=ROOT.parent/'Workspace/astra41/offline.json'
+    assert profile.resolve()==profile and profile.stat().st_size<=9216
+    ce.device_identity_header(profile)
+    public=json.loads(profile.read_bytes())
+    source,=[p for p in DYNAMIC if p.name=='i30usb.dll']
+    prior=source.read_bytes()
+    assert sha256(prior).hexdigest()==DYNAMIC[source] and public['service']=='CarService'
+    binding=[bytes.fromhex(public[k]) for k in ('ca_der','client')]
+    assert all(prior.count(v)==1 for v in binding)
+    def collect(dll):
+        modules={p.name:p.read_bytes() for p in dll.parent.iterdir()
+                 if p.name in ('i30usb.dll','i30aa.exe','i30nav.dll')}
+        assert len(modules)==3 and all(modules[dll.name].count(v)==1 for v in binding)
+        return modules
+    result=_build(public,True,True,True,True,False,collect)
+    result['identity']='A010 public binding'
+    return result.pop('session'),result
+
+
+def _build(public,split,idle,packet,reserve,cadence,exercise):
     providers={p.name:p.read_bytes() for p in DYNAMIC if p.name in SYMBOLS}
     deps=ROOT.parent/'Workspace/work/renew-26-rear-nav-check/dependencies'
     rom=Path(os.environ['GD13MY_HOME_EXPORTS'])
@@ -89,7 +117,7 @@ def check(exercise=None,*,split=False,idle=False,packet=False,reserve=False,cade
                          sizes={name:(out/name).stat().st_size for name in meta},
                          controls=prefs['controls'],usb_cases=sorted(cases))
             if exercise:
-                results['session']=exercise(dll,creds,ctx)
+                results['session']=exercise(dll)
             return results
 
 
