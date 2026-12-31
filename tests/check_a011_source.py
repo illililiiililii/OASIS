@@ -51,3 +51,31 @@ def installed_r4(profile):
         with pinned_r4():
             return candidate(callback)
     return checked_receiver(build,lambda raw:checked_image(raw,252416,207872))
+
+
+def installed_r7(profile,*,exercise=None):
+    """Isolated RAM receiver only. The actual display must match the R7 installation."""
+    from check194_extent import checked_receiver,checked_image
+    from check188_worker import _build,certificates
+    from check_a011_pair import verify_handoff,R7
+    from check_a011_readback import record,REVISIONS,DOC
+    import json
+    if not __debug__ or profile!='Route205Packet':
+        raise ValueError('R7 split receiver only')
+    def build(callback):
+        record('enhanced',R7)
+        source=(DOC/'oasis91'/(R7+'.json')).read_bytes().replace(b'\r\n',b'\n')
+        assert sha256(source).hexdigest()==REVISIONS[R7]
+        fixed=json.loads(source)['receiver']
+        public,ctx,files=certificates()
+        def inspect(path):
+            verify_handoff((path.parent/'i30nav.dll').read_bytes(),R7)
+            session=callback(path,files,ctx)
+            if exercise is not None:
+                exercise(path,files,ctx)
+            return session
+        test=_build(public,True,True,True,True,False,inspect,handoff=True,r7=True)
+        for key in ('composition','sizes','usb_cases','controls','sw','imports','route'):
+            assert test[key]==fixed[key],key
+        return test
+    return checked_receiver(build,lambda raw:checked_image(raw,252928,208384))

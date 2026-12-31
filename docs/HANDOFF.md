@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 17시 13분 · [R7 음향 경로 및 표시 선점 모의 확인](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 설정·튜너는 R7 정상 설치 이력만 사용.
+
 - 17시 08분 · [A011-R7 양형 176파일 검산](research/gd13my-hardware-acceleration/oasis91/READY.md). R6 정상 메뉴 복원 준비 중. R7 설치시험은 별도 영수증 필요.
 
 - 17시 04분 · [안내 1회 거절 화면 회귀 제거](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R7은 검증된 입력·표시 변경만 적용하여 양형 제작 중.

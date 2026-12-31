@@ -1,9 +1,9 @@
-"""R4 and R6 menu-installed UI, AAC and media files, closed peer and RAM-only test receiver."""
+"""R4, R6 and R7 menu-installed UI, AAC and media files, closed peer and RAM-only test receiver."""
 from hashlib import sha256
 import json
 import sys
 
-from check_a011_pair import R4,R6,DISPLAY,PROJECTION_PIN,UI,NEW,PREFIX,AAC,NAV,TARGET
+from check_a011_pair import R4,R6,R7,DISPLAY,DISPLAY7,INPUT7,PROJECTION_PIN,UI,NEW,PREFIX,AAC,NAV,TARGET
 from check_a011_readback import record,folder
 from check89_layout import describe,runs
 from check89_live import read_sectors,mount,read_files,PREF,config,v
@@ -12,7 +12,8 @@ from check89_renderer import FOOTER
 from check_a011_cycle import HOME
 
 TRIALS={R4:('a011r4-enhanced','2114','2115'),
-        R6:('a011r6-enhanced','2134','2135')}
+        R6:('a011r6-enhanced','2134','2135'),
+        R7:('a011r7-enhanced','2144','2145')}
 PROFILE,NUMBER,TUNER=TRIALS[R4]
 PANELS={n:v for v,(_,n,_) in TRIALS.items()}
 TUNERS={n:v for v,(_,_,n) in TRIALS.items()}
@@ -20,7 +21,7 @@ DRIVER=PREFIX+'i30usb.dll'
 
 
 def options(args):
-    choices={():R4,('--r6',):R6}
+    choices={():R4,('--r6',):R6,('--r7',):R7}
     audit=args[:1]==['--audit']
     key=tuple(args[1:] if audit else args)
     if not __debug__ or key not in choices:
@@ -60,8 +61,10 @@ def guard(app,js,receipt):
     assert src.resolve()==src and sha256(src.read_bytes()).hexdigest()==receipt['pins'][1]
     assert len(app)==125 and {k:h.hex() for k,h in app.items()}==json.loads(src.read_bytes())
     assert app[NAV].hex()==UI and app[AAC].hex()==NEW
-    if version==R6:
-        assert app[PREFIX+'i30nav.dll'].hex()==DISPLAY
+    if version in (R6,R7):
+        assert app[PREFIX+'i30nav.dll'].hex()==(DISPLAY7 if version==R7 else DISPLAY)
+    if version==R7:
+        assert app[DRIVER].hex()==INPUT7
 
 
 def overlay(image,js,app,files,dll,*,version=R4):
@@ -69,7 +72,10 @@ def overlay(image,js,app,files,dll,*,version=R4):
         raise ValueError('volatile laboratory overlay required')
     receipt=receipts(version)
     guard(app,js,receipt)
-    checked_image(dll,252416,207872)
+    if version==R7:
+        checked_image(dll,252928,208384)
+    else:
+        checked_image(dll,252416,207872)
     assert set(files)=={'i30-aare-client.der','i30-aare-client-key.pem'}
     parts,sectors=read_sectors(image,js)
     def digest(data):
@@ -77,7 +83,7 @@ def overlay(image,js,app,files,dll,*,version=R4):
     def placement(fs):
         item=fs._get_dir_entry(driver)
         chain=list(fs.fs.get_cluster_chain(item.get_cluster()))
-        assert item.filesize==len(dll) and len(chain)==len(set(chain))==493
+        assert item.filesize==len(dll) and len(chain)==len(set(chain))==(494 if version==R7 else 493)
         media=describe(fs)[0]
         assert [list(pair) for pair in runs(media)]==receipt['install-cold']['media']['runs']
         return chain,media
@@ -120,7 +126,7 @@ def summary(receipt):
     assert version in TRIALS
     return dict(trial=FOOTER[1],physical=False,version=version,profile='enhanced',
                 cold=receipt['install-cold']['pin'],receiver='temporary laboratory',unchanged=124,
-                driver_clusters=493,media_extents=receipt['install-cold']['media']['extents'],
+                driver_clusters=494 if version==R7 else 493,media_extents=receipt['install-cold']['media']['extents'],
                 media=record('enhanced',version)['files'][TARGET],aac=NEW,ui=UI)
 
 

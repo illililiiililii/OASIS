@@ -11,13 +11,18 @@ from check111_controls import Controls,TAGS,main
 
 class Menu(unittest.TestCase):
     def test_r6_routes_require_r6_receipt(self):
+        self.route(panel.R6,'--r6',('a011r6-enhanced','2134','2135'))
+
+    def test_r7_routes_require_r7_receipt(self):
+        self.route(panel.R7,'--r7',('a011r7-enhanced','2144','2145'))
+
+    def route(self,version,option,expected):
         from check178_dmb import Notice,TAG
-        version=panel.R6
         profile,controls,tuner=panel.TRIALS[version]
-        self.assertEqual((profile,controls,tuner),('a011r6-enhanced','2134','2135'))
-        self.assertEqual(panel.options(['--audit','--r6']),(version,True))
-        self.assertEqual(panel.options(['--r6']),(version,False))
-        for args in (['--r5'],['--r6','--audit'],['--r6','--r6']):
+        self.assertEqual((profile,controls,tuner),expected)
+        self.assertEqual(panel.options(['--audit',option]),(version,True))
+        self.assertEqual(panel.options([option]),(version,False))
+        for args in (['--r5'],[option,'--audit'],[option,option],['--r6','--r7']):
             with self.assertRaises(ValueError):
                 panel.options(args)
         for tag,guest,other in ((TAGS[64]+controls,Controls,Notice),(TAG+tuner,Notice,Controls)):
@@ -27,13 +32,18 @@ class Menu(unittest.TestCase):
                     main(tag,'retire','stages',guest=guest,**args)
                 with self.assertRaisesRegex(ValueError,'isolated'):
                     main(tag,'retire','stages',guest=other,menu_a011=True,**args)
-                with patch.object(panel,'receipts',side_effect=RuntimeError('R6 receipt')) as proof:
-                    with self.assertRaisesRegex(RuntimeError,'R6 receipt'):
+                with patch.object(panel,'receipts',side_effect=RuntimeError(version+' receipt')) as proof:
+                    with self.assertRaisesRegex(RuntimeError,version+' receipt'):
                         main(tag,'retire','stages',guest=guest,menu_a011=True,**args)
                     proof.assert_called_once_with(version)
 
     def test_r6_cannot_borrow_r4_display_or_journal(self):
-        old,new=panel.R4,panel.R6
+        self.lineage(panel.R4,panel.R6)
+
+    def test_r7_cannot_borrow_r6_display_receiver_or_journal(self):
+        self.lineage(panel.R6,panel.R7)
+
+    def lineage(self,old,new):
         def files(v):
             raw=(panel.folder('enhanced',v)/'installed.json').read_bytes()
             return {k:bytes.fromhex(h) for k,h in json.loads(raw).items()}
@@ -46,6 +56,10 @@ class Menu(unittest.TestCase):
             proof[step]=dict(pin=str(i))
             js.append((panel.HOME/(new+'-enhanced-cycle1')/step/'writes.bin',str(i)))
         panel.guard(b,js,proof)
+        if new==panel.R7:
+            self.assertNotEqual(a[panel.DRIVER],b[panel.DRIVER])
+            with self.assertRaises(AssertionError):
+                panel.guard(b|{panel.DRIVER:a[panel.DRIVER]},js,proof)
         with self.assertRaises(AssertionError):
             panel.guard(b|{display:a[display]},js,proof)
         with self.assertRaises(AssertionError):
