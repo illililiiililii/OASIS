@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 1월 1일 01:04 R12 기본형 정상 메뉴 설치 3단계 검산 완료. astra92/a011-r12-base-rear-pinned.out 및 .err 확인 후 다음 단계로 진행.
+
 - R12 기본형 가상 설치와 콜드부팅 통과, MatchedA011R12Base26 실행 중. 분리한 전체 블록 혼합은 AUDIO.md 참조.
 
 - 00시 52분 ARM 별도 contact_return 21조건 검산 종료. 기본형 단독 install-prepared 계속 실행 중. astra92/a011-r12-base-install-prepared.out·err와 프로세스 확인 우선.

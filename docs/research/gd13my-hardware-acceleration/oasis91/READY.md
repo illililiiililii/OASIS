@@ -486,3 +486,8 @@ A011-R1-enhanced-cycle1/restore-prepared.json SHA256 99b2a3ff07454a30c55ad575dbe
 - [한국어 점검표](FIELD-R12.md)와 PAIRING.json 두 파일 8,355바이트 및 SHA256SUMS.txt를 astra92/A011-R12-field-PC-HOLD/06-Field-Guide에 별도 보관했다. check_a011_pc_guide prepare --r12 후 [verify --r12](a011-r12-guide.json)로 재읽기. 설치·복원 목록 네 개와 기존 진단·벤치마크 대조. 이전 R11 보관물은 그대로다.
 - 용량 표기는 개선형 한 회의 정상 복원 영수증에만 연결한다. 실제 가상 앱 여유와 보수적 한도를 뒤섞거나 기본형으로 재사용하면 거절하고 콜드부팅 APP 쓰기 및 6개 파일 반환을 재검사한다. 전용 7건 통과. 가상 후방 지연과 첫 8쌍 실패를 명시했다.
 - 00시 38분 재검산 기준, 보관된 복원 패키지의 향후 전체 재검증에 성공하고 설치본 두 개와 목록만 추가해도 16GiB 하한 위 약 212MiB만 남을 수 있다. 파일시스템 추가 비용·진행 중인 쓰기를 뺀 계획치다. 지금 설치본 중복 복사나 실물 매체 쓰기를 진행하지 않았다.
+
+### 1월 1일 · R12 기본형 정상 메뉴 1차 설치
+
+- check_a011_cycle base install-prepared / install-applied / install-cold A011-R12 cycle1 각각 Verified. [check_a011_install_receipt base A011-R12](a011-r12-base-install.json)로 세 단계 저널, 메뉴 및 미디어를 검산했다. 순정 119개에서 설치 125개, 18개 설정 파일 중 GPS 로그만 변경. 완료 표식 제거 이후 21개 쓰기 명령을 끝까지 보존했다.
+- 콜드부팅에서 APP 추가 쓰기 0, FAT 검사 자료와 미디어 구간 모두 적용 직후와 동일. 미디어 시작 14,812, 길이 152,767클러스터 한 구간, APP 잔여 67,791클러스터. 가상 CE 실제 메뉴의 Android Auto 진입 버튼을 확인했다. 순정 복원은 대기. MatchedA011R12Base26은 이 설치본의 저널을 사용한다.

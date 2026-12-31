@@ -1,0 +1,71 @@
+{
+  "version": "A011-R12",
+  "profile": "base",
+  "physical": false,
+  "cycle": 1,
+  "restore_verified": false,
+  "install-prepared": {
+    "pin": "13180bb993e1fb8af74e713f70a3d4d4190cce857140db7955d75127ab191f79",
+    "overlay_sectors": [
+      4,
+      0,
+      10015
+    ],
+    "app_count": 119,
+    "marker": "01",
+    "settings_count": 18,
+    "changed_from_user_snapshot": [
+      "/drfish/ergpsres.log"
+    ],
+    "journal_bytes": 5169804
+  },
+  "install-applied": {
+    "pin": "e4fd2e1e73c6d804b78a96adb2b5c3287fe781ba1b892fa1837a2163b070b83b",
+    "overlay_sectors": [
+      111639,
+      0,
+      0
+    ],
+    "app_count": 125,
+    "marker": null,
+    "settings_count": 18,
+    "changed_from_user_snapshot": [
+      "/drfish/ergpsres.log"
+    ],
+    "journal_bytes": 57605724
+  },
+  "install-cold": {
+    "pin": "4bc7ff199b5e94c1a606fe543d2d6645850759ed43d5426bdc7f4825317ecaf5",
+    "overlay_sectors": [
+      0,
+      0,
+      917
+    ],
+    "app_count": 125,
+    "marker": null,
+    "settings_count": 18,
+    "changed_from_user_snapshot": [
+      "/drfish/ergpsres.log"
+    ],
+    "cold_menu": true,
+    "journal_bytes": 473172
+  },
+  "media": {
+    "free": 67791,
+    "runs": [
+      [
+        14812,
+        152767
+      ]
+    ],
+    "extents": 1
+  },
+  "after_marker": {
+    "deleted": 3644,
+    "count": 21,
+    "last": 3665,
+    "same_chain": true
+  },
+  "raw_and_media_unchanged_on_cold": true,
+  "menu_png_sha256": "fcc5214e646e76be34bff57c33cb4f3639e9eb066b311990560f10bc3d277d67"
+}

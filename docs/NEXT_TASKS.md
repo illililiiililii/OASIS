@@ -1,5 +1,7 @@
 # 다음 작업
 
+- MatchedA011R12Base26 종료 뒤 check_a011_camera MatchedA011R12Base26. 기본형 복원은 check_a011_cycle base restore-prepared A011-R12 cycle1부터.
+
 - 기본형 후방 관측 후 원본 로그로 check_a011_camera 검산. 혼합 경로는 APP 1클러스터 증가와 실제 동시 사용 효과를 별도로 검증.
 
 - 동일 ARM 시험 반복 금지. 유휴 실폰 확인 및 R12 기본형 검증 우선. 기존 음악 재시작 변경은 보류. 미채택 입력 옵션을 자동으로 설치본에 섞지 않는다.
