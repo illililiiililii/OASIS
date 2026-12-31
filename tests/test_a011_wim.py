@@ -2,7 +2,7 @@ from hashlib import sha256
 from io import BytesIO
 from unittest import TestCase
 
-from check_a011_wim import compare,parse_listing,stream_hash,unique_size
+from check_a011_wim import compare,parse_listing,stream_hash,unique_size,EMPTY_PATHS,EMPTY_HASH
 
 
 def listing(name,**fields):
@@ -34,6 +34,26 @@ class Wim(TestCase):
                        {'iNode':'99'},{'Short Name':'Alias'},{'NT Security':'123'}):
             with self.assertRaises(ValueError):parse_listing(listing('item',**fields))
         with self.assertRaises(ValueError):parse_listing(listing('file')+listing('FILE'))
+
+    def test_only_the_nine_original_empty_acc_entries_are_streamless(self):
+        self.assertEqual(len(EMPTY_PATHS),9)
+        fields={'Links':'','Size':'0','Packed Size':'0','Method':'','SHA-1':''}
+        paths=sorted(EMPTY_PATHS)
+        empty={name:(0,EMPTY_HASH) for name in paths}
+        full=self.files|empty
+        raw=b''.join(listing(name.replace('/','\\'),**fields) for name in paths)
+        compare(full,self.dirs,parse_listing(self.raw+raw))
+        self.assertEqual(unique_size(full),4)
+        stream_hash(BytesIO(b''),(0,EMPTY_HASH))
+        for wrong in ({paths[0]:(1,EMPTY_HASH)}, {paths[0]:(0,'0'*64)},
+                      {'wrong':(0,EMPTY_HASH)}, {'01/file':(0,EMPTY_HASH)}):
+            with self.assertRaises(ValueError):compare(full|wrong,self.dirs,parse_listing(self.raw+raw))
+        with self.assertRaises(ValueError):unique_size(dict(list(empty.items())[1:]))
+        with self.assertRaises(ValueError):compare(full,self.dirs,parse_listing(self.raw))
+        with self.assertRaises(ValueError):parse_listing(listing('extra',**fields))
+        for k,v in (('Links','1'),('Size','1'),('Packed Size','1'),('Method','Copy'),('SHA-1','0'*40)):
+            with self.assertRaises(ValueError):
+                parse_listing(listing(paths[0].replace('/','\\'),**(fields|{k:v})))
 
     def test_hash_every_extracted_file_not_just_the_list(self):
         stream_hash(BytesIO(b'test'),self.files['01/file'])

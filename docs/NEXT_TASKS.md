@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 기존 복원 준비 확인 후에만 잔여 쓰기 계획 고정 및 복원 적용. 최종 보관 직전 D 여유를 다시 확인하고 16 GiB 유지. check_a011_hold_inventory.expected()는 R13 01~07과 안내에 한정한다.
+
 - 두 번째 restore-prepared 검증 우선. 기존 기동 PID 39368 사용. 단독 2227 후방과 복원본 26M 검사는 별도다. attach_failure.inc는 PC에서 조합한 후보로만 유지하고 기존 설치 파일과 혼합하지 않는다.
 
 - restore-prepared PID 39368 검증 완료·종료 확인 후 check_a011_tail_plan restore를 먼저 저장하고 준비 영수증과 예상 FAT 해제 순서를 고정한다. 적용 후 check_a011_repeat_apply restore의 placement_check와 선반환 검산, 이후 복원 콜드. 2회차 체인 변경 시에만 후방 재검증.

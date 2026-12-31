@@ -28,10 +28,22 @@ def program():
     return folder/'7z.exe'
 
 
+# The three original package roles contain nine empty OEM markers.
+# WIM has directory entries for them but no resource stream or link count.
+EMPTY_PATHS=frozenset(f'{role}/USB/{car}/ACC.spd.000' for role in NAMES[:3]
+                      for car in ('GD','GD13MY','GD14MY'))
+EMPTY_HASH=sha256(b'').hexdigest()
+
+
 def unique_size(files):
     seen={}
-    for n,pin in files.values():
-        if type(n)!=int or n<=0 or len(pin)!=64 or any(c not in '0123456789abcdef' for c in pin):
+    if EMPTY_PATHS.intersection(files) and not EMPTY_PATHS.issubset(files):
+        raise ValueError('incomplete .061 placeholders')
+    for key,(n,pin) in files.items():
+        if key in EMPTY_PATHS:
+            if type(n)!=int or n!=0 or pin!=EMPTY_HASH:raise ValueError('different .061 placeholder')
+            continue
+        if type(n)!=int or n<=0 or pin==EMPTY_HASH or len(pin)!=64 or any(c not in '0123456789abcdef' for c in pin):
             raise ValueError('invalid member identity')
         if seen.setdefault(pin,n)!=n:raise ValueError('inconsistent sizes')
     return sum(seen.values())
@@ -61,14 +73,21 @@ def parse_listing(data):
         if row['Folder']=='+':
             if row['Links'] or row['Size']:raise ValueError('unexpected directory metadata')
             result[name.as_posix()]=None
+        elif row['Size']=='0':
+            if (name.as_posix() not in EMPTY_PATHS or row['Links'] or row.get('Packed Size')!='0'
+                    or row.get('SHA-1')!='' or row.get('Method')!=''):
+                raise ValueError('unexpected missing stream')
+            result[name.as_posix()]=(0,0)
         else:
+            if int(row['Size'])<=0 or int(row['Links'])<=0:raise ValueError('missing payload')
             result[name.as_posix()]=(int(row['Size']),int(row['Links']))
     return result
 
 
 def compare(files,dirs,observed):
+    unique_size(files)
     counts=Counter(files.values())
-    wanted={key:(entry[0],counts[entry]) for key,entry in files.items()}
+    wanted={key:(entry[0],counts[entry] if entry[0] else 0) for key,entry in files.items()}
     if (not wanted or set(dirs).intersection(wanted) or
             observed!=wanted|dict.fromkeys(dirs)):
         raise ValueError('wrong member paths, roles, or lengths')
