@@ -1,0 +1,133 @@
+{
+  "physical": false,
+  "installed": false,
+  "sizes": {
+    "i30usb.dll": 252928,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 33280
+  },
+  "usb_cases": 26,
+  "controls": 10,
+  "handoff": true,
+  "guard_matches": true,
+  "bt_paths": 4,
+  "pressure": [
+    {
+      "denied": 0,
+      "losses": [],
+      "accepted": [
+        12,
+        0,
+        7900
+      ],
+      "resets": 1,
+      "refused_by_video_120": 0,
+      "accepted_by_video_120": true,
+      "rejected_acks": 0,
+      "worker_closed": true,
+      "resources_released": true,
+      "video": 180,
+      "video_acks": 180,
+      "guide_acks": 1
+    },
+    {
+      "denied": 99,
+      "losses": [
+        [
+          12,
+          1,
+          0,
+          8900
+        ],
+        [
+          13,
+          9,
+          8,
+          9392
+        ],
+        [
+          14,
+          17,
+          18,
+          9726
+        ],
+        [
+          15,
+          25,
+          28,
+          10059
+        ],
+        [
+          16,
+          33,
+          38,
+          10392
+        ],
+        [
+          17,
+          41,
+          48,
+          10726
+        ],
+        [
+          18,
+          49,
+          58,
+          11059
+        ],
+        [
+          19,
+          57,
+          68,
+          11392
+        ],
+        [
+          20,
+          65,
+          78,
+          11726
+        ],
+        [
+          21,
+          73,
+          88,
+          12059
+        ],
+        [
+          22,
+          81,
+          98,
+          12392
+        ],
+        [
+          23,
+          89,
+          108,
+          12726
+        ],
+        [
+          24,
+          97,
+          118,
+          13059
+        ]
+      ],
+      "accepted": [
+        25,
+        122,
+        13192
+      ],
+      "resets": 14,
+      "refused_by_video_120": 97,
+      "accepted_by_video_120": false,
+      "rejected_acks": 0,
+      "worker_closed": true,
+      "resources_released": true,
+      "video": 180,
+      "video_acks": 180,
+      "guide_acks": 1
+    }
+  ],
+  "speaker_verified": false,
+  "paired_window": false
+}
