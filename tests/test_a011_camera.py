@@ -36,7 +36,7 @@ class CameraInputs(unittest.TestCase):
         import json
         from check96_acquisition import DOC
         expected={f'MatchedA011R{rev}{profile}{suffix}26'
-                  for rev in range(1,12) for profile in ('Base','Enhanced') for suffix in ('','Undo')}
+                  for rev in range(1,13) for profile in ('Base','Enhanced') for suffix in ('','Undo')}
         self.assertEqual(set(r1.A011_MATCH),expected)
         for key,(name,*_) in r1.A011_MATCH.items():
             with self.subTest(key=key):
@@ -45,7 +45,7 @@ class CameraInputs(unittest.TestCase):
                 path=DOC/('rear96Matched96'+tag+'26.json')
                 row=json.loads(path.read_bytes())
                 row['profile']=name
-                if name in ('a011r10-enhanced','a011r11-enhanced'):
+                if name in ('a011r10-enhanced','a011r11-enhanced','a011r12-enhanced'):
                     from check_a011_pair import RADIO10
                     with self.assertRaises(AssertionError):
                         r1.control(key,row,DOC)
@@ -59,12 +59,12 @@ class CameraInputs(unittest.TestCase):
         from check89_path import pin,APP,FILL
         from check_a011_pair import RADIO9,RADIO10
         old,new=({APP:bytes.fromhex(d)} for d in (RADIO9,RADIO10))
-        for name in ('a011r10-enhanced','a011r11-enhanced'):
+        for name in ('a011r10-enhanced','a011r11-enhanced','a011r12-enhanced'):
             self.assertEqual(pin(new,name),FILL)
             for foreign in (old,{APP:bytes(32)}):
                 with self.assertRaises(ValueError):
                     pin(foreign,name)
-        for name in (None,'a011r9-enhanced','a011r11-base','a011r11-enhanced-undo'):
+        for name in (None,'a011r9-enhanced','a011r11-base','a011r11-enhanced-undo','a011r12-base','a011r12-enhanced-undo'):
             with self.assertRaises(ValueError):
                 pin(new,name)
 
@@ -72,7 +72,7 @@ class CameraInputs(unittest.TestCase):
         from check89_live import A011_ENHANCED
         self.assertIn('a011r10-enhanced',A011_ENHANCED)
         self.assertNotIn('a011r10-enhanced-undo',A011_ENHANCED)
-        for name in ('a011r1-enhanced','a011r12-base','a011r10-enhanced-extra'):
+        for name in ('a011r1-enhanced','a011r13-base','a011r10-enhanced-extra'):
             with self.assertRaises(ValueError):
                 r1.revision(name)
         import check_a011_wait as delay
@@ -82,7 +82,10 @@ class CameraInputs(unittest.TestCase):
         with patch.object(delay,'installed') as load:
             delay.evaluate(['--r11-undo'])
             load.assert_called_once_with('r11',restored=True)
-        for args in (['--r10-undo-undo'],['--r10','--r6'],['--r12'],['r10'],['--r1']):
+        with patch.object(delay,'installed') as load:
+            delay.evaluate(['--r12-undo'])
+            load.assert_called_once_with('r12',restored=True)
+        for args in (['--r10-undo-undo'],['--r10','--r6'],['--r13'],['r10'],['--r1']):
             with self.assertRaises(ValueError):
                 delay.evaluate(args)
 

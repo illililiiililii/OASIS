@@ -41,7 +41,8 @@ def verify(raw):
     checked_image(raw,250368,205824)
 
 
-def checked_image(raw,expected,code_size):
+def checked_image(raw,expected,code_size,*,r12=False):
+    if r12 and (expected,code_size)!=(254464,209920):raise ValueError('R12 geometry required')
     assert len(raw)==expected
     # The paired R10 receiver crosses a PE page, not a larger FAT block.
     image_size=274432 if (expected,code_size)==(254464,209920) else 270336
@@ -50,9 +51,9 @@ def checked_image(raw,expected,code_size):
         assert pe.OPTIONAL_HEADER.SizeOfImage==image_size and not pe.get_overlay()
         assert [s.SizeOfRawData for s in pe.sections]==[code_size,39936,512,512,512,2048]
         assert not pe.OPTIONAL_HEADER.DATA_DIRECTORY[4].Size
-        assert compare_site(pe,worker194=True)[0]==0x5534
+        assert compare_site(pe,worker194=True,r12=r12)[0]==(0x554c if r12 else 0x5534)
     monitor=AudioMonitor(raw)
-    assert monitor.lr==0x3a34 and monitor.marker==0x50b4
+    assert (monitor.lr,monitor.marker)==((0x3a4c,0x50cc) if r12 else (0x3a34,0x50b4))
 
 
 def retain(fs,dest,dll,original):

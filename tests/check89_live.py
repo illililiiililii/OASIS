@@ -16,7 +16,7 @@ from observe_ce_dispatch import owner_token
 from unicorn.arm_const import UC_ARM_REG_LR
 
 
-A011_SCENARIOS=(('R1','a011-'),)+tuple((f'R{i}',f'a011r{i}-') for i in range(2,12))
+A011_SCENARIOS=(('R1','a011-'),)+tuple((f'R{i}',f'a011r{i}-') for i in range(2,13))
 A011_PREFIXES=tuple(prefix for _,prefix in A011_SCENARIOS)
 A011_ENHANCED=frozenset(prefix+'enhanced' for prefix in A011_PREFIXES)
 

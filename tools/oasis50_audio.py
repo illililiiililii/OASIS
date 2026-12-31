@@ -1,10 +1,18 @@
 """Passive USB framing and authenticated projection counters for PC overlays only."""
 from collections import Counter, deque
 from time import monotonic_ns
+from hashlib import sha256
 from unicorn import UC_HOOK_CODE
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3
 from oasis49_observe import Monitor, CLOCK
 
+R12_CLOCK=bytes.fromhex('0c008de8a0f5ffeb4c308fe20c0093e8')
+# Validate the region containing all three measurement sites. The complete
+# deployment image is pinned by check_a011_pair, not by the PC observer.
+R12_MONITOR_RANGES=(
+    '2804eb4b84cb03378ed47ce847b2f16d2b0ee610ed6e6f665a2aca5bde576976',  # package
+    '2fa7215995b41365356b103419675d227756d1cbe9383400b784a63894da579a',  # isolated peer
+)
 MARK = bytes.fromhex('0cc0a0e10aa0a0e10bb0a0e11eff2fe1')
 PINS = {
     'focus57':'e420a975859f7abc62eab6d98faea90b889f7d2c57dc80ebd3ec408039f78cd4',
@@ -111,9 +119,13 @@ class AudioMonitor(Monitor):
         import pefile
         with pefile.PE(data=image,fast_load=True) as pe:
             mapped = pe.get_memory_mapped_image()
+            if R12_CLOCK in mapped and (not pe.sections or
+                    pe.sections[0].VirtualAddress!=0x1000 or
+                    sha256(mapped[0x1000:0x5600]).hexdigest() not in R12_MONITOR_RANGES):
+                raise ValueError('unexpected R12 monitor code')
         # Synthetic peers enroll a fresh CA, changing the image digest.
         # Live drivers are independently pinned in the launcher.
-        clocks=[x for x in (CLOCK,bytes.fromhex('0c008de8b8f3ffeb4c308fe20c0093e8'),
+        clocks=[x for x in (CLOCK,R12_CLOCK,bytes.fromhex('0c008de8b8f3ffeb4c308fe20c0093e8'),
                             bytes.fromhex('0c008de8b4f3ffeb4c308fe20c0093e8'),
                             bytes.fromhex('0c008de864f3ffeb4c308fe20c0093e8'),  # PC poll86, BL 0x10e0
                             bytes.fromhex('0c008de8fcf2ffeb4c308fe20c0093e8'),  # PC fence87, BL 0x10e0
@@ -133,6 +145,8 @@ class AudioMonitor(Monitor):
             raise ValueError('unreviewed monitor anchors')
         self.marker = mapped.index(MARK)
         self.lr = mapped.index(self.clock_code)+8
+        if self.clock_code==R12_CLOCK and (self.lr,self.marker)!=(0x3a4c,0x50cc):
+            raise ValueError('unexpected R12 monitor sites')
         self.wire = Wire()
         self.start = monotonic_ns()
         self.lines = deque(maxlen=4096)

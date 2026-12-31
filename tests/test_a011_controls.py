@@ -56,6 +56,28 @@ class Menu(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 checked_image(pe.write(),254464,209920)
 
+    def test_r12_only_accepts_the_matching_receiver_and_journal(self):
+        self.route(panel.R12,'--r12',('a011r12-enhanced','2194','2195'))
+        self.assertEqual(panel.driver_clusters(panel.R12),497)
+        self.lineage(panel.R11,panel.R12)
+
+    def test_r12_rejects_the_old_monitor_and_modified_text(self):
+        from check_a011_pair import read,app_files
+        from check194_extent import checked_image,pefile
+        meta=panel.record('enhanced',panel.R12)
+        pair=read(panel.folder('enhanced',panel.R12)/'USB/GD13MY',tuple(meta['archive']))
+        raw,=[v for k,v in app_files(*pair) if k.casefold()==panel.DRIVER]
+        self.assertEqual(panel.sha256(raw).hexdigest(),panel.INPUT12)
+        checked_image(raw,254464,209920,r12=True)
+        with self.assertRaises(ValueError):
+            checked_image(raw,254464,209920)
+        with pefile.PE(data=raw) as pe:
+            offset=pe.sections[0].PointerToRawData
+        changed=bytearray(raw)
+        changed[offset]^=1
+        with self.assertRaisesRegex(ValueError,'R12 monitor code'):
+            checked_image(bytes(changed),254464,209920,r12=True)
+
     def test_r11_only_accepts_the_matching_receiver_and_journal(self):
         self.route(panel.R11,'--r11',('a011r11-enhanced','2184','2185'))
         self.assertEqual(panel.driver_clusters(panel.R11),497)
@@ -110,7 +132,7 @@ class Menu(unittest.TestCase):
             return {k:bytes.fromhex(h) for k,h in json.loads(raw).items()}
         a,b=files(old),files(new)
         display=panel.PREFIX+'i30nav.dll'
-        if new in (panel.R9,panel.R11):
+        if new in (panel.R9,panel.R11,panel.R12):
             self.assertEqual(a[display],b[display])
             self.assertEqual(a[panel.BT],b[panel.BT])
         elif new==panel.R8:
@@ -129,11 +151,11 @@ class Menu(unittest.TestCase):
             self.assertNotEqual(a[panel.RADIO],b[panel.RADIO])
             with self.assertRaises(AssertionError):
                 panel.guard(b|{panel.RADIO:a[panel.RADIO]},js,proof)
-        if new in (panel.R7,panel.R8,panel.R9,panel.R10,panel.R11):
+        if new in (panel.R7,panel.R8,panel.R9,panel.R10,panel.R11,panel.R12):
             self.assertNotEqual(a[panel.DRIVER],b[panel.DRIVER])
             with self.assertRaises(AssertionError):
                 panel.guard(b|{panel.DRIVER:a[panel.DRIVER]},js,proof)
-        copied=panel.DRIVER if new in (panel.R9,panel.R11) else panel.BT if new==panel.R8 else display
+        copied=panel.DRIVER if new in (panel.R9,panel.R11,panel.R12) else panel.BT if new==panel.R8 else display
         with self.assertRaises(AssertionError):
             panel.guard(b|{copied:a[copied]},js,proof)
         with self.assertRaises(AssertionError):

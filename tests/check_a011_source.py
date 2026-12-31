@@ -78,15 +78,20 @@ def installed_r11(profile,*,exercise=None):
     return _installed(profile,R11,exercise)
 
 
+def installed_r12(profile,*,exercise=None):
+    from check_a011_pair import R12
+    return _installed(profile,R12,exercise)
+
+
 def _installed(profile,version,exercise):
     """Isolated RAM receiver. Match the actual composition and display to this revision."""
     from check194_extent import checked_receiver,checked_image
     from check188_worker import _build,certificates
-    from check_a011_pair import verify_handoff,R7,R8,R9,R10,R11
+    from check_a011_pair import verify_handoff,R7,R8,R9,R10,R11,R12
     from check_a011_readback import record,REVISIONS,DOC
     import json
-    if not __debug__ or profile!='Route205Packet' or version not in (R7,R8,R9,R10,R11):
-        raise ValueError('R7 through R11 split receiver only')
+    if not __debug__ or profile!='Route205Packet' or version not in (R7,R8,R9,R10,R11,R12):
+        raise ValueError('R7 through R12 split receiver only')
     def build(callback):
         record('enhanced',version)
         source=(DOC/'oasis91'/(version+'.json')).read_bytes().replace(b'\r\n',b'\n')
@@ -100,11 +105,12 @@ def _installed(profile,version,exercise):
                 exercise(path,files,ctx)
             return session
         test=_build(public,True,True,True,True,False,inspect,handoff=True,r7=True,
-                    r8=version in (R8,R9,R10,R11),r9=version in (R9,R10,R11),
-                    swipe=version in (R10,R11),retry=version in (R10,R11),
-                    display_retry=version==R11,retry_read=version==R11)
+                    r8=version in (R8,R9,R10,R11,R12),r9=version in (R9,R10,R11,R12),
+                    swipe=version in (R10,R11,R12),retry=version in (R10,R11,R12),
+                    display_retry=version in (R11,R12),retry_read=version in (R11,R12),
+                    wave_open=version==R12,version_return=version==R12)
         for key in ('composition','sizes','usb_cases','controls','sw','imports','route'):
             assert test[key]==fixed[key],key
         return test
-    geometry=(254464,209920) if version in (R10,R11) else (253440,208896) if version in (R8,R9) else (252928,208384)
-    return checked_receiver(build,lambda raw:checked_image(raw,*geometry))
+    geometry=(254464,209920) if version in (R10,R11,R12) else (253440,208896) if version in (R8,R9) else (252928,208384)
+    return checked_receiver(build,lambda raw:checked_image(raw,*geometry,r12=version==R12))
