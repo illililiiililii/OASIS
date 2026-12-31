@@ -50,9 +50,9 @@ static inline enum CallReview call_position(CallWatch *s,Audio54 *a,
     /* A new call edge can reuse the same HFP endpoint, e.g. call waiting.
      * Invalidate an outstanding restore even without a fresh position.
      * Never capture the preceding call's adjusted axes as a new baseline. */
-    if ((started && s->phase) || !known || !in.power || !in.owner ||
+    if ((started && s->phase) || !known || in.power!=1 || !in.owner ||
         a->epoch!=in.owner || a->state.owner!=in.owner ||
-        !in.route_known || !in.bt || !in.safe_driver || cal.exclusive!=1 ||
+        in.route_known!=1 || in.bt!=1 || in.call>1 || in.safe_driver!=1 || cal.exclusive!=1 ||
         !cal.session || cal.amp>1 || user_edit ||
         (s->phase && (s->original.owner!=in.owner || s->target.session!=cal.session ||
           s->target.amp!=cal.amp || s->target.fader!=cal.fader ||

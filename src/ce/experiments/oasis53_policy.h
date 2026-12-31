@@ -41,7 +41,7 @@ typedef struct {
 static inline O53Plan o53_review(O53Audio *a, O53Input i)
 {
     O53Plan p = { O53_KEEP, O53_NORMAL };
-    if (!i.power) {
+    if (i.power != 1) {
         uint8_t remembered = a->privacy_intent;
         *a = (O53Audio){0};
         a->privacy_intent = remembered;
@@ -55,17 +55,17 @@ static inline O53Plan o53_review(O53Audio *a, O53Input i)
         a->overridden = 1;
     a->reverse = i.reverse;
     a->owner = i.owner;
-    a->call = i.call && i.bt;
-    if (!i.owner || !i.route_known || i.warning) return p;
+    a->call = i.call == 1 && i.bt == 1;
+    if (!i.owner || i.route_known != 1 || i.warning) return p;
     if (i.call) {
-        if (a->call && a->privacy_intent && i.safe_driver && !i.reverse)
+        if (a->call && a->privacy_intent && i.safe_driver == 1 && !i.reverse)
             p.direction = O53_DRIVER;
         return p;
     }
     if (i.reverse) {
-        if (!a->overridden && i.safe_music && i.preference <= O53_SILENCE)
+        if (i.reverse == 1 && !a->overridden && i.safe_music == 1 && i.preference <= O53_SILENCE)
             p.music = i.preference;
-    } else if (a->sleep && i.safe_sleep) {
+    } else if (a->sleep && i.safe_sleep == 1) {
         p.direction = O53_SLEEP;
     }
     return p;

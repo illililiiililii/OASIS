@@ -67,8 +67,8 @@ static inline unsigned report54(Audio54 *a, uint32_t epoch, unsigned kind,
 static inline unsigned plan54(Audio54 *a,O53Input in,unsigned reduction,
                               uint32_t now,O53Plan *out)
 {
-    if (a->epoch!=in.owner || !in.power) begin54(a,in.power ? in.owner : 0);
-    if (in.user_volume || in.warning || !in.route_known || now-a->sent>=a->window)
+    if (a->epoch!=in.owner || in.power!=1) begin54(a,in.power==1 ? in.owner : 0);
+    if (in.user_volume || in.warning || in.route_known!=1 || now-a->sent>=a->window)
         a->pending=0;
     if (reduction>100) in.preference=O53_KEEP;
     *out=o53_review(&a->state,in);

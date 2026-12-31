@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 19시 05분 · [음향 권한이 불명확한 값의 승인 차단](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 단일 CE R8 개선형 적용 중. R9 ARM wrap-recovery 별도 확인.
+
 - 19시 00분 · [R8 준비 완료 및 정상 설치 적용 시작](research/gd13my-hardware-acceleration/oasis91/READY.md). [R9 긴 드래그 ARM 비교 12건](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 별도 check_a011_wrap_pressure 진행, astra92/a011-r9-wrap-pressure.out 및 .err 확인.
 
 - 18시 56분 · [음악 소유권과 시동 설정 재적용 결함 수정](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R8 단일 CE와 별도 R9 드래그 모의시험 상태를 확인한다.

@@ -31,7 +31,7 @@ static inline void sleep_forget(SleepWatch *s)
 static inline int sleep_safe(const Audio54 *a,O53Input in)
 {
     return a->epoch && a->epoch==in.owner && a->state.owner==in.owner &&
-           in.power && in.route_known && in.safe_sleep &&
+           in.power==1 && in.route_known==1 && in.safe_sleep==1 &&
            !in.call && !in.warning && !in.reverse;
 }
 
@@ -57,7 +57,7 @@ static inline int sleep_observe(SleepWatch *s,const Audio54 *a,O53Input in,
                                 SleepPosition current,int user_edit)
 {
     if (!s->phase) return SLEEP_IGNORE;
-    if (!in.power || !in.route_known || !in.safe_sleep || user_edit ||
+    if (in.power!=1 || in.route_known!=1 || in.safe_sleep!=1 || user_edit ||
         a->epoch!=s->original.owner || in.owner!=a->epoch ||
         a->state.owner!=a->epoch) {
         sleep_forget(s);

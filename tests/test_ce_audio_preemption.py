@@ -239,6 +239,10 @@ class AudioPreemption(unittest.TestCase):
     def test_a011_slow_touch_preemption_boundaries(self):
         self.run_arm('ce_a011_post.c')
 
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_a011_sound_requires_positive_route_proof(self):
+        self.run_arm('ce_a011_authority.c')
+
     def test_a011_source_volume_observations(self):
         self.run_arm('ce_a011_volume.c')
         self.run_arm('ce_a011_volume.c','-DCHECK_PREVIOUS_OWNER')
