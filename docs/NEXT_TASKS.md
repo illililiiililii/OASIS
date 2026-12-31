@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 단독 restore-applied 검증·종료 후 restore-cold. 2204·2205 확보 후 check_a011_head_signal --paired 및 --paired-tuner로 첫 유효 DMA, check_a011_motion으로 최장 표시 공백을 별도 비교.
+
 - restore-prepared 검증 및 프로세스 종료 후 restore-applied → restore-cold 순서 유지. 단독 가상 CE에서만 check_a011_controls --media-head (2204) 및 check_a011_tuner --media-head (2205) 비교 예정.
 
 - 진행 중인 restore-prepared와 중복 금지. 종료·Verified와 쓰기 영수증 확인 후 check_a011_cycle enhanced restore-applied A011-R12 cycle1, 완료 후 restore-cold. 가상 CE 동시 실행 없이 R12 후방 복원 대조와 첫 음악 후보 전후 재시작 검증.
