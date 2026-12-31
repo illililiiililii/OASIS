@@ -1,0 +1,83 @@
+{
+  "physical": false,
+  "cycle": 1,
+  "version": "A011-R12",
+  "receipts": {
+    "base": "f877e6c1aa3f84f46f1661526e898d39743adee4b2c2badcb2cd2b52aad0fa8a",
+    "enhanced": "21d56970bf5bb673325e1e3405ca784e81328c24adb411a61a78b6683d13ba26"
+  },
+  "profiles": {
+    "base": {
+      "seed": {
+        "files": 322390,
+        "directories": 28,
+        "owned": 322418,
+        "members": 119
+      },
+      "installed": {
+        "files": 325394,
+        "directories": 29,
+        "owned": 325423,
+        "members": 125
+      },
+      "restored": {
+        "files": 322390,
+        "directories": 29,
+        "owned": 322419,
+        "members": 119
+      },
+      "changed_directories": {
+        "/application": [
+          [
+            4
+          ],
+          [
+            4,
+            322421
+          ],
+          [
+            4,
+            322421
+          ]
+        ]
+      },
+      "directory_delta_bytes": 512
+    },
+    "enhanced": {
+      "seed": {
+        "files": 322390,
+        "directories": 28,
+        "owned": 322418,
+        "members": 119
+      },
+      "installed": {
+        "files": 320942,
+        "directories": 29,
+        "owned": 320971,
+        "members": 125
+      },
+      "restored": {
+        "files": 322390,
+        "directories": 29,
+        "owned": 322419,
+        "members": 119
+      },
+      "changed_directories": {
+        "/application": [
+          [
+            4
+          ],
+          [
+            4,
+            322421
+          ],
+          [
+            4,
+            322421
+          ]
+        ]
+      },
+      "directory_delta_bytes": 512
+    }
+  }
+}

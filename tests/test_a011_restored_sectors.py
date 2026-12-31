@@ -17,6 +17,17 @@ class RestoredSectors(TestCase):
         with self.assertRaises(ValueError):movements(start,other|{'x':(4,5)})
 
 
+    def test_directory_delta_must_explain_the_whole_change(self):
+        from check_a011_directory_growth import quantify
+        seed=dict(files=1010,directories=1,owned=1011,members=119)
+        app=dict(files=1020,directories=2,owned=1022,members=125)
+        restored=dict(seed,directories=2,owned=1012)
+        rows=[(seed,{'/a':[4]}),(app,{'/a':[4,10]}),(restored,{'/a':[4,10]})]
+        self.assertEqual(quantify(rows)['directory_delta_bytes'],512)
+        for wrong in (dict(restored,owned=1013),dict(restored,files=1009),dict(restored,members=118)):
+            with self.assertRaises(AssertionError):quantify(rows[:2]+[(wrong,{'/a':[4,10]})])
+        with self.assertRaises(AssertionError):quantify(rows[:2]+[(restored,{'/b':[4,10]})])
+
     def test_allocation_boundaries(self):
         raw=bytearray(3073*512)
         pack_into('<I',raw,3072*512+12,0x0fffffff)

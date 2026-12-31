@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 2216 복귀 결과와 ACK·PCM 확인. 2회차는 원래 6단계 저널로 재개해 /application 체인과 RBMedia 구간을 대조한다. 다른 대형 CE 동시 실행 금지.
+
 - 기본형 restore-cold Verified 이후 check_a011_restore_receipt base A011-R12 실행. 다른 CE가 없을 때만 2216 check_a011_controls --mix-wave 단독. 2215는 보류.
 
 - astra92/a011-r12-base-restore-applied.out과 .err 확인. 정상 검산 뒤 base restore-cold, 원래 R12 복원 후 2216 단독. 미통합 USB 알림 후보에 497클러스터 판정 재사용 금지.

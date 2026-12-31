@@ -1,0 +1,162 @@
+{
+  "profile": "base",
+  "version": "A011-R12",
+  "cycle": 1,
+  "physical": false,
+  "receipt": "f877e6c1aa3f84f46f1661526e898d39743adee4b2c2badcb2cd2b52aad0fa8a",
+  "history": {
+    "install-prepared": {
+      "pin": "13180bb993e1fb8af74e713f70a3d4d4190cce857140db7955d75127ab191f79",
+      "app_count": 119,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker": "01",
+      "overlay_sectors": [
+        4,
+        0,
+        10015
+      ],
+      "space": {
+        "initial": 165078016,
+        "peak": 165078528,
+        "final": 165078528,
+        "volume_free_at_peak": 97065472,
+        "margin_above_floor_at_peak": 2692608,
+        "final_free": 97065472,
+        "final_allowance_clusters": 70795
+      }
+    },
+    "install-applied": {
+      "pin": "e4fd2e1e73c6d804b78a96adb2b5c3287fe781ba1b892fa1837a2163b070b83b",
+      "app_count": 125,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker": null,
+      "overlay_sectors": [
+        111639,
+        0,
+        0
+      ],
+      "space": {
+        "initial": 165078528,
+        "peak": 167112192,
+        "final": 166616576,
+        "volume_free_at_peak": 95031808,
+        "margin_above_floor_at_peak": 658944,
+        "final_free": 95527424,
+        "final_allowance_clusters": 67791
+      },
+      "media_runs": [
+        [
+          14812,
+          152767
+        ]
+      ],
+      "after_marker": {
+        "deleted": 3644,
+        "count": 21,
+        "last": 3665
+      }
+    },
+    "install-cold": {
+      "pin": "4bc7ff199b5e94c1a606fe543d2d6645850759ed43d5426bdc7f4825317ecaf5",
+      "app_count": 125,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker": null,
+      "overlay_sectors": [
+        0,
+        0,
+        917
+      ],
+      "menu_sha256": "fcc5214e646e76be34bff57c33cb4f3639e9eb066b311990560f10bc3d277d67"
+    },
+    "restore-prepared": {
+      "pin": "1f57d63127119f6d3e89101e24f26c717565c87792309ac20c6a8d21c4f4ddd2",
+      "app_count": 125,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker": "01",
+      "overlay_sectors": [
+        4,
+        0,
+        10188
+      ],
+      "space": {
+        "initial": 166616576,
+        "peak": 166617088,
+        "final": 166617088,
+        "volume_free_at_peak": 95526912,
+        "margin_above_floor_at_peak": 1154048,
+        "final_free": 95526912,
+        "final_allowance_clusters": 67790
+      }
+    },
+    "restore-applied": {
+      "pin": "545b0165df2d0d4a7be5a1889298e71805b117bde2bc2084ef69cf7c161d61b0",
+      "app_count": 119,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker": null,
+      "overlay_sectors": [
+        108601,
+        0,
+        0
+      ],
+      "space": {
+        "initial": 166617088,
+        "peak": 166617088,
+        "final": 165078528,
+        "volume_free_at_peak": 95526912,
+        "margin_above_floor_at_peak": 1154048,
+        "final_free": 97065472,
+        "final_allowance_clusters": 70795
+      },
+      "media_runs": [
+        [
+          14812,
+          152767
+        ]
+      ],
+      "after_marker": {
+        "deleted": 3640,
+        "count": 21,
+        "last": 3661
+      },
+      "release": {
+        "files": 6,
+        "until": 115,
+        "clusters": 5723
+      }
+    },
+    "restore-cold": {
+      "pin": "41a99be03c5b5fae3436f91fc40b028d3c7bfa7fac4d404808c94cc94edfc481",
+      "app_count": 119,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker": null,
+      "overlay_sectors": [
+        0,
+        0,
+        899
+      ],
+      "menu_sha256": "a7cd15b0f14d9fa1c4ba6eea5ed686904217410b7b6e090a37bbac3c871d488c"
+    }
+  },
+  "allocation_delta": 512,
+  "app_clusters": 512000,
+  "conservative_limit": 393214,
+  "floor_clusters": 65536
+}
