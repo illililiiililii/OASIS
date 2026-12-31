@@ -67,6 +67,11 @@ MATCH96[MEDIA_CONTROL96]=('enhanced','media95','26','path')
 LINEAR97='Matched97A010UndoLinear26'
 MATCH96[LINEAR97]=('normalenhanced','linear','26','path')
 MATCH96['Matched102A010UndoSecond26']=('rollback102','original','26','path')
+# No experimental RAM placement. Only cold receipts from the R1 menu cycle.
+A011_MATCH={'MatchedA011R1'+label+'26':(profile,'original','26','path')
+            for label,profile in (('Base','a011-base'),('Enhanced','a011-enhanced'),
+                                  ('BaseUndo','a011-base-undo'),('EnhancedUndo','a011-enhanced-undo'))}
+MATCH96.update(A011_MATCH)
 PROFILES.update(MATCH96)
 
 # Separate fixture. Keep all previous consent trials and failures intact.

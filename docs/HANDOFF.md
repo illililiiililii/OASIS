@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 10시 13분 KST · A011-R1 정상 설치 및 복원본용 후방 검사 연결. CAMERA.md 참조. 설치 준비가 끝나기 전에 적용 또는 CE 중복 실행 금지.
+
 - 12월 31일 10시 08분 KST · [R1 양형 경로 검사](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 정상 조합 2개와 잘못된 조합 거부 6개, ARM 설정 30건 통과. 사용자 창·실폰·실물 저장장치 유지.
 
 - 12월 31일 10시 05분 KST · [A011-R1 안내음](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 모의 99회 거절 뒤 새 안내 복구, 순정 가상 믹서의 초기 감쇠를 분리. 개선형 첫 설치 준비 실행 중. 기존 진행 경로와 사용자 창 유지.
