@@ -9,6 +9,23 @@ class StrictClock(TestCase):
         self.assertEqual(PANELS[IDLE_R13],R13)
         self.assertNotIn(IDLE_R13,TUNERS)
 
+    def test_2226_does_not_replace_a_failed_whole_screen_comparison(self):
+        from check_a011_handoff import reference
+        control=reference('r12-2194-compare')
+        observation=reference('r13-2226-compare')
+        pixels=reference('r13-2226-pixels')
+        trial=reference('r13-2226-clock')
+        self.assertEqual(observation['motion'],trial['motion'])
+        self.assertEqual(pixels['receipt'],trial['motion']['receipt'])
+        self.assertEqual(observation['checks']['rgb'],control['checks']['rgb'])
+        self.assertEqual((pixels['changed'],pixels['clock_differences']),(9,7))
+        self.assertEqual((trial['trial'],trial['prior']),('2226','2224'))
+        self.assertTrue(trial['prior_rejected'])
+        self.assertIsNone(trial['motion']['whole_session_pass'])
+        for evidence in (pixels,observation):
+            self.assertFalse(evidence['exact_screen_pass'])
+            self.assertFalse(evidence['physical'])
+
     def test_two_second_boundary_and_bad_utc(self):
         def record(ticks,guest,wall):
             return dict(tick_hz=32768,terminal_time_error=False,discovery=True,

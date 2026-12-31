@@ -1,0 +1,73 @@
+{
+  "physical": false,
+  "trial": "2226",
+  "reference": "1742",
+  "exact_screen_pass": false,
+  "receipt": "ae0eb232d67a74999c41c48e69d216afed428272676233c86238bf857355b9c4",
+  "original": {
+    "home": {
+      "tick": 20178704,
+      "time": "09:10"
+    },
+    "map": {
+      "tick": 20698248,
+      "time": "09:10"
+    },
+    "map-home": {
+      "tick": 20713818,
+      "time": "09:10"
+    },
+    "menu-contact": {
+      "tick": 20736434,
+      "time": "09:10"
+    },
+    "visit21-full-map": {
+      "tick": 21377540,
+      "time": "09:10"
+    },
+    "visit22-home-return": {
+      "tick": 21405660,
+      "time": "09:10"
+    },
+    "granted": {
+      "tick": 21433712,
+      "time": "09:10"
+    }
+  },
+  "current": {
+    "home": {
+      "tick": 16404622,
+      "time": "09:08"
+    },
+    "map": {
+      "tick": 17092927,
+      "time": "09:08"
+    },
+    "map-home": {
+      "tick": 17109167,
+      "time": "09:08"
+    },
+    "menu-contact": {
+      "tick": 17131448,
+      "time": "09:08"
+    },
+    "visit21-full-map": {
+      "tick": 17762354,
+      "time": "09:09"
+    },
+    "visit22-home-return": {
+      "tick": 17788728,
+      "time": "09:09"
+    },
+    "granted": {
+      "tick": 17817787,
+      "time": "09:09"
+    }
+  },
+  "changed": 9,
+  "clock_differences": 7,
+  "other": [
+    "before",
+    "back"
+  ]
+}

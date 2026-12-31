@@ -57,8 +57,12 @@ def readback(n,receipt,rgb):
 
 
 def compare(version):
-    if not __debug__ or version not in ('r12','r13'):raise ValueError('fixed comparisons')
-    n='2194' if version=='r12' else '2224'
+    if not __debug__ or version not in ('r12','r13','clock2226'):raise ValueError('fixed comparisons')
+    n={'r12':'2194','r13':'2224','clock2226':'2226'}[version]
+    if version=='clock2226':
+        from check_a011_controls import rejected_clock
+        version='r13'
+        assert rejected_clock(ROOT)==n
     report=reference(version+'-'+n+'-compare')
     assert report['trial']==n and report['reference']=='1742' and report['exact_screen_pass'] is False
     assert report['identical_to_2154']==30 and set(report['actual'])==STEPS.keys()|{'before','back'}
@@ -78,5 +82,5 @@ def compare(version):
 
 
 if __name__=='__main__':
-    if sys.argv[1:] not in (['r12'],['r13']):raise ValueError('one recording required')
+    if sys.argv[1:] not in (['r12'],['r13'],['clock2226']):raise ValueError('one recording required')
     print(json.dumps(compare(sys.argv[1]),indent=2))

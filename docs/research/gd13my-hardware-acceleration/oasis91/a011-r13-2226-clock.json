@@ -1,0 +1,48 @@
+{
+  "physical": false,
+  "trial": "2226",
+  "prior": "2224",
+  "prior_rejected": true,
+  "motion": {
+    "version": "A011-R13",
+    "trial": "2226",
+    "receipt": "ae0eb232d67a74999c41c48e69d216afed428272676233c86238bf857355b9c4",
+    "resume": {
+      "verified_frames": 12,
+      "grant_to_first_ms": 252.777,
+      "p95_age_ms": 304.23,
+      "max_gap_ms": 306.03,
+      "last_gap_ms": 295.288
+    },
+    "verified_frames": 30,
+    "simulated": true,
+    "whole_session_pass": null,
+    "first_age_ms": 416.443,
+    "p95_age_ms": 646.576,
+    "p95_gap_ms": 648.041,
+    "max_gap_ms": 909.302,
+    "max_ends_at": 2,
+    "last_gap_ms": 353.76,
+    "guide_interval_ends": [
+      2
+    ],
+    "music_send_interval_ends": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "observed_fps": 2.433
+  },
+  "clock": {
+    "ticks": 44333,
+    "wall_ns": 1395207100,
+    "driver_ms": 1353,
+    "utc_ms": 1000,
+    "delta_ms": -353
+  },
+  "goodbye": true,
+  "same_session": true,
+  "exit_seen": true
+}

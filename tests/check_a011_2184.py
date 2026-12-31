@@ -10,10 +10,17 @@ from check_a011_handoff import reference
 
 
 def report():
-    if not __debug__ or sys.argv[1:] not in ([],['--r12'],['--r13'],['--media-head'],['--full-mix'],['--mix-wave']):raise ValueError('fixed menu recordings only')
-    version={():R11,('--r12',):R12,('--r13',):R13,('--media-head',):DRAINED,('--full-mix',):MIX,('--mix-wave',):WAVE}[tuple(sys.argv[1:])]
+    if not __debug__ or sys.argv[1:] not in ([],['--r12'],['--r13'],['--clock2226'],['--media-head'],['--full-mix'],['--mix-wave']):raise ValueError('fixed menu recordings only')
+    version={():R11,('--r12',):R12,('--r13',):R13,('--clock2226',):R13,('--media-head',):DRAINED,('--full-mix',):MIX,('--mix-wave',):WAVE}[tuple(sys.argv[1:])]
     prior=reference('r8-2154-compare')
-    trial=TRIALS[version][1]
+    isolated=sys.argv[1:]==['--clock2226']
+    if isolated:
+        from check_a011_clock_return import rejected_clock,observe
+        trial=rejected_clock(ROOT)
+        receipt=observe()
+        assert receipt==reference('r13-2226-clock') and receipt['trial']==trial
+    else:
+        trial=TRIALS[version][1]
     installed,old,control=[ROOT/(TAGS[64]+n) for n in (trial,'2154','1742')]
     original=json.loads((control/'footer174.json').read_bytes())['checked']
     reference_frames=list(frames())
@@ -23,7 +30,7 @@ def report():
     if version in (R13,DRAINED,MIX,WAVE):
         baseline=reference('r12-2194-compare')
         assert inspect(R12,reference_frames)==baseline['motion']
-    current=inspect(version,reference_frames)
+    current=receipt['motion'] if isolated else inspect(version,reference_frames)
     result=audit(trial,64)
     footer=compare(64,trial)
     assert footer['match'] and footer['footer']==EXPECTED and not footer['delta']['pixels']
@@ -37,6 +44,9 @@ def report():
         assert all(s['x']==i*11 and s['ok'] for i,s in enumerate(r['surfaces']))
         assert not any(r['capture'].get(k,0) for k in ('reset_discard_bytes','queued_bytes',
                                                       'output_errors','dropped_source_frames'))
+    if isolated:
+        for ack,surface,(wire,screen) in zip(b['ack'],b['surfaces'],reference_frames,strict=True):
+            assert ack['h264_sha256']==wire and surface['sha256']==screen
     assert len(result['rgb'])==30
     assert result['rgb'].keys()==original['rgb'].keys()==prior['checks']['rgb'].keys()
     if version in (R13,DRAINED,MIX,WAVE):

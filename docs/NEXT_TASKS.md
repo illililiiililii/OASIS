@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 기록 없는 경우에만 단독 check_a011_tuner --r13 2225 실행. 이후 중복 여부 확인 후 R13 cycle2 preflight. 원본 보존과 실기 HOLD 유지.
+
 - R13 2226은 격리 0x00f에서 check_a011_clock_return --run 한 번. 결과 확보 시 --audit, --screens도 4코어 조건을 유지한다. 2224 시각·TLS 기준 유지. 후방 단순 반복 금지.
 
 - 복원 후방 종료 및 matched edges recorded 128 확인 후 check_a011_camera MatchedA011R13EnhancedUndo26. 지도 준비와 표시 화면 구별. UTC 2226 부하 격리.
