@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 16시 08분 · [R6 개선형 설치와 콜드부팅 통과](research/gd13my-hardware-acceleration/oasis91/READY.md). 2134 조작 시작. 125개 파일 및 설정 영역 18개 확인, APP 추가 기록 0섹터.
+
 - 16시 03분 · [AA 두 이동 좌표의 동시 읽기](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 개선형 R6 정상 메뉴 적용 확인, install-cold 진행 중.
 
 - 16시 · [8번 USB·BT 음량 기억 ARM 검증](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R6 개선형 준비 영수증 확인, 같은 가상 디스크에서 적용 중.
