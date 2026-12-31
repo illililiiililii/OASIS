@@ -35,6 +35,25 @@ TUNERS={n:v for v,(_,_,n) in TRIALS.items() if n is not None}
 IDLE_R8='2156'
 assert IDLE_R8 not in TUNERS and IDLE_R8 not in PANELS
 TUNERS[IDLE_R8]=R8
+# Never replace 2224 or use it as a successful comparison.
+IDLE_R13='2226'
+assert IDLE_R13 not in PANELS and IDLE_R13 not in TUNERS
+PANELS[IDLE_R13]=R13
+
+
+def rejected_clock(root):
+    original=root/'mtls89renderFooter174x2224'
+    path=original/'clock89.json'
+    if (not __debug__ or path.resolve(strict=True)!=path or (original/'closed89.json').exists()):
+        raise ValueError('original failed clock receipt required')
+    raw=path.read_bytes()
+    if sha256(raw).hexdigest()!='376f488330e0db3fedf78634e57cb9aaf14d33da9ed7ec3b2badacd4d7cbda05':
+        raise ValueError('changed 2224 clock')
+    clock=json.loads(raw)
+    assert clock['terminal_time_error'] and not clock['discovery']
+    assert clock['elapsed_utc_ms']==[[1353,4000]]
+    return IDLE_R13
+
 DRIVER=PREFIX+'i30usb.dll'
 
 

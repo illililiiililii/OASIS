@@ -410,10 +410,12 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     drained=full_mix=wave_only=False
     if menu_a011:
         from check111_controls import Controls,TAGS
-        from check_a011_controls import TRIALS,TUNERS,R4,R7,R8,R9,R10,R11,R12,R13,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
+        from check_a011_controls import TRIALS,TUNERS,IDLE_R13,rejected_clock,R4,R7,R8,R9,R10,R11,R12,R13,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
         from check178_dmb import Notice,TAG as tuner_prefix
         versions=[v for v,(_,panel,_) in TRIALS.items() if tag==TAGS[64]+panel]
         versions.extend(v for n,v in TUNERS.items() if tag==tuner_prefix+n)
+        isolated_clock=tag==TAGS[64]+IDLE_R13
+        if isolated_clock:versions.append(R13)
         if len(versions)!=1:
             raise ValueError('isolated R4 or R6 through R13 menu trial required')
         version,=versions
@@ -421,6 +423,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         full_mix=version in (MIX,WAVE)
         wave_only=version==WAVE
         PROFILE,NUMBER,TUNER=TRIALS[version]
+        if isolated_clock:NUMBER=rejected_clock(ROOT)
         if tag.startswith(tuner_prefix):
             TUNER=tag.removeprefix(tuner_prefix)
             if TUNERS.get(TUNER)!=version:raise ValueError('isolated tuner required')

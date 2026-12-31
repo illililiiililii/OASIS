@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 개선형 restore-prepared 진행 중. 후속 가상 AA 2226은 2224 현재 기록을 유지하는 독립 대조. check_a011_clock_return --run, --audit, --screens 순서.
+
 - R13 복원 준비 계속 진행 중. PC 후보 네 트리와 03-Restore 이전 독립 복사본 재읽기 완료. astra92/A011-R13-inventory-PC-HOLD는 목록 전용이다.
 
 - R13 restore-prepared 진행 중. 설치 21건 후속 쓰기 검산 완료. R13 restore-cold 후 check_a011_completion A011-R13 restore로 MMC·저널·두 FAT와 파일을 다시 확인한다.
