@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 설치부터 복원까지의 배치 조합 검토 완료. 기존 실측 집합에서 복원 미디어 지연 회피 근거 없음. 실제 cycle2 install-prepared 실행 중. astra92/a011-r13-enhanced-cycle2-install-prepared.out·err 확인.
+
 - R13 개선형 두 번째 설치 준비 진행 중. 첫 복원 영수증 498b4dd6… 및 7개 실제 입력 검산. astra92/a011-r13-enhanced-cycle2-install-prepared.out와 .err, astra88/A011-R13-enhanced-cycle2/install-prepared/progress.jsonl 확인. CE 중복 실행 금지.
 
 - R13 2225 가상폰 FM·DMB 전환 후 동일 AA 세션 복귀 확인. 05:15:19 KST 개선형 cycle2 install-prepared 시작. astra92/a011-r13-enhanced-cycle2-install-prepared.out·err와 진행 기록부터 확인. 중복 실행 금지.

@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 실제 두 번째 정상 메뉴 시험으로 할당 집합 변화 확인. 고정 집합 내 순서 변경 반복 금지. 다음 단계는 기존 준비 시험 종료와 검증 후 한 번만 진행.
+
 - R13 cycle2 install-prepared Verified와 영수증·종료 확인 후에만 check_a011_cycle enhanced install-applied A011-R13 cycle2. 두 번째 콜드 영수증 별도 고정. READY.md에 검산 방법 기록.
 
 - R13 개선형 cycle1 복원 콜드 상태에서 두 번째 정상 메뉴 설치 준비 진행 중. 6단계 계보와 디렉터리 증가, 복원 후 후방 P0를 분리 확인.

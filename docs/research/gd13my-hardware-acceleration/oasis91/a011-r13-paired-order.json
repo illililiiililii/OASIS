@@ -1,0 +1,24 @@
+{
+  "version": "A011-R13",
+  "physical": false,
+  "modified": false,
+  "receipt": "19c636bc114259bf0df3d9445469ecc9c76932ca0231c63cb3244fa23477c5d6",
+  "scope": "fixed endpoint pools and cursors, no increase in file extents",
+  "result": {
+    "install": {
+      "orders": 6912,
+      "feasible": 3456,
+      "retained": 192,
+      "margin": 4250
+    },
+    "install_layouts": 2,
+    "restore_margin": 4275,
+    "restore_orders_at_margin": 2304,
+    "pairs": 442368,
+    "retained_pairs": 7488,
+    "restored_layouts": 1,
+    "fewer_extents": 0,
+    "avoiding_3083_3091": 0,
+    "without_backwards_step": 0
+  }
+}
