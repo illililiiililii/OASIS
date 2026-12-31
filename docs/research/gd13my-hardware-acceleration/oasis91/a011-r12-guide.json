@@ -1,0 +1,19 @@
+{
+  "version": "A011-R12",
+  "physical": false,
+  "release": false,
+  "draft": true,
+  "guide": {
+    "files": 2,
+    "bytes": 8355,
+    "manifest_sha256": "c8952f9dffbffc80fdde3625e7c0d23ea1bcd0d0a4786d7b7f504bf70b0a86c3"
+  },
+  "estimate": {
+    "install_payload": 5257221681,
+    "restore_payload_historical": 5261521715,
+    "fresh_restore_reread_required": true,
+    "free": 22659813376,
+    "install_lists": 7586,
+    "if_restore_reverified_before_allocation": 17402584109
+  }
+}
