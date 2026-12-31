@@ -66,7 +66,8 @@ def a011_receiver(*,handoff=False,r7=False,r8=False,r9=False):
     return result.pop('session'),result
 
 
-def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=False,r8=False,r9=False):
+def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=False,r8=False,r9=False,swipe=False):
+    if swipe and not r9:raise ValueError("wide input requires R9")
     if r9 and not r8:
         raise ValueError('R9 requires the complete R8 composition')
     if r8 and not r7:
@@ -81,7 +82,7 @@ def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=
         shutil.copytree(ROOT/'src/ce',work/'src/ce')
         if r7:
             from oasis_a011_receiver import prepare
-            composition=prepare(work,r8=r8,r9=r9)
+            composition=prepare(work,r8=r8,r9=r9,swipe=swipe)
         profile=work/'public.json'
         profile.write_text(json.dumps(public),encoding='ascii')
         out=work/'out'

@@ -87,6 +87,38 @@ class Composition(unittest.TestCase):
         self.assertEqual(kit.prepare(work,r8=True,r9=True)[kit.UNIT],kit.digest(expected[kit.UNIT]))
         self.assertEqual(self.state(work),expected)
 
+    def test_wide_window_and_receiver_in_isolation(self):
+        from test_ce_audio_preemption import AudioPreemption
+        work=self.tree()
+        with self.assertRaisesRegex(ValueError,'requires R9'):
+            kit.prepare(work,r8=True,swipe=True)
+        source=work/'src/ce'
+        shutil.copytree(kit.ROOT/'src/ce',source,dirs_exist_ok=True)
+        test=work/'tests'
+        test.mkdir()
+        for name in ('ce_manual_disconnect.cpp','ce_a011_moves.c'):
+            shutil.copyfile(kit.ROOT/'tests'/name,test/name)
+        original=(source/kit.SWIPE).read_bytes()
+        (source/kit.SWIPE).write_bytes(original+b' ')
+        before=self.state(work)
+        with self.assertRaisesRegex(ValueError,'modified CE source'):
+            kit.prepare(work,r8=True,r9=True,swipe=True)
+        self.assertEqual(self.state(work),before)
+        (source/kit.SWIPE).write_bytes(original)
+        changes=kit.prepare(work,r8=True,r9=True,swipe=True)
+        self.assertEqual(changes[kit.WINDOW],'c8e85a4a51f1d686a6ebcd9ee6503f3881a3d6fbcacc37c7561202687d9914d8')
+        self.assertEqual(changes[kit.READER],'f47863de5c8a27baa699b99bd7df61137b0fbcbd4e41cbf0b1dd8536c5a5f27f')
+        self.assertEqual(changes[kit.SWIPE],kit.SWIPE_PIN)
+        runner=AudioPreemption()
+        runner.run_arm(test/'ce_a011_moves.c','-DCHECK_A011_WIDE')
+        flags=('-fno-exceptions','-fno-rtti',
+                       '-DI30_CE_DDRAW_OUTPUT','-DOASIS_GRACE19','-DOASIS_OWNER54',
+                       '-DOASIS_EXIT55','-DOASIS_RECHECK55','-DOASIS_CLAIM56',
+                       '-DOASIS_CONTACT_RELEASE','-DOASIS_ROUTE62','-DOASIS_TRANSITION83',
+                       '-DOASIS_PRESENT109','-DCHECK_A011_BURST','-DCHECK_A011_MOVES')
+        runner.run_arm(test/'ce_manual_disconnect.cpp',*flags,'-DCHECK_A011_WIDE')
+        runner.run_arm(test/'ce_manual_disconnect.cpp',*flags)
+
     def test_partial_profiles_never_start(self):
         from check188_worker import _build
         with self.assertRaisesRegex(ValueError,"complete"):

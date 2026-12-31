@@ -1,0 +1,1048 @@
+{
+  "release": false,
+  "physical": false,
+  "installed": false,
+  "identity": "temporary laboratory",
+  "route": "session choice and AA WaveOut lease only",
+  "imports": 54,
+  "sw": {
+    "matched": true,
+    "missing": [],
+    "providers": 2,
+    "required": 9
+  },
+  "sizes": {
+    "i30usb.dll": 253440,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 33792
+  },
+  "controls": 10,
+  "usb_cases": [
+    "adb-first",
+    "audio-only",
+    "extra-endpoints",
+    "malformed-endpoint",
+    "malformed-interface",
+    "missing-bulk",
+    "not-armed",
+    "pid-2d04",
+    "pid-2d05",
+    "read-timeout",
+    "reserved-endpoint",
+    "second-pipe-fails",
+    "storage",
+    "switch",
+    "timeout",
+    "unrelated-vendor",
+    "unsupported",
+    "version",
+    "version-disconnect",
+    "version-old-minor",
+    "version-options",
+    "version-overlength",
+    "version-short",
+    "version-status",
+    "version-unsupported",
+    "wrong-interface"
+  ],
+  "composition": {
+    "ce_aa_projection.c": "b6e1bf7a4aa724e02be0eeefa84f658504bab178164cd3076f889fe1470e1a77",
+    "ce_aa_native_display.cpp": "c8e85a4a51f1d686a6ebcd9ee6503f3881a3d6fbcacc37c7561202687d9914d8",
+    "ce_aa_video.c": "a9c58d65ebfbe1e572f646ae6833af6ce02cee33cb4d99417bb3203836ba0279",
+    "experiments/touch_read.inc": "f47863de5c8a27baa699b99bd7df61137b0fbcbd4e41cbf0b1dd8536c5a5f27f",
+    "experiments/touch_swipe.h": "917b6854abe441e89e7e0e9ece66769fc67b15f4630e26eb1162ae154bb6f164"
+  },
+  "session": {
+    "version": "R9-private-swipe",
+    "physical": false,
+    "installed": false,
+    "clock": "simulated ms",
+    "input_hash": "52fc2966dbbf46527e35e8fd4c840752d8db9a807b026a0e089044cc2ad97be5",
+    "cases": [
+      {
+        "after": 1,
+        "refusals": 6,
+        "losses": [],
+        "accepted_session": 12,
+        "original_complete": true,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8933
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9075
+          ],
+          [
+            12,
+            2,
+            9108
+          ]
+        ],
+        "normal_playback_pass": true,
+        "accepted_bytes": 12288,
+        "resets": 1,
+        "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+        "video_ack": 36,
+        "last_output_by_ack": 2,
+        "resources_released": true,
+        "touch_count": 32,
+        "last_read_ms": 716,
+        "last_read_by_ack": 5,
+        "p95_ack_gap_ms": 175,
+        "max_ack_gap_ms": 223,
+        "last_ack_gap_ms": 33,
+        "final_ack_ms": 1770,
+        "picture_order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1",
+        "first_blit_ms": 0,
+        "last_blit_age_ms": 0,
+        "p95_blit_age_ms": 142,
+        "max_blit_gap_ms": 223,
+        "last_blit_gap_ms": 33,
+        "blit_count": 36,
+        "before_ack": 0,
+        "peak_after": 3,
+        "peak_reads": 9,
+        "peak_ipc_ms": 189,
+        "pairs": 8,
+        "reads": 25,
+        "dx": 31,
+        "up_ms": [
+          196,
+          259,
+          356,
+          419,
+          482,
+          578,
+          641,
+          737
+        ]
+      },
+      {
+        "after": 3,
+        "refusals": 6,
+        "losses": [],
+        "accepted_session": 12,
+        "original_complete": true,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8933
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9075
+          ],
+          [
+            12,
+            2,
+            9108
+          ]
+        ],
+        "normal_playback_pass": true,
+        "accepted_bytes": 12288,
+        "resets": 1,
+        "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+        "video_ack": 36,
+        "last_output_by_ack": 2,
+        "resources_released": true,
+        "touch_count": 32,
+        "last_read_ms": 716,
+        "last_read_by_ack": 5,
+        "p95_ack_gap_ms": 175,
+        "max_ack_gap_ms": 223,
+        "last_ack_gap_ms": 33,
+        "final_ack_ms": 1770,
+        "picture_order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1",
+        "first_blit_ms": 0,
+        "last_blit_age_ms": 0,
+        "p95_blit_age_ms": 142,
+        "max_blit_gap_ms": 223,
+        "last_blit_gap_ms": 33,
+        "blit_count": 36,
+        "before_ack": 0,
+        "peak_after": 3,
+        "peak_reads": 9,
+        "peak_ipc_ms": 189,
+        "pairs": 8,
+        "reads": 25,
+        "dx": 31,
+        "up_ms": [
+          196,
+          259,
+          356,
+          419,
+          482,
+          578,
+          641,
+          737
+        ]
+      },
+      {
+        "after": 3,
+        "refusals": 7,
+        "losses": [
+          [
+            12,
+            7,
+            2,
+            250
+          ]
+        ],
+        "accepted_session": 13,
+        "original_complete": false,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8933
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9075
+          ],
+          [
+            12,
+            2,
+            9108
+          ],
+          [
+            12,
+            2,
+            9129
+          ]
+        ],
+        "normal_playback_pass": false,
+        "accepted_bytes": 15360,
+        "resets": 2,
+        "sha256": "9703e0dd5062d2ef6d1aceb0ccadd0a4f19167a2bd6b343684325a3b769d5fe1",
+        "video_ack": 36,
+        "last_output_by_ack": 4,
+        "resources_released": true,
+        "touch_count": 32,
+        "last_read_ms": 683,
+        "last_read_by_ack": 4,
+        "p95_ack_gap_ms": 201,
+        "max_ack_gap_ms": 286,
+        "last_ack_gap_ms": 33,
+        "final_ack_ms": 1770,
+        "picture_order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1",
+        "first_blit_ms": 0,
+        "last_blit_age_ms": 0,
+        "p95_blit_age_ms": 168,
+        "max_blit_gap_ms": 286,
+        "last_blit_gap_ms": 33,
+        "blit_count": 36,
+        "before_ack": 0,
+        "peak_after": 3,
+        "peak_reads": 12,
+        "peak_ipc_ms": 252,
+        "pairs": 8,
+        "reads": 25,
+        "dx": 31,
+        "up_ms": [
+          196,
+          293,
+          356,
+          419,
+          482,
+          578,
+          641,
+          704
+        ]
+      },
+      {
+        "after": 1,
+        "refusals": 6,
+        "losses": [],
+        "accepted_session": 12,
+        "original_complete": true,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8933
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9075
+          ],
+          [
+            12,
+            2,
+            9108
+          ]
+        ],
+        "normal_playback_pass": true,
+        "accepted_bytes": 12288,
+        "resets": 1,
+        "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+        "video_ack": 36,
+        "last_output_by_ack": 2,
+        "resources_released": true,
+        "touch_count": 32,
+        "last_read_ms": 716,
+        "last_read_by_ack": 5,
+        "p95_ack_gap_ms": 175,
+        "max_ack_gap_ms": 223,
+        "last_ack_gap_ms": 33,
+        "final_ack_ms": 1770,
+        "picture_order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1",
+        "first_blit_ms": 0,
+        "last_blit_age_ms": 0,
+        "p95_blit_age_ms": 142,
+        "max_blit_gap_ms": 223,
+        "last_blit_gap_ms": 33,
+        "blit_count": 36,
+        "before_ack": 0,
+        "peak_after": 3,
+        "peak_reads": 9,
+        "peak_ipc_ms": 189,
+        "pairs": 8,
+        "reads": 25,
+        "dx": 32,
+        "up_ms": [
+          196,
+          259,
+          356,
+          419,
+          482,
+          578,
+          641,
+          737
+        ]
+      },
+      {
+        "after": 3,
+        "refusals": 6,
+        "losses": [],
+        "accepted_session": 12,
+        "original_complete": true,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8933
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9075
+          ],
+          [
+            12,
+            2,
+            9108
+          ]
+        ],
+        "normal_playback_pass": true,
+        "accepted_bytes": 12288,
+        "resets": 1,
+        "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+        "video_ack": 36,
+        "last_output_by_ack": 2,
+        "resources_released": true,
+        "touch_count": 32,
+        "last_read_ms": 716,
+        "last_read_by_ack": 5,
+        "p95_ack_gap_ms": 175,
+        "max_ack_gap_ms": 223,
+        "last_ack_gap_ms": 33,
+        "final_ack_ms": 1770,
+        "picture_order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1",
+        "first_blit_ms": 0,
+        "last_blit_age_ms": 0,
+        "p95_blit_age_ms": 142,
+        "max_blit_gap_ms": 223,
+        "last_blit_gap_ms": 33,
+        "blit_count": 36,
+        "before_ack": 0,
+        "peak_after": 3,
+        "peak_reads": 9,
+        "peak_ipc_ms": 189,
+        "pairs": 8,
+        "reads": 25,
+        "dx": 32,
+        "up_ms": [
+          196,
+          259,
+          356,
+          419,
+          482,
+          578,
+          641,
+          737
+        ]
+      },
+      {
+        "after": 3,
+        "refusals": 7,
+        "losses": [
+          [
+            12,
+            7,
+            2,
+            250
+          ]
+        ],
+        "accepted_session": 13,
+        "original_complete": false,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8933
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9075
+          ],
+          [
+            12,
+            2,
+            9108
+          ],
+          [
+            12,
+            2,
+            9129
+          ]
+        ],
+        "normal_playback_pass": false,
+        "accepted_bytes": 15360,
+        "resets": 2,
+        "sha256": "9703e0dd5062d2ef6d1aceb0ccadd0a4f19167a2bd6b343684325a3b769d5fe1",
+        "video_ack": 36,
+        "last_output_by_ack": 4,
+        "resources_released": true,
+        "touch_count": 32,
+        "last_read_ms": 683,
+        "last_read_by_ack": 4,
+        "p95_ack_gap_ms": 201,
+        "max_ack_gap_ms": 286,
+        "last_ack_gap_ms": 33,
+        "final_ack_ms": 1770,
+        "picture_order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1",
+        "first_blit_ms": 0,
+        "last_blit_age_ms": 0,
+        "p95_blit_age_ms": 168,
+        "max_blit_gap_ms": 286,
+        "last_blit_gap_ms": 33,
+        "blit_count": 36,
+        "before_ack": 0,
+        "peak_after": 3,
+        "peak_reads": 12,
+        "peak_ipc_ms": 252,
+        "pairs": 8,
+        "reads": 25,
+        "dx": 32,
+        "up_ms": [
+          196,
+          293,
+          356,
+          419,
+          482,
+          578,
+          641,
+          704
+        ]
+      },
+      {
+        "after": 1,
+        "refusals": 6,
+        "losses": [],
+        "accepted_session": 12,
+        "original_complete": true,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8933
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9075
+          ],
+          [
+            12,
+            2,
+            9108
+          ]
+        ],
+        "normal_playback_pass": true,
+        "accepted_bytes": 12288,
+        "resets": 1,
+        "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+        "video_ack": 36,
+        "last_output_by_ack": 2,
+        "resources_released": true,
+        "touch_count": 32,
+        "last_read_ms": 716,
+        "last_read_by_ack": 5,
+        "p95_ack_gap_ms": 175,
+        "max_ack_gap_ms": 223,
+        "last_ack_gap_ms": 33,
+        "final_ack_ms": 1770,
+        "picture_order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1",
+        "first_blit_ms": 0,
+        "last_blit_age_ms": 0,
+        "p95_blit_age_ms": 142,
+        "max_blit_gap_ms": 223,
+        "last_blit_gap_ms": 33,
+        "blit_count": 36,
+        "before_ack": 0,
+        "peak_after": 3,
+        "peak_reads": 9,
+        "peak_ipc_ms": 189,
+        "pairs": 8,
+        "reads": 25,
+        "dx": -32,
+        "up_ms": [
+          196,
+          259,
+          356,
+          419,
+          482,
+          578,
+          641,
+          737
+        ]
+      },
+      {
+        "after": 3,
+        "refusals": 6,
+        "losses": [],
+        "accepted_session": 12,
+        "original_complete": true,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8933
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9075
+          ],
+          [
+            12,
+            2,
+            9108
+          ]
+        ],
+        "normal_playback_pass": true,
+        "accepted_bytes": 12288,
+        "resets": 1,
+        "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+        "video_ack": 36,
+        "last_output_by_ack": 2,
+        "resources_released": true,
+        "touch_count": 32,
+        "last_read_ms": 716,
+        "last_read_by_ack": 5,
+        "p95_ack_gap_ms": 175,
+        "max_ack_gap_ms": 223,
+        "last_ack_gap_ms": 33,
+        "final_ack_ms": 1770,
+        "picture_order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1",
+        "first_blit_ms": 0,
+        "last_blit_age_ms": 0,
+        "p95_blit_age_ms": 142,
+        "max_blit_gap_ms": 223,
+        "last_blit_gap_ms": 33,
+        "blit_count": 36,
+        "before_ack": 0,
+        "peak_after": 3,
+        "peak_reads": 9,
+        "peak_ipc_ms": 189,
+        "pairs": 8,
+        "reads": 25,
+        "dx": -32,
+        "up_ms": [
+          196,
+          259,
+          356,
+          419,
+          482,
+          578,
+          641,
+          737
+        ]
+      },
+      {
+        "after": 3,
+        "refusals": 7,
+        "losses": [
+          [
+            12,
+            7,
+            2,
+            250
+          ]
+        ],
+        "accepted_session": 13,
+        "original_complete": false,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8933
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9075
+          ],
+          [
+            12,
+            2,
+            9108
+          ],
+          [
+            12,
+            2,
+            9129
+          ]
+        ],
+        "normal_playback_pass": false,
+        "accepted_bytes": 15360,
+        "resets": 2,
+        "sha256": "9703e0dd5062d2ef6d1aceb0ccadd0a4f19167a2bd6b343684325a3b769d5fe1",
+        "video_ack": 36,
+        "last_output_by_ack": 4,
+        "resources_released": true,
+        "touch_count": 32,
+        "last_read_ms": 683,
+        "last_read_by_ack": 4,
+        "p95_ack_gap_ms": 201,
+        "max_ack_gap_ms": 286,
+        "last_ack_gap_ms": 33,
+        "final_ack_ms": 1770,
+        "picture_order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1",
+        "first_blit_ms": 0,
+        "last_blit_age_ms": 0,
+        "p95_blit_age_ms": 168,
+        "max_blit_gap_ms": 286,
+        "last_blit_gap_ms": 33,
+        "blit_count": 36,
+        "before_ack": 0,
+        "peak_after": 3,
+        "peak_reads": 12,
+        "peak_ipc_ms": 252,
+        "pairs": 8,
+        "reads": 25,
+        "dx": -32,
+        "up_ms": [
+          196,
+          293,
+          356,
+          419,
+          482,
+          578,
+          641,
+          704
+        ]
+      },
+      {
+        "after": 1,
+        "refusals": 6,
+        "losses": [],
+        "accepted_session": 12,
+        "original_complete": true,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8933
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9075
+          ],
+          [
+            12,
+            2,
+            9108
+          ]
+        ],
+        "normal_playback_pass": true,
+        "accepted_bytes": 12288,
+        "resets": 1,
+        "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+        "video_ack": 36,
+        "last_output_by_ack": 2,
+        "resources_released": true,
+        "touch_count": 32,
+        "last_read_ms": 716,
+        "last_read_by_ack": 5,
+        "p95_ack_gap_ms": 175,
+        "max_ack_gap_ms": 223,
+        "last_ack_gap_ms": 33,
+        "final_ack_ms": 1770,
+        "picture_order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1",
+        "first_blit_ms": 0,
+        "last_blit_age_ms": 0,
+        "p95_blit_age_ms": 142,
+        "max_blit_gap_ms": 223,
+        "last_blit_gap_ms": 33,
+        "blit_count": 36,
+        "before_ack": 0,
+        "peak_after": 3,
+        "peak_reads": 9,
+        "peak_ipc_ms": 189,
+        "pairs": 8,
+        "reads": 25,
+        "dx": -33,
+        "up_ms": [
+          196,
+          259,
+          356,
+          419,
+          482,
+          578,
+          641,
+          737
+        ]
+      },
+      {
+        "after": 3,
+        "refusals": 6,
+        "losses": [],
+        "accepted_session": 12,
+        "original_complete": true,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8933
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9075
+          ],
+          [
+            12,
+            2,
+            9108
+          ]
+        ],
+        "normal_playback_pass": true,
+        "accepted_bytes": 12288,
+        "resets": 1,
+        "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+        "video_ack": 36,
+        "last_output_by_ack": 2,
+        "resources_released": true,
+        "touch_count": 32,
+        "last_read_ms": 716,
+        "last_read_by_ack": 5,
+        "p95_ack_gap_ms": 175,
+        "max_ack_gap_ms": 223,
+        "last_ack_gap_ms": 33,
+        "final_ack_ms": 1770,
+        "picture_order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1",
+        "first_blit_ms": 0,
+        "last_blit_age_ms": 0,
+        "p95_blit_age_ms": 142,
+        "max_blit_gap_ms": 223,
+        "last_blit_gap_ms": 33,
+        "blit_count": 36,
+        "before_ack": 0,
+        "peak_after": 3,
+        "peak_reads": 9,
+        "peak_ipc_ms": 189,
+        "pairs": 8,
+        "reads": 25,
+        "dx": -33,
+        "up_ms": [
+          196,
+          259,
+          356,
+          419,
+          482,
+          578,
+          641,
+          737
+        ]
+      },
+      {
+        "after": 3,
+        "refusals": 7,
+        "losses": [
+          [
+            12,
+            7,
+            2,
+            250
+          ]
+        ],
+        "accepted_session": 13,
+        "original_complete": false,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8933
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9075
+          ],
+          [
+            12,
+            2,
+            9108
+          ],
+          [
+            12,
+            2,
+            9129
+          ]
+        ],
+        "normal_playback_pass": false,
+        "accepted_bytes": 15360,
+        "resets": 2,
+        "sha256": "9703e0dd5062d2ef6d1aceb0ccadd0a4f19167a2bd6b343684325a3b769d5fe1",
+        "video_ack": 36,
+        "last_output_by_ack": 4,
+        "resources_released": true,
+        "touch_count": 32,
+        "last_read_ms": 683,
+        "last_read_by_ack": 4,
+        "p95_ack_gap_ms": 201,
+        "max_ack_gap_ms": 286,
+        "last_ack_gap_ms": 33,
+        "final_ack_ms": 1770,
+        "picture_order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1",
+        "first_blit_ms": 0,
+        "last_blit_age_ms": 0,
+        "p95_blit_age_ms": 168,
+        "max_blit_gap_ms": 286,
+        "last_blit_gap_ms": 33,
+        "blit_count": 36,
+        "before_ack": 0,
+        "peak_after": 3,
+        "peak_reads": 12,
+        "peak_ipc_ms": 252,
+        "pairs": 8,
+        "reads": 25,
+        "dx": -33,
+        "up_ms": [
+          196,
+          293,
+          356,
+          419,
+          482,
+          578,
+          641,
+          704
+        ]
+      }
+    ]
+  }
+}

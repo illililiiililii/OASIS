@@ -465,6 +465,39 @@ extern "C" int exercise()
     if(read()!=I30_TOUCH_EMPTY || state.touch_count)return 154;
 #else
     auto take=[](){return uint32_t(window_proc(popup,I30_TOUCH_MESSAGE,I30_TOUCH_READ,MOVE_PAIR_REQUEST));};
+#ifdef CHECK_A011_WIDE
+    auto wide=[](){return uint32_t(window_proc(popup,I30_TOUCH_MESSAGE,I30_TOUCH_READ,MOVE_SWIPE_REQUEST));};
+    // Two moves straddling slot 31. Never consume the following UP.
+    for(unsigned i=0;i<8;i++){
+        unsigned x=400,y=241;
+        int step=(i&1) ? -33 : 32;
+        unsigned nx=x+((i&2) ? 0 : step),ny=y+((i&2) ? step : 0);
+        state.touch_head=30;
+        window_proc(popup,wm_lbuttondown,0,(240<<16)|390);
+        window_proc(popup,wm_mousemove,0,(y<<16)|x);
+        window_proc(popup,wm_mousemove,0,(ny<<16)|nx);
+        window_proc(popup,wm_lbuttonup,0,(ny<<16)|nx);
+        if(state.touch_count!=4 || I30_TOUCH_ACTION(read())!=I30_TOUCH_DOWN)return 181;
+        unsigned first=(I30_TOUCH_MOVE<<19)|(y<<10)|x;
+        unsigned second=(I30_TOUCH_MOVE<<19)|(ny<<10)|nx;
+        if(i<4){
+            uint32_t one=0,two=0;
+            uint32_t packed=wide();
+            if((packed>>30)!=1 || !unpack_swipe(packed,&one,&two) ||
+               one!=first || two!=second || state.touch_count!=1)return 182;
+        }else if(take()!=first || state.touch_count!=2 || wide()!=second)return 183;
+        if(wide()!=((I30_TOUCH_UP<<19)|(ny<<10)|nx) || state.touch_count || wide())return 184;
+    }
+    window_proc(popup,wm_lbuttondown,0,(80<<16)|30);
+    window_proc(popup,wm_mousemove,0,(80<<16)|40);
+    window_proc(popup,wm_mousemove,0,(80<<16)|95);
+    if(I30_TOUCH_ACTION(read())!=I30_TOUCH_DOWN)return 185;
+    camera=true;
+    if(wide()!=I30_TOUCH_RESET || state.touch_count)return 186;
+    camera=false;
+    window_proc(popup,wm_lbuttonup,0,(80<<16)|95);
+    if(wide()!=I30_TOUCH_EMPTY)return 187;
+#else
     // The two MOVE records straddle the ring boundary.
     state.touch_head=30;
     for(unsigned i=0;i<8;++i)for(unsigned j=0;j<4;++j)
@@ -504,6 +537,7 @@ extern "C" int exercise()
     }
     if(unpack_moves(0x80000000u,&a,&b) || unpack_moves(0xffffffffu,&a,&b) ||
        unpack_moves(I30_TOUCH_RESET,&a,&b))return 180;
+#endif
 #endif
     // A handoff while pressed must not leak a prior contact to a resumed session.
     window_proc(popup,wm_lbuttondown,0,(70<<16)|40);

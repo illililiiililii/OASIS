@@ -10,7 +10,7 @@ from check_a011_handoff import reference
 from check_a011_source import installed_r9
 
 
-def compare(*args):
+def compare(*args,window=Moves):
     base=reference('r9-input-pressure')['session']
     frames=tuple(audio.emu.stress_frames(30,180,motion=True))
     digest=sha256()
@@ -25,7 +25,7 @@ def compare(*args):
     result=[]
     for step in (31,32,-32,-33):
         runs=[]
-        class Swipe(Moves):
+        class Swipe(window):
             gesture=tuple((a,85+i*82+delta,55+i*50) for i in range(8)
                           for a,delta in ((0,-20 if step>0 else 20),(2,0),(2,step),(1,step)))
 
@@ -43,7 +43,7 @@ def compare(*args):
                 return rc
 
             def check_reads(self,delays):
-                if -32<=step<=31:
+                if -32<=step<=31 or getattr(self,'wide_moves',False):
                     super().check_reads(delays)
                     assert self.pairs==8
                 else:
@@ -68,7 +68,7 @@ def compare(*args):
                     assert row[k]==b[k]
             result.append(row)
             print('swipe',step,g.after,g.budget,g.pairs,g.session,row['up_ms'][-1],file=sys.stderr,flush=True)
-    return dict(version='A011-R9',physical=False,installed=False,clock=base['clock'],
+    return dict(version='A011-R9' if window is Moves else 'R9-private-swipe',physical=False,installed=False,clock=base['clock'],
                 input_hash=base['input_hash'],cases=result)
 
 

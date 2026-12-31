@@ -150,17 +150,48 @@ static int control(''')):
     return raw
 
 
-def prepare(work,*,r8=False,r9=False):
+SWIPE='experiments/touch_swipe.h'
+READER='experiments/touch_read.inc'
+SWIPE_PIN='917b6854abe441e89e7e0e9ece66769fc67b15f4630e26eb1162ae154bb6f164'
+
+
+def wide_moves(output,reader):
+    """Negotiate larger MOVE deltas only for the private, matched R9 pair."""
+    window=output[WINDOW].replace(b'\r\n',b'\n')
+    reader=reader.replace(b'\r\n',b'\n')
+    if digest(output[UNIT])!='b6e1bf7a4aa724e02be0eeefa84f658504bab178164cd3076f889fe1470e1a77' or \
+       digest(window)!='aed6af38df9d95bfeb214b424e85a2552c9245f032c9a1674c86b55bffe4db59' or \
+       digest(reader)!=PINS[READER]:
+        raise ValueError('wide input requires R9')
+    def change(raw,old,new):
+        if raw.count(old)!=1:raise ValueError('unrecognized MOVE branch')
+        return raw.replace(old,new)
+    window=change(window,b'"experiments/touch_pair.h"',b'"experiments/touch_swipe.h"')
+    window=change(window,b'&& detail == MOVE_PAIR_REQUEST &&',
+                  b'&& (detail == MOVE_PAIR_REQUEST || detail == MOVE_SWIPE_REQUEST) &&')
+    window=change(window,b'pair = pair_moves(sample,',b'pair = swipe_reply(detail, sample,')
+    window=change(window,b'if (pair & MOVE_PAIR_TAG)',b'if (pair & (MOVE_PAIR_TAG | MOVE_SWIPE_TAG))')
+    reader=change(reader,b'"touch_pair.h"',b'"touch_swipe.h"')
+    reader=change(reader,b'MOVE_PAIR_REQUEST,0,100',b'MOVE_SWIPE_REQUEST,0,100')
+    reader=change(reader,b'(*sample&MOVE_PAIR_TAG) && !unpack_moves',
+                  b'(*sample&(MOVE_PAIR_TAG|MOVE_SWIPE_TAG)) && !unpack_swipe')
+    output.update({WINDOW:window,READER:reader})
+
+
+def prepare(work,*,r8=False,r9=False,swipe=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if swipe and not r9:
+        raise ValueError('wide input requires R9')
     if r9 and not r8:
         raise ValueError('R9 requires the complete R8 composition')
     dst=work/'src/ce'
     source=ROOT/'src/ce'
     data={}
-    for name,pin in PINS.items():
+    pins=PINS|{SWIPE:SWIPE_PIN} if swipe else PINS
+    for name,pin in pins.items():
         path=dst/name
         if (path.resolve(strict=True)!=path or path.stat().st_nlink!=1 or
                 path.samefile(source/name)):
@@ -174,8 +205,12 @@ def prepare(work,*,r8=False,r9=False):
         output[UNIT]=last_window(output[UNIT])
     if r9:
         output[UNIT]=recover_input(returned_guide(output[UNIT]))
+    if swipe:
+        wide_moves(output,data[READER])
     for name,raw in output.items():
         (dst/name).write_bytes(raw)
         if (dst/name).read_bytes()!=raw:
             raise OSError('private CE source reread failed')
-    return {name:digest(raw) for name,raw in output.items()}
+    result={name:digest(raw) for name,raw in output.items()}
+    if swipe:result[SWIPE]=SWIPE_PIN
+    return result
