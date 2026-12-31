@@ -300,11 +300,31 @@ def observe_acquire(raw):
     return raw
 
 
-def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False):
+SPACED_PROJECTION='9c12da571f0f41a15f34f34e79892ee38bd084dcc51355a6ee24e507c13ac2dc'
+
+
+def space_failed_read(raw):
+    """Keep the normal poll interval after a stalled OEM window call."""
+    if digest(raw)!='68674c5957cd251906c8202ea373b271119b99ebb7276758c374d5885989e36c':
+        raise ValueError('complete R12 projection required')
+    anchor=b'            if (++video->touch_timeouts == 3 || i30_projection_surface() != video->window)'
+    if raw.count(anchor)!=1:raise ValueError('ambiguous read failure')
+    # A read can take longer than the entire 20 ms interval. Leave the
+    # next queued sample with its owner while AA services audio and video.
+    # Do not sleep or defer the existing busy guide recovery path.
+    result=raw.replace(anchor,b'''            if (!video->busy_deadline)
+                video->next_poll = GetTickCount() + 20U;
+'''+anchor)
+    if digest(result)!=SPACED_PROJECTION:raise ValueError('unexpected touch composition')
+    return result
+
+
+def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if space_read and not version_return:raise ValueError('spacing requires R12')
     if version_return and not wave_open:raise ValueError('version return requires observed opens')
     if wave_open and not retry_read:raise ValueError('open observation requires R11')
     if retry_read and not display_retry:raise ValueError('retry read requires display retry')
@@ -341,6 +361,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if display_retry:display_rearm(output)
     if retry_read:recovery_read(output)
     if wave_open:output[UNIT]=observe_acquire(output[UNIT])
+    if space_read:output[UNIT]=space_failed_read(output[UNIT])
     if version_return:output[CLIENT]=b'#define OASIS_VERSION_RETURN 1\n'+data[CLIENT]
     for name,raw in output.items():
         (dst/name).write_bytes(raw)

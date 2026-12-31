@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R12 후속 space_read는 격리 제품 빌드에만 명시 선택. 기존 패키지와 가상 설치본 유지. 21개 조건과 크기 결과는 AUDIO.md 참조.
+
 - R12 합성 2194 및 2195에만 WaveOut 경계 검사를 연결했다. 종료 후 check_a011_restart_receipt에 해당 번호를 전달한다.
 
 - R12 21조건 ARM 음향 회귀 종료. a011-r12-guide-matrix.json 참조. 정상 메뉴 install-prepared은 별도 진행.

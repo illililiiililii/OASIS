@@ -229,6 +229,32 @@ class Composition(unittest.TestCase):
         self.assertEqual(actual,reference('r11-usb-limit')['sources'])
         self.assertEqual(client.read_bytes(),b'#define OASIS_VERSION_RETURN 1\n'+raw)
 
+    def test_spacing_is_opt_in_and_changes_only_one_anchored_site(self):
+        from check188_worker import _build
+        from check_a011_pair import sizing12
+        from check_a011_handoff import reference
+        selected=dict(r8=True,r9=True,swipe=True,retry=True,display_retry=True,
+                      retry_read=True,wave_open=True)
+        work=self.tree()
+        for name in (*kit.RETRY_PINS,kit.SWIPE,kit.ACQUIRE,kit.CLIENT):
+            path=work/'src/ce'/name
+            path.parent.mkdir(exist_ok=True,parents=True)
+            shutil.copyfile(kit.ROOT/'src/ce'/name,path)
+        before=self.state(work)
+        with self.assertRaisesRegex(ValueError,'spacing requires R12'):
+            kit.prepare(work,space_read=True,**selected)
+        with self.assertRaisesRegex(ValueError,'spacing requires R12'):
+            _build({},True,True,True,True,False,None,handoff=True,r7=True,space_read=True,**selected)
+        self.assertEqual(before,self.state(work))
+        actual=kit.prepare(work,space_read=True,version_return=True,**selected)
+        prior=sizing12()['sources']
+        self.assertEqual(actual,prior|{kit.UNIT:reference('r12-ui-spacing')['source']})
+        raw=(work/'src/ce'/kit.UNIT).read_bytes()
+        change=b'            if (!video->busy_deadline)\n                video->next_poll = GetTickCount() + 20U;\n'
+        self.assertEqual(raw.count(change),1)
+        self.assertEqual(kit.digest(raw.replace(change,b'')),prior[kit.UNIT])
+        with self.assertRaises(ValueError):kit.space_failed_read(raw)
+
     def test_partial_profiles_never_start(self):
         from check188_worker import _build
         with self.assertRaisesRegex(ValueError,"complete"):

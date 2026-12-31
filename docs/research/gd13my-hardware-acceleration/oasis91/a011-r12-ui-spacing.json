@@ -1,0 +1,641 @@
+{
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "clock": "simulated ms",
+  "before": {
+    "last_read_ms": 720,
+    "max_blit_gap_ms": 343,
+    "p95_blit_age_ms": 184,
+    "max_ack_gap_ms": 343
+  },
+  "after": {
+    "last_read_ms": 720,
+    "max_blit_gap_ms": 286,
+    "p95_blit_age_ms": 144,
+    "max_ack_gap_ms": 286
+  },
+  "matched": 21,
+  "original_pass": 19,
+  "video_ack": 1044,
+  "touches": 672,
+  "source": "9c12da571f0f41a15f34f34e79892ee38bd084dcc51355a6ee24e507c13ac2dc",
+  "first_probe": {
+    "unit": "3a00889c50921923c82f8ac5f5d6b208c44019b1b9d025968023f8d73f552d32",
+    "changes": [
+      {
+        "case": [
+          3,
+          0
+        ],
+        "changes": {
+          "max_ack_gap_ms": [
+            343,
+            301
+          ],
+          "max_blit_gap_ms": [
+            343,
+            301
+          ],
+          "peak_reads": [
+            11,
+            9
+          ],
+          "peak_ipc_ms": [
+            310,
+            268
+          ]
+        }
+      },
+      {
+        "case": [
+          3,
+          1
+        ],
+        "changes": {
+          "max_ack_gap_ms": [
+            343,
+            301
+          ],
+          "max_blit_gap_ms": [
+            343,
+            301
+          ],
+          "peak_reads": [
+            11,
+            9
+          ],
+          "peak_ipc_ms": [
+            310,
+            268
+          ]
+        }
+      },
+      {
+        "case": [
+          1,
+          1
+        ],
+        "changes": {
+          "last_read_ms": [
+            683,
+            716
+          ],
+          "last_read_by_ack": [
+            4,
+            5
+          ],
+          "p95_ack_gap_ms": [
+            217,
+            175
+          ],
+          "p95_blit_age_ms": [
+            184,
+            142
+          ]
+        }
+      },
+      {
+        "case": [
+          3,
+          4
+        ],
+        "changes": {}
+      },
+      {
+        "case": [
+          1,
+          10
+        ],
+        "changes": {}
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case": [
+        3,
+        0
+      ],
+      "changes": {
+        "last_read_ms": [
+          683,
+          716
+        ],
+        "last_read_by_ack": [
+          4,
+          5
+        ],
+        "p95_ack_gap_ms": [
+          160,
+          159
+        ],
+        "max_ack_gap_ms": [
+          343,
+          160
+        ],
+        "max_blit_gap_ms": [
+          343,
+          160
+        ],
+        "peak_after": [
+          1,
+          3
+        ],
+        "peak_reads": [
+          11,
+          6
+        ],
+        "peak_ipc_ms": [
+          310,
+          126
+        ]
+      }
+    },
+    {
+      "case": [
+        3,
+        1
+      ],
+      "changes": {
+        "last_read_ms": [
+          683,
+          716
+        ],
+        "last_read_by_ack": [
+          4,
+          5
+        ],
+        "p95_ack_gap_ms": [
+          160,
+          159
+        ],
+        "max_ack_gap_ms": [
+          343,
+          160
+        ],
+        "max_blit_gap_ms": [
+          343,
+          160
+        ],
+        "peak_after": [
+          1,
+          3
+        ],
+        "peak_reads": [
+          11,
+          6
+        ],
+        "peak_ipc_ms": [
+          310,
+          126
+        ]
+      }
+    },
+    {
+      "case": [
+        1,
+        1
+      ],
+      "changes": {
+        "last_read_ms": [
+          683,
+          716
+        ],
+        "last_read_by_ack": [
+          4,
+          5
+        ],
+        "p95_ack_gap_ms": [
+          217,
+          160
+        ],
+        "p95_blit_age_ms": [
+          184,
+          126
+        ]
+      }
+    },
+    {
+      "case": [
+        3,
+        4
+      ],
+      "changes": {
+        "p95_ack_gap_ms": [
+          176,
+          160
+        ],
+        "max_ack_gap_ms": [
+          222,
+          180
+        ],
+        "p95_blit_age_ms": [
+          143,
+          126
+        ],
+        "max_blit_gap_ms": [
+          222,
+          180
+        ],
+        "peak_reads": [
+          9,
+          7
+        ],
+        "peak_ipc_ms": [
+          189,
+          147
+        ]
+      }
+    },
+    {
+      "case": [
+        1,
+        10
+      ],
+      "changes": {}
+    },
+    {
+      "case": [
+        3,
+        2
+      ],
+      "changes": {
+        "last_read_ms": [
+          683,
+          716
+        ],
+        "last_read_by_ack": [
+          4,
+          5
+        ],
+        "p95_ack_gap_ms": [
+          217,
+          160
+        ],
+        "p95_blit_age_ms": [
+          184,
+          126
+        ]
+      }
+    },
+    {
+      "case": [
+        3,
+        3
+      ],
+      "changes": {
+        "last_read_ms": [
+          683,
+          716
+        ],
+        "last_read_by_ack": [
+          4,
+          5
+        ],
+        "p95_ack_gap_ms": [
+          217,
+          160
+        ],
+        "p95_blit_age_ms": [
+          184,
+          126
+        ]
+      }
+    },
+    {
+      "case": [
+        1,
+        4
+      ],
+      "changes": {}
+    },
+    {
+      "case": [
+        3,
+        99
+      ],
+      "changes": {}
+    },
+    {
+      "case": [
+        1,
+        99
+      ],
+      "changes": {}
+    },
+    {
+      "case": [
+        1,
+        5
+      ],
+      "changes": {}
+    },
+    {
+      "case": [
+        3,
+        5
+      ],
+      "changes": {}
+    },
+    {
+      "case": [
+        1,
+        6
+      ],
+      "changes": {}
+    },
+    {
+      "case": [
+        3,
+        6
+      ],
+      "changes": {}
+    },
+    {
+      "case": [
+        1,
+        7
+      ],
+      "changes": {}
+    },
+    {
+      "case": [
+        3,
+        7
+      ],
+      "changes": {}
+    },
+    {
+      "case": [
+        1,
+        8
+      ],
+      "changes": {}
+    },
+    {
+      "case": [
+        3,
+        8
+      ],
+      "changes": {}
+    },
+    {
+      "case": [
+        1,
+        9
+      ],
+      "changes": {}
+    },
+    {
+      "case": [
+        3,
+        9
+      ],
+      "changes": {}
+    },
+    {
+      "case": [
+        3,
+        10
+      ],
+      "changes": {}
+    }
+  ],
+  "no_refusal": {
+    "case": [
+      3,
+      0
+    ],
+    "changes": {
+      "last_read_ms": [
+        683,
+        716
+      ],
+      "last_read_by_ack": [
+        4,
+        5
+      ],
+      "p95_ack_gap_ms": [
+        160,
+        159
+      ],
+      "max_ack_gap_ms": [
+        343,
+        160
+      ],
+      "max_blit_gap_ms": [
+        343,
+        160
+      ],
+      "peak_after": [
+        1,
+        3
+      ],
+      "peak_reads": [
+        11,
+        6
+      ],
+      "peak_ipc_ms": [
+        310,
+        126
+      ]
+    },
+    "frames": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        33,
+        154,
+        154,
+        121
+      ],
+      [
+        187,
+        313,
+        313,
+        126
+      ],
+      [
+        347,
+        473,
+        473,
+        126
+      ],
+      [
+        506,
+        632,
+        632,
+        126
+      ],
+      [
+        665,
+        770,
+        770,
+        105
+      ],
+      [
+        804,
+        804,
+        804,
+        0
+      ]
+    ],
+    "reads": [
+      [
+        33,
+        21,
+        0,
+        1
+      ],
+      [
+        54,
+        100,
+        0,
+        1
+      ],
+      [
+        187,
+        21,
+        0,
+        2
+      ],
+      [
+        208,
+        21,
+        0,
+        2
+      ],
+      [
+        229,
+        21,
+        0,
+        2
+      ],
+      [
+        250,
+        21,
+        0,
+        2
+      ],
+      [
+        271,
+        21,
+        0,
+        2
+      ],
+      [
+        292,
+        21,
+        0,
+        2
+      ],
+      [
+        347,
+        21,
+        0,
+        3
+      ],
+      [
+        368,
+        21,
+        0,
+        3
+      ],
+      [
+        389,
+        21,
+        0,
+        3
+      ],
+      [
+        410,
+        21,
+        0,
+        3
+      ],
+      [
+        431,
+        21,
+        0,
+        3
+      ],
+      [
+        452,
+        21,
+        0,
+        3
+      ],
+      [
+        506,
+        21,
+        0,
+        4
+      ],
+      [
+        527,
+        21,
+        0,
+        4
+      ],
+      [
+        548,
+        21,
+        0,
+        4
+      ],
+      [
+        569,
+        21,
+        0,
+        4
+      ],
+      [
+        590,
+        21,
+        0,
+        4
+      ],
+      [
+        611,
+        21,
+        0,
+        4
+      ],
+      [
+        665,
+        21,
+        0,
+        5
+      ],
+      [
+        686,
+        21,
+        0,
+        5
+      ],
+      [
+        707,
+        21,
+        0,
+        5
+      ],
+      [
+        728,
+        21,
+        0,
+        5
+      ],
+      [
+        749,
+        21,
+        0,
+        5
+      ]
+    ]
+  }
+}
