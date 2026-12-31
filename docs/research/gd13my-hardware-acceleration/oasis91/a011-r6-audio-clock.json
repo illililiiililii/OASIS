@@ -1,0 +1,646 @@
+{
+  "physical": false,
+  "installed": false,
+  "input_hash": "52fc2966dbbf46527e35e8fd4c840752d8db9a807b026a0e089044cc2ad97be5",
+  "clock": "simulated ms",
+  "sizes": {
+    "i30usb.dll": 252928,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 33280
+  },
+  "usb": 26,
+  "controls": 10,
+  "cases": [
+    {
+      "after": 3,
+      "refusals": 4,
+      "losses": [],
+      "accepted_session": 12,
+      "original_complete": true,
+      "acknowledgements": 1,
+      "normal_playback_pass": true,
+      "accepted_bytes": 12288,
+      "resets": 1,
+      "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "video_ack": 36,
+      "last_output_by_ack": 2,
+      "resources_released": true,
+      "touch_count": 32,
+      "last_read_ms": 716,
+      "last_read_by_ack": 5,
+      "p95_ack_gap_ms": 175,
+      "max_ack_gap_ms": 223,
+      "last_ack_gap_ms": 33,
+      "final_ack_ms": 1770,
+      "picture_order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1",
+      "first_blit_ms": 0,
+      "last_blit_age_ms": 0,
+      "p95_blit_age_ms": 142,
+      "max_blit_gap_ms": 223,
+      "last_blit_gap_ms": 33,
+      "blit_count": 36,
+      "before_ack": 0,
+      "peak_after": 3,
+      "peak_reads": 9,
+      "peak_ipc_ms": 189,
+      "pairs": 8,
+      "reads": 25,
+      "elapsed": [
+        [
+          0,
+          33,
+          "video_reply",
+          1,
+          1
+        ],
+        [
+          33,
+          21,
+          "SendMessageTimeout",
+          1,
+          1
+        ],
+        [
+          54,
+          100,
+          "SendMessageTimeout",
+          2,
+          1
+        ],
+        [
+          154,
+          21,
+          "SendMessageTimeout",
+          3,
+          1
+        ],
+        [
+          175,
+          33,
+          "video_reply",
+          4,
+          2
+        ],
+        [
+          208,
+          21,
+          "SendMessageTimeout",
+          4,
+          2
+        ],
+        [
+          229,
+          21,
+          "SendMessageTimeout",
+          4,
+          2
+        ],
+        [
+          250,
+          21,
+          "SendMessageTimeout",
+          4,
+          2
+        ],
+        [
+          271,
+          21,
+          "SendMessageTimeout",
+          4,
+          2
+        ],
+        [
+          292,
+          34,
+          "video_reply",
+          4,
+          3
+        ],
+        [
+          326,
+          21,
+          "SendMessageTimeout",
+          4,
+          3
+        ],
+        [
+          347,
+          21,
+          "SendMessageTimeout",
+          4,
+          3
+        ],
+        [
+          368,
+          21,
+          "SendMessageTimeout",
+          4,
+          3
+        ],
+        [
+          389,
+          21,
+          "SendMessageTimeout",
+          4,
+          3
+        ],
+        [
+          410,
+          21,
+          "SendMessageTimeout",
+          4,
+          3
+        ],
+        [
+          431,
+          21,
+          "SendMessageTimeout",
+          4,
+          3
+        ],
+        [
+          452,
+          21,
+          "SendMessageTimeout",
+          4,
+          3
+        ],
+        [
+          473,
+          21,
+          "SendMessageTimeout",
+          4,
+          3
+        ],
+        [
+          494,
+          21,
+          "SendMessageTimeout",
+          4,
+          3
+        ],
+        [
+          515,
+          33,
+          "video_reply",
+          4,
+          4
+        ],
+        [
+          548,
+          21,
+          "SendMessageTimeout",
+          4,
+          4
+        ],
+        [
+          569,
+          21,
+          "SendMessageTimeout",
+          4,
+          4
+        ],
+        [
+          590,
+          21,
+          "SendMessageTimeout",
+          4,
+          4
+        ],
+        [
+          611,
+          21,
+          "SendMessageTimeout",
+          4,
+          4
+        ],
+        [
+          632,
+          21,
+          "SendMessageTimeout",
+          4,
+          4
+        ],
+        [
+          653,
+          21,
+          "SendMessageTimeout",
+          4,
+          4
+        ],
+        [
+          674,
+          33,
+          "video_reply",
+          4,
+          5
+        ],
+        [
+          707,
+          21,
+          "SendMessageTimeout",
+          4,
+          5
+        ],
+        [
+          728,
+          21,
+          "SendMessageTimeout",
+          4,
+          5
+        ],
+        [
+          749,
+          21,
+          "SendMessageTimeout",
+          4,
+          5
+        ],
+        [
+          770,
+          34,
+          "video_reply",
+          4,
+          6
+        ],
+        [
+          804,
+          33,
+          "video_reply",
+          4,
+          7
+        ],
+        [
+          837,
+          33,
+          "video_reply",
+          4,
+          8
+        ],
+        [
+          870,
+          34,
+          "video_reply",
+          4,
+          9
+        ],
+        [
+          904,
+          33,
+          "video_reply",
+          4,
+          10
+        ],
+        [
+          937,
+          33,
+          "video_reply",
+          4,
+          11
+        ],
+        [
+          970,
+          34,
+          "video_reply",
+          4,
+          12
+        ],
+        [
+          1004,
+          33,
+          "video_reply",
+          4,
+          13
+        ],
+        [
+          1037,
+          33,
+          "video_reply",
+          4,
+          14
+        ],
+        [
+          1070,
+          34,
+          "video_reply",
+          4,
+          15
+        ],
+        [
+          1104,
+          33,
+          "video_reply",
+          4,
+          16
+        ],
+        [
+          1137,
+          33,
+          "video_reply",
+          4,
+          17
+        ],
+        [
+          1170,
+          34,
+          "video_reply",
+          4,
+          18
+        ],
+        [
+          1204,
+          33,
+          "video_reply",
+          4,
+          19
+        ],
+        [
+          1237,
+          33,
+          "video_reply",
+          4,
+          20
+        ],
+        [
+          1270,
+          34,
+          "video_reply",
+          4,
+          21
+        ],
+        [
+          1304,
+          33,
+          "video_reply",
+          4,
+          22
+        ],
+        [
+          1337,
+          33,
+          "video_reply",
+          4,
+          23
+        ],
+        [
+          1370,
+          34,
+          "video_reply",
+          4,
+          24
+        ],
+        [
+          1404,
+          33,
+          "video_reply",
+          4,
+          25
+        ],
+        [
+          1437,
+          33,
+          "video_reply",
+          4,
+          26
+        ],
+        [
+          1470,
+          34,
+          "video_reply",
+          4,
+          27
+        ],
+        [
+          1504,
+          33,
+          "video_reply",
+          4,
+          28
+        ],
+        [
+          1537,
+          33,
+          "video_reply",
+          4,
+          29
+        ],
+        [
+          1570,
+          34,
+          "video_reply",
+          4,
+          30
+        ],
+        [
+          1604,
+          33,
+          "video_reply",
+          4,
+          31
+        ],
+        [
+          1637,
+          33,
+          "video_reply",
+          4,
+          32
+        ],
+        [
+          1670,
+          34,
+          "video_reply",
+          4,
+          33
+        ],
+        [
+          1704,
+          33,
+          "video_reply",
+          4,
+          34
+        ],
+        [
+          1737,
+          33,
+          "video_reply",
+          4,
+          35
+        ],
+        [
+          1770,
+          21,
+          "video_reply",
+          4,
+          36
+        ]
+      ],
+      "refused_ms": [
+        0,
+        54,
+        154,
+        175
+      ],
+      "accepted_ms": [
+        -1000,
+        0,
+        0,
+        229
+      ]
+    },
+    {
+      "after": 3,
+      "refusals": 5,
+      "losses": [
+        [
+          12,
+          5,
+          2,
+          250
+        ]
+      ],
+      "accepted_session": 13,
+      "original_complete": false,
+      "acknowledgements": 1,
+      "normal_playback_pass": false,
+      "accepted_bytes": 15360,
+      "resets": 2,
+      "sha256": "9703e0dd5062d2ef6d1aceb0ccadd0a4f19167a2bd6b343684325a3b769d5fe1",
+      "video_ack": 36,
+      "last_output_by_ack": 4,
+      "resources_released": true,
+      "touch_count": 32,
+      "last_read_ms": 683,
+      "last_read_by_ack": 4,
+      "p95_ack_gap_ms": 201,
+      "max_ack_gap_ms": 286,
+      "last_ack_gap_ms": 33,
+      "final_ack_ms": 1770,
+      "picture_order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1",
+      "first_blit_ms": 0,
+      "last_blit_age_ms": 0,
+      "p95_blit_age_ms": 168,
+      "max_blit_gap_ms": 286,
+      "last_blit_gap_ms": 33,
+      "blit_count": 36,
+      "before_ack": 0,
+      "peak_after": 3,
+      "peak_reads": 12,
+      "peak_ipc_ms": 252,
+      "pairs": 8,
+      "reads": 25,
+      "elapsed": [
+        [
+          0,
+          33,
+          "video_reply",
+          1,
+          1
+        ],
+        [
+          33,
+          21,
+          "SendMessageTimeout",
+          1,
+          1
+        ],
+        [
+          54,
+          100,
+          "SendMessageTimeout",
+          2,
+          1
+        ],
+        [
+          154,
+          21,
+          "SendMessageTimeout",
+          3,
+          1
+        ],
+        [
+          175,
+          33,
+          "video_reply",
+          4,
+          2
+        ],
+        [
+          208,
+          21,
+          "SendMessageTimeout",
+          4,
+          2
+        ],
+        [
+          229,
+          21,
+          "SendMessageTimeout",
+          5,
+          2
+        ],
+        [
+          250,
+          34,
+          "video_reply",
+          5,
+          3
+        ],
+        [
+          284,
+          21,
+          "SendMessageTimeout",
+          5,
+          3
+        ],
+        [
+          305,
+          21,
+          "SendMessageTimeout",
+          5,
+          3
+        ],
+        [
+          326,
+          21,
+          "SendMessageTimeout",
+          5,
+          3
+        ],
+        [
+          347,
+          21,
+          "SendMessageTimeout",
+          5,
+          3
+        ],
+        [
+          368,
+          21,
+          "SendMessageTimeout",
+          5,
+          3
+        ],
+        [
+          389,
+          21,
+          "SendMessageTimeout",
+          5,
+          3
+        ]
+      ],
+      "refused_ms": [
+        0,
+        54,
+        154,
+        175,
+        229
+      ],
+      "accepted_ms": [
+        -1000,
+        0,
+        0,
+        695
+      ]
+    }
+  ]
+}

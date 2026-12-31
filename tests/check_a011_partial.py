@@ -84,13 +84,17 @@ class Partial(Long):
 
 
 def run(allocations,dll,creds,ctx,*,quick=False,extended=False):
-    frames=[f for f,_ in emu.stress_frames(30,180,motion=True)]
-    rows=[]
     matrix=((3,0),(3,1),(1,1),(3,2),(3,3),(3,4),(1,4),(3,99),(1,99))
     if extended:
         assert not quick
         matrix+=tuple((after,n) for n in (5,6,7,8,9,10) for after in (1,3))
-    for after,budget in (matrix[3:7] if quick else matrix):
+    return run_matrix(allocations,dll,creds,ctx,matrix[3:7] if quick else matrix)
+
+
+def run_matrix(allocations,dll,creds,ctx,matrix):
+    frames=[f for f,_ in emu.stress_frames(30,180,motion=True)]
+    rows=[]
+    for after,budget in matrix:
         n=180 if budget==99 else 36
         g=Partial(dll,creds,ctx,frames[:n],False,False)
         g.setup(after,budget)

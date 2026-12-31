@@ -1,4 +1,4 @@
-"""Test the post-IPC pump against frozen, unchanged 250ms deadline controls."""
+"""Test pump placement around touch IPC against frozen, unchanged 250ms deadline controls."""
 from hashlib import sha256
 import json
 import sys
@@ -6,7 +6,7 @@ from unittest.mock import patch
 import check_a011_deadline as trial
 
 
-def after_touch(build):
+def place_pump(build,*,before=False):
     def wrap(*args,**kwargs):
         root=trial.ce.ROOT
         file=root/trial.UNIT
@@ -17,14 +17,32 @@ def after_touch(build):
         raw=file.read_bytes()
         old=b'    return offer_stock_focus(video) && poll_touch(video);'
         assert raw.count(old)==1
-        file.write_bytes(raw.replace(old,b'''    if (!offer_stock_focus(video)) return 0;
-#include "experiments/prompt_after_touch.inc"'''))
+        branch=b'#include "experiments/prompt_after_touch.inc"'
+        if before:
+            branch=b'''    /* Private comparison: did display work consume a real period
+     * after the usual pump? Do not wait for a synchronous input read. */
+    if (video->external91 && video->busy_deadline && video->input_bound &&
+        video->audio_focused && video->audio_output && video->shared_audio &&
+        video->guidance_state==STREAMING && video->audio_state!=STREAMING &&
+        !video->close_pending && !video->goodbye_sent && !video->output_preempted &&
+        video->window && video->granted_focus==PROJECTED) {
+        const uint32_t elapsed=GetTickCount()-video->shared_audio_tick;
+        if (elapsed>=SHARED_AUDIO_PERIOD_MS &&
+            video->shared_audio_time+elapsed<video->busy_deadline) {
+            if (!yield_preempted_audio(video)) return 0;
+            if (video->audio_focused && video->audio_output && video->busy_deadline &&
+                i30_projection_surface()==video->window && !pump_shared_audio(video))
+                return 0;
+        }
+    }
+    return poll_touch(video);'''
+        file.write_bytes(raw.replace(old,b'    if (!offer_stock_focus(video)) return 0;\n'+branch))
         return build(*args,**kwargs)
     return wrap
 
 
 if __name__=='__main__':
-    if not __debug__ or sys.argv[1:]:raise ValueError('use saved controls only')
+    if not __debug__ or sys.argv[1:] not in ([],['--before']):raise ValueError('use saved controls only')
     ref=trial.base.reference('r6-audio-deadline')
     packets=tuple(trial.audio.emu.stress_frames(30,180,motion=True))
     digest=sha256()
@@ -32,7 +50,7 @@ if __name__=='__main__':
         digest.update(len(data).to_bytes(4,'little'))
         digest.update(data)
     assert digest.hexdigest()==ref['input_hash']
-    with patch.object(trial,'reserve',after_touch):
+    with patch.object(trial,'reserve',lambda build:place_pump(build,before=bool(sys.argv[1:]))):
         after=trial.run(True,packets)
     baseline=ref['before']['cases']
     for a,b in zip(baseline,after['cases'],strict=True):
