@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 기본형 cycle1 시작 전 단독 2205 종료 및 자원 확인. 복원 리소스 분할과 첫 읽기 전 FAT 재요청을 순정과 대조한다.
+
 - 후방 전체 감사 정상 종료 시 a011-r12-undo-camera.json 저장. R6 undo는 진단 전용이라 표준 결과 없음. 2204 완료 후 check_a011_head_signal --paired, check_a011_motion --media-head를 4코어로 확인. 이후 2205 단독.
 
 - 복원 후방 단독 시험 결과 우선 보존. 과거 R6의 unverified colour run을 통과로 읽지 않는다. 이후 새 음악 경로 2204와 2205를 기존 설치 상태의 RAM에서만 비교한다.
