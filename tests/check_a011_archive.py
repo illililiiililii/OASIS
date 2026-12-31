@@ -8,14 +8,13 @@ from pathlib import Path
 import stat
 import sys
 
-from check_a011_readback import R3,record,folder
+from check_a011_readback import R3,R4,record,folder
 from check_a011_pair import HOME
 from oasis61_field import _local,_regular
 from oasis91_archive import ROOT,ROLES,CHECKSUMS
 
 MAPS={f'common/map.spd.{i:03}' for i in range(3)}
 ANCHOR=HOME/'A010-full119-PC-HOLD/USB/COMMON'
-DEST=ROOT.parent/(R3+'-inventory-PC-HOLD')
 APP={'gd13my/app.hdr','gd13my/app.spd.000','gd13my/install.crc','i30_2013.ver'}
 
 
@@ -79,13 +78,15 @@ def compare_sets(items):
 
 
 def review():
-    if not __debug__ or sys.argv[1:] or _local(ROOT.parent)!=HOME.parent/'astra92':
+    if not __debug__ or sys.argv[1:] not in ([],['--r4']) or _local(ROOT.parent)!=HOME.parent/'astra92':
         raise ValueError('fixed local inventories only')
+    version=R4 if sys.argv[1:] else R3
+    dest=ROOT.parent/(version+'-inventory-PC-HOLD')
     kits={}
     for restore in (False,True):
         for i,profile in enumerate(('enhanced','base')):
-            meta=record(profile,R3)
-            src=_local(HOME/meta['rollback'] if restore else folder(profile,R3))
+            meta=record(profile,version)
+            src=_local(HOME/meta['rollback'] if restore else folder(profile,version))
             role=ROLES[2]+'/'+profile if restore else ROLES[i]
             original=src/'manifest.json'
             _regular(original)
@@ -101,21 +102,21 @@ def review():
         lists[role]=sums
         report[role]=dict(files=len(data),bytes=sum(r['bytes'] for r in data.values()),
                           list_sha256=sha256(sums).hexdigest())
-    if not DEST.exists():
-        DEST.mkdir()
-        _local(DEST)
+    if not dest.exists():
+        dest.mkdir()
+        _local(dest)
         for role,sums in lists.items():
-            parent=DEST/role
+            parent=dest/role
             parent.mkdir(parents=True)
             _local(parent)
             with (parent/CHECKSUMS).open('xb') as f:
                 assert f.write(sums)==len(sums)
-    _local(DEST)
+    _local(dest)
     for role,sums in lists.items():
-        path=_local(DEST/role)/CHECKSUMS
+        path=_local(dest/role)/CHECKSUMS
         _regular(path)
         assert path.read_bytes()==sums
-    return dict(version=R3,physical=False,release=False,inventory_only=True,
+    return dict(version=version,physical=False,release=False,inventory_only=True,
                 roles=report,independent_bytes=sum(x['bytes'] for x in report.values()))
 
 

@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R1 복원 후방 종료·검산 뒤 다음 대상은 check_a011_cycle enhanced install-prepared A011-R4. R3 통합본을 대신하며 기존 R1~R3 자료는 보존한다.
+
 - R4 빌드 a011-r4-pair 및 회귀 a011-r4-handoff1, R1 복원 후방 a011-r1-enhanced-undo-rear의 종료와 증거 확인 후 다음 가상 CE 진행. 실물 작업 없음.
 
 - astra92/a011-r1-enhanced-undo-rear.out 및 err 종료 후 check_a011_camera MatchedA011R1EnhancedUndo26 검산. 동시에 대형 CE 추가 실행 금지.

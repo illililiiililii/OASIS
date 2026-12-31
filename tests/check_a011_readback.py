@@ -3,7 +3,7 @@ import json
 from hashlib import sha256
 import sys
 
-from check_a011_pair import (VERSION,R2,R3,PREVIOUS,PROFILES,OWNED,OEM,OFFICIAL,folder,read,hashes,selection,
+from check_a011_pair import (VERSION,R2,R3,R4,PREVIOUS,PROFILES,OWNED,OEM,OFFICIAL,folder,read,hashes,selection,
                              budget,sizes,TARGET,check_ini,digest,NEW,AAC,UI,NAV,
                              NOTICES,MEDIA95,app_files,PREFIX)
 from check89_factory_cycle import members
@@ -14,6 +14,7 @@ PIN='01219ef94503a0dd450f822c4e45809e1e66813d453783af5099fb73a01b12b0'
 
 
 REVISIONS={VERSION:PIN,
+           R4:'7382ff1f17836475285fc54d98bf24d02a0c31b9d65fc03de61988be53bfa634',
            R2:'a79aa6e2e63a00b013cfd7013c3581aea653efd88be89058200a79e67c7d2d44',
            R3:'82bc22e9fe21ff0665857b9373d6474bfb4876308a6f458588649b605f30685e'}
 
@@ -100,7 +101,7 @@ def check(profile,version=VERSION):
 
 
 if __name__=='__main__':
-    choices={():VERSION,('--r2',):R2,('--r3',):R3}
+    choices={():VERSION,('--r2',):R2,('--r3',):R3,('--r4',):R4}
     if tuple(sys.argv[1:]) not in choices:raise ValueError('fixed revision only')
     version=choices[tuple(sys.argv[1:])]
     for profile in PROFILES:
