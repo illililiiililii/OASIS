@@ -1,0 +1,252 @@
+{
+  "bits": {
+    "OASIS.61.Service": 1,
+    "OASIS.61.SW": 2,
+    "OASIS.61.DSP": 4,
+    "OASIS.77.Monitor": 8,
+    "OASIS.77.Wave": 16,
+    "OASIS.96.MusicBT": 32,
+    "OASIS.96.MusicUSB": 64,
+    "OASIS.96.MusicBT.GuideUSB": 128
+  },
+  "paths": [
+    {
+      "next_guide": false,
+      "error": null,
+      "loss": 0,
+      "released": true,
+      "granted": true,
+      "observation": [
+        [
+          5,
+          false,
+          0
+        ],
+        [
+          6,
+          false,
+          0
+        ],
+        [
+          7,
+          false,
+          0
+        ],
+        [
+          8,
+          false,
+          0
+        ],
+        [
+          10,
+          false,
+          0
+        ],
+        [
+          11,
+          false,
+          0
+        ]
+      ],
+      "opens": 1,
+      "acks": 1,
+      "exact_pcm_bytes": 3840,
+      "video": 12,
+      "video_ack": 12,
+      "status_bits": [
+        153,
+        155,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        0
+      ]
+    },
+    {
+      "next_guide": true,
+      "error": null,
+      "loss": 0,
+      "released": true,
+      "granted": true,
+      "observation": [
+        [
+          5,
+          false,
+          0
+        ],
+        [
+          6,
+          false,
+          0
+        ],
+        [
+          7,
+          false,
+          0
+        ],
+        [
+          8,
+          false,
+          0
+        ],
+        [
+          10,
+          false,
+          0
+        ],
+        [
+          11,
+          false,
+          0
+        ]
+      ],
+      "opens": 2,
+      "acks": 2,
+      "exact_pcm_bytes": 7680,
+      "video": 12,
+      "video_ack": 12,
+      "status_bits": [
+        153,
+        155,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        155,
+        139,
+        139,
+        0
+      ]
+    },
+    {
+      "next_guide": true,
+      "error": "deny",
+      "loss": 1,
+      "released": true,
+      "granted": true,
+      "observation": [
+        [
+          5,
+          false,
+          0
+        ],
+        [
+          6,
+          false,
+          0
+        ],
+        [
+          7,
+          false,
+          0
+        ],
+        [
+          8,
+          false,
+          0
+        ],
+        [
+          10,
+          false,
+          0
+        ],
+        [
+          11,
+          false,
+          0
+        ]
+      ],
+      "opens": 1,
+      "acks": 1,
+      "exact_pcm_bytes": 3840,
+      "video": 12,
+      "video_ack": 12,
+      "status_bits": [
+        153,
+        155,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        0
+      ]
+    },
+    {
+      "next_guide": true,
+      "error": "rear",
+      "loss": 1,
+      "released": true,
+      "granted": true,
+      "observation": [
+        [
+          5,
+          false,
+          0
+        ],
+        [
+          6,
+          false,
+          0
+        ],
+        [
+          7,
+          false,
+          0
+        ],
+        [
+          8,
+          false,
+          0
+        ],
+        [
+          10,
+          false,
+          0
+        ],
+        [
+          11,
+          false,
+          0
+        ]
+      ],
+      "opens": 2,
+      "acks": 1,
+      "exact_pcm_bytes": 3840,
+      "video": 12,
+      "video_ack": 12,
+      "status_bits": [
+        153,
+        155,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        139,
+        0
+      ]
+    }
+  ],
+  "physical": false,
+  "speaker_verified": false
+}

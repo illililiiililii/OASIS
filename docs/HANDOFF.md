@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 10시 34분 KST · [R2 음향 경로와 장치 표시 52개 ARM 판독](research/gd13my-hardware-acceleration/oasis91/FEATURES.md) 통과. 실폰 출력과 구분. R1 후방 수집 종료부터 확인.
+
 - 10시 32분 KST · R1 개선형 후방 진행 중. A011-R2 설치·복원 후방 입력 4종 분리 및 [대조군 정정](research/gd13my-hardware-acceleration/oasis91/CAMERA.md).
 
 - 10시 27분 KST · [A011-R2 양형 검산과 R1 개선형 메뉴 설치·콜드부팅](research/gd13my-hardware-acceleration/oasis91/READY.md). R1 설치본 후방 MatchedA011R1Enhanced26 실행 중, astra92/a011-r1-enhanced-rear 로그 확인.
