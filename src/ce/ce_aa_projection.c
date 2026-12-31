@@ -220,7 +220,7 @@ typedef struct Projection {
 #ifdef OASIS_PC_IDLE191
     int guide_stopped191;
 #ifdef OASIS_PC_RESERVE205
-    int released_idle_guide;
+    enum { GUIDE_NONE, GUIDE_RETURNED, GUIDE_BEFORE_GAIN } guide_handoff;
 #endif
 #endif
 #endif
@@ -1737,7 +1737,7 @@ static void check_music_start(Projection *video)
 static void release_audio(Projection *video)
 {
 #ifdef OASIS_PC_RESERVE205
-    video->released_idle_guide = 0;
+    video->guide_handoff = GUIDE_NONE;
 #endif
 #ifdef I30_SHARED_AUDIO
     if (video->usb_audio) {
@@ -1909,8 +1909,8 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
     const int idle_release = idle_split && request==4U && video->audio_focused &&
         !video->revoked_inflight && i30_projection_surface()==video->window;
     const int retained200 = idle_split && request==1U && (video->audio_focused ||
-        (video->released_idle_guide && !video->revoked_inflight));
-    video->released_idle_guide = 0;
+        (video->guide_handoff==GUIDE_RETURNED && !video->revoked_inflight));
+    video->guide_handoff = GUIDE_NONE;
 #else
     const int retained200 = idle_split && request==1U && video->audio_focused;
 #endif
@@ -1949,7 +1949,7 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
         release_audio(video);
 #endif
 #ifdef OASIS_PC_RESERVE205
-        video->released_idle_guide = idle_release;
+        video->guide_handoff = idle_release ? GUIDE_RETURNED : GUIDE_NONE;
 #endif
     }
 #if defined(OASIS_DRAIN_TRIAL) || defined(OASIS_PEER70)
@@ -3701,8 +3701,11 @@ static int guidance_message(Projection *video, unsigned flags, unsigned code,
     int present;
     if (length < 2U) return 0;
 #ifdef OASIS_PC_RESERVE205
-    /* A new channel operation invalidates a previous idle hand-off. */
-    video->released_idle_guide = 0;
+    /* Only an immediately following START can cross a clean return of
+     * the split lease. This is not a grant. Any intervening operation
+     * (including a focus request) cancels the one-packet allowance. */
+    const int handoff = video->guide_handoff;
+    video->guide_handoff = GUIDE_NONE;
 #endif
     if ((flags == CONTROL && code == CLOSE) || (!flags && code == STOP)) {
         video->revoked_inflight &= ~2U;
@@ -3728,6 +3731,17 @@ static int guidance_message(Projection *video, unsigned flags, unsigned code,
     if (code == DATA) {
         int late = late_audio(video, 2U, length);
         if (late) return late > 0;
+#ifdef OASIS_PC_RESERVE205
+        /* late_audio has checked framing and mono sample alignment. If the
+         * first DATA beat the new grant, retire this prompt only. There
+         * is no output, credit or retained PCM. Require another START. */
+        if (handoff == GUIDE_BEFORE_GAIN && video->guidance_state == STREAMING &&
+            !video->audio_focused && !video->audio_output && !video->revoked_inflight &&
+            !video->close_pending && !video->goodbye_sent) {
+            stop_shared_audio(video, 2U);
+            return 1;
+        }
+#endif
     }
     if (code == DATA)
         return video->guidance_state == STREAMING && length > 10U &&
@@ -3764,6 +3778,11 @@ static int guidance_message(Projection *video, unsigned flags, unsigned code,
         }
 #endif
         if (!start_shared_audio(video, I30_MIX_GUIDANCE, one)) return 0;
+#ifdef OASIS_PC_RESERVE205
+        /* A fresh START has just initialized a clean per-stream queue. */
+        if (handoff == GUIDE_RETURNED && !video->audio_focused)
+            video->guide_handoff = GUIDE_BEFORE_GAIN;
+#endif
         video->guidance_session = one;
         video->guidance_state = STREAMING;
         return 1;

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 11시 19분 · [포커스 재승인 전 USB 안내로 인한 연결 종료 수정](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). ARM 모의 상대에서 영상 ACK 4→12. 실제 안내 자체는 폐기하며 새 권한·시작이 필요하다.
+
 - 11시 15분 · R1 개선형 순정 복원과 재부팅 119개 전부 일치. [복원 기록](research/gd13my-hardware-acceleration/oasis91/READY.md). 별도 복원 후방 MatchedA011R1EnhancedUndo26 실행 중.
 
 - R3 설치 AAC 대조 모의 ARM 3경로 PCM 10블록 일치, 영상 ACK 36/36. R1 개선형 복원 준비 성공, 적용 진행 중. oasis91/AUDIO.md 및 READY.md 참조.

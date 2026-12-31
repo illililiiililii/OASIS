@@ -1,0 +1,138 @@
+{
+  "source": "a9546157296828db55e29e42e1f05b9f876c64befb2567274b789afd3cc53f5a",
+  "reference": "fc511f9d",
+  "before": {
+    "prior": true,
+    "physical": false,
+    "session": {
+      "ordered": {
+        "video": 12,
+        "granted": true,
+        "retired": true,
+        "replied": true,
+        "accepted": 3,
+        "acks": 3,
+        "released": true
+      },
+      "crossed": {
+        "video": 4,
+        "granted": false,
+        "retired": false,
+        "replied": false,
+        "accepted": 1,
+        "acks": 1,
+        "released": true
+      },
+      "odd": {
+        "video": 4,
+        "granted": false,
+        "retired": false,
+        "replied": false,
+        "accepted": 1,
+        "acks": 1,
+        "released": true
+      },
+      "missing": {
+        "video": 4,
+        "granted": false,
+        "retired": false,
+        "replied": false,
+        "accepted": 1,
+        "acks": 1,
+        "released": true
+      },
+      "stop": {
+        "video": 4,
+        "granted": false,
+        "retired": false,
+        "replied": false,
+        "accepted": 1,
+        "acks": 1,
+        "released": true
+      },
+      "twice": {
+        "video": 4,
+        "granted": false,
+        "retired": false,
+        "replied": false,
+        "accepted": 1,
+        "acks": 1,
+        "released": true
+      }
+    },
+    "sizes": {
+      "i30usb.dll": 252416,
+      "i30aa.exe": 16384,
+      "i30nav.dll": 32256
+    },
+    "controls": 10,
+    "usb_cases": 26
+  },
+  "after": {
+    "prior": false,
+    "physical": false,
+    "session": {
+      "ordered": {
+        "video": 12,
+        "granted": true,
+        "retired": true,
+        "replied": true,
+        "accepted": 3,
+        "acks": 3,
+        "released": true
+      },
+      "crossed": {
+        "video": 12,
+        "granted": true,
+        "retired": true,
+        "replied": true,
+        "accepted": 2,
+        "acks": 2,
+        "released": true
+      },
+      "odd": {
+        "video": 4,
+        "granted": false,
+        "retired": false,
+        "replied": false,
+        "accepted": 1,
+        "acks": 1,
+        "released": true
+      },
+      "missing": {
+        "video": 4,
+        "granted": false,
+        "retired": false,
+        "replied": false,
+        "accepted": 1,
+        "acks": 1,
+        "released": true
+      },
+      "stop": {
+        "video": 4,
+        "granted": false,
+        "retired": false,
+        "replied": false,
+        "accepted": 1,
+        "acks": 1,
+        "released": true
+      },
+      "twice": {
+        "video": 4,
+        "granted": false,
+        "retired": false,
+        "replied": false,
+        "accepted": 1,
+        "acks": 1,
+        "released": true
+      }
+    },
+    "sizes": {
+      "i30usb.dll": 252416,
+      "i30aa.exe": 16384,
+      "i30nav.dll": 32256
+    },
+    "controls": 10,
+    "usb_cases": 26
+  }
+}
