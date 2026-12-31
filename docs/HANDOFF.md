@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 09시 08분 KST · [90→91 중간 검증 보고](research/gd13my-hardware-acceleration/oasis91/COMPARE90.md). 568083ae~66767f78 비교. 로컬 7쪽 PDF 검수. 다음은 205의 기존 출력 무음 조사.
+
 - 2026년 12월 31일 09시 07분 KST · [205 경로별 출력](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). USB 음악 4개와 분리 안내 16개 ARM 확인. 첫 거절 후 수량 잔류 수정. 수정 전 가상 CE 최종 내부 무음 10.104ms. 50건 통과. 별도 CE 종료. PC READY HOLD.
 
 - 12/31 08:56 KST · 204 단독 안내의 불필요한 혼합 제거. AUDIO.md·borrow204.json·integration204.json·suite204.json 확인. 가상 ARM 통과, 설치 후보 미반영.
