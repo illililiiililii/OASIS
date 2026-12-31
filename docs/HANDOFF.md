@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 16시 47분 · [터치 직후 안내 재시도 기각](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R6 개선형 정상 복원 준비 중.
+
 - 16시 42분 · [R6 지도 준비 후 후방 2.408295초](research/gd13my-hardware-acceleration/oasis91/CAMERA.md). 개선형 정상 메뉴 restore-prepared 진행 중.
 
 - 16시 39분 · [USB 안내 거절 5~10회 신규 조건](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 후방 128개 경계 관측 후 검산 중.

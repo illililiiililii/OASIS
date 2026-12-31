@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 터치 보류와 재시도 두 방식 모두 중지. 4→5회 출력 거절 경계의 시간 소비 위치 확인. R6 개선형 restore-prepared 결과부터 확인.
+
 - astra92/a011-r6-enhanced-restore-prepared PID 26132/44012, astra88/A011-R6-enhanced-cycle1/restore-prepared.json 확인 후 restore-applied → restore-cold. 같은 저널에서 매번 버전 A011-R6 명시. 이후 MatchedA011R6EnhancedUndo26 및 check_a011_wait --r6-undo.
 
 - astra92/a011-r6-enhanced-rear-audit와 a011-r6-audio-post의 출력을 별도로 확인한다. 후방 검산 후 정상 메뉴 복원.
