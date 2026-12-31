@@ -82,18 +82,17 @@ int i30_dsp_frame_present(I30DspFrameLease *lease, uint32_t ticket,
         !allowed || !i420 || !valid_i420(geometry, bytes))
         return I30_DSP_FRAME_REJECTED;
     lease->state = PRESENTING;
-    /* A failed DirectDraw presentation can yield to reverse or a call.
-     * Do not transfer permission to the fallback across that boundary. */
-    int shown = 0;
-    if (directdraw || gdi) {
-        if (allowed(context, ticket) == 1) {
-            shown = directdraw && directdraw(context, geometry, i420);
-            if (!shown && gdi && (!directdraw || allowed(context, ticket) == 1))
-                shown = gdi(context, geometry, i420);
-        }
+    /* A rejected or unrecognized DirectDraw result must not grant a new
+     * writer. A clean deferral still needs a fresh permission check. */
+    int result = 0;
+    if ((directdraw || gdi) && allowed(context, ticket) == 1) {
+        if (directdraw)
+            result = directdraw(context, geometry, i420);
+        if (result == 0 && gdi && (!directdraw || allowed(context, ticket) == 1))
+            result = gdi(context, geometry, i420);
     }
     lease->state = CONSUMED;
-    return shown ? I30_DSP_FRAME_PRESENTED : I30_DSP_FRAME_DROPPED;
+    return result == 1 ? I30_DSP_FRAME_PRESENTED : I30_DSP_FRAME_DROPPED;
 }
 
 int i30_dsp_frame_finish(I30DspFrameLease *lease, uint32_t ticket)

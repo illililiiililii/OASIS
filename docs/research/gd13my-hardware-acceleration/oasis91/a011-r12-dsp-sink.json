@@ -1,0 +1,12 @@
+{
+  "physical": false,
+  "simulation": "ARM callback doubles",
+  "checks": [
+    "Frame lease: DMA, CPU visibility, frame and DPB return, and display fallback passed."
+  ],
+  "before": "f2c13b5a with extended sink probe",
+  "before_exit": 23,
+  "after_exit": 0,
+  "physical_submission": false,
+  "receiver_changed": false
+}

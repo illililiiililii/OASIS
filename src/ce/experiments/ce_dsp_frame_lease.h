@@ -39,7 +39,9 @@ enum I30DspFrameResult {
  * Rechecked before each backend. Each sink must still guard the final store. */
 typedef int (*I30DspFramePermission)(void *context, uint32_t ticket);
 
-/* Return nonzero on success. Read or copy pixels synchronously within the call. */
+/* Return 1 for a completed presentation, 0 to decline without a store.
+ * A reject (-1) or any other value drops this frame without a second store.
+ * Read or copy pixels synchronously within the call. */
 typedef int (*I30DspFrameSink)(void *context, const I30VideoGeometry *geometry,
                                const uint8_t *i420);
 
