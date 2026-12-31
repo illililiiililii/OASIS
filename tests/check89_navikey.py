@@ -11,9 +11,34 @@ from view_gd13my import NAVIGATION_MENU_PACKET
 def resume_failure(peer):
     """Report only the already captured synthetic frames, after a failed check."""
     fields=('n','tick','x','hits','reason','sha256')
-    return dict(first_resume_keyframe=bool(peer.timing[30]['keyframe']),
+    report=dict(first_resume_keyframe=bool(peer.timing[30]['keyframe']),
                 failed_scans=[{k:s[k] for k in fields if k in s}
                               for s in peer.surfaces[30:] if not s['ok']])
+    # route_end never runs on an assertion. Preserve the frame already held
+    # by Home46 only for the isolated 2216 peer, after the failed verdict.
+    machine=getattr(peer,'machine',None)
+    retained=getattr(machine,'bad_frame89',None)
+    if retained and report['failed_scans']:
+        from check89_guest import ROOT
+        folder=machine.output.parent
+        if folder==ROOT/'mtls89renderFooter174x2216':
+            try:
+                report['saved_scan']=save_failed_scan(folder,retained,report['failed_scans'][0])
+            except (OSError,ValueError) as error:
+                report['save_error']=type(error).__name__
+    return report
+
+
+def save_failed_scan(folder,retained,failed):
+    n,raw=retained
+    if (type(n) is not int or not 31<=n<=42 or n!=failed['n'] or
+            not raw.startswith(HEADER) or len(raw)!=len(HEADER)+800*480*3 or
+            sha256(raw).hexdigest()!=failed.get('sha256') or folder.resolve(strict=True)!=folder):
+        raise ValueError('unmatched resume scan')
+    path=folder/f'failed-resume-{n}.ppm'
+    with path.open('xb') as out:out.write(raw)
+    if path.read_bytes()!=raw:raise OSError('scan reread failed')
+    return path.name
 
 
 HOME='8b7b17c4b04baf1ab1f7c2009b84c4a6ad4d474b49df211e9fad62eb26376c35'

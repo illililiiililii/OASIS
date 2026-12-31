@@ -6,16 +6,19 @@ from check_a011_pair import (PROFILES,OEM,OFFICIAL,read,assemble,AAC,DIR,NEW,PRE
                              R10,R11,folder,digest,checksum,a011_receiver,verify_handoff,sizing10,sizing11)
 from check_a011_handoff import reference
 from check_a011_readback import record
+from check_a011_pair import R12,sizing12
+from oasis_a011_receiver import CLIENT,GUARDED_VERSION
 
 
-def plan(*,next_pair=False):
-    if not __debug__ or sys.argv[1:]!=(['--r12'] if next_pair else []):
+def plan(*,next_pair=False,event=False):
+    expected=['--version-event'] if event else ['--r12'] if next_pair else []
+    if not __debug__ or (next_pair and event) or sys.argv[1:]!=expected:
         raise ValueError('fixed private PC run')
-    previous=R11 if next_pair else R10
-    base=sizing11() if next_pair else sizing10()
+    previous=R12 if event else R11 if next_pair else R10
+    base=sizing12() if event else sizing11() if next_pair else sizing10()
     modules,checks=a011_receiver(handoff=True,r7=True,r8=True,r9=True,swipe=True,
                                  retry=True,display_retry=True,retry_read=True,
-                                 wave_open=next_pair,version_return=next_pair)
+                                 wave_open=next_pair or event,version_return=next_pair or event,version_event=event)
     assert not any(checks[k] for k in ('installed','physical','release'))
     assert checks['identity']=='A010 public binding'
     assert len(checks['usb_cases'])==26 and checks['controls']==10
@@ -24,7 +27,16 @@ def plan(*,next_pair=False):
     verify_handoff(modules['i30nav.dll'],previous)
     diff={k for k,v in modules.items() if checksum(v)!=base['modules'][k]}
     assert diff=={'i30usb.dll'}
-    if next_pair:
+    if event:
+        proof=reference('r12-version-event')
+        assert proof['baseline']==base['modules']['i30usb.dll']
+        assert {k:checksum(v) for k,v in modules.items()}==proof['modules']
+        assert checks['composition']==proof['sources']==base['sources']|{CLIENT:GUARDED_VERSION}
+        assert len(proof['after'])==24 and len(proof['split_after'])==12
+        for r in proof['after']+proof['split_after']:
+            duration=r[2] if len(r)==5 else r[2]+r[3]
+            assert r[-1]=='Ready' and r[-2][-1]==('Ready' if duration==2999 else 'Failure')
+    elif next_pair:
         limit=reference('r11-usb-limit')
         session=reference('r11-return-session')
         assert {k:checksum(v) for k,v in modules.items()}==limit['modules']
@@ -58,10 +70,10 @@ def plan(*,next_pair=False):
         profiles[profile]=dict(owned_clusters=row['owned_clusters'],stages=row['stages'],
                                changed=sorted(changed),archive_bytes=row['bytes'],
                                growth={k:v['peak']-ref['stages'][k]['peak'] for k,v in row['stages'].items()})
-    return dict(version='A011-R12' if next_pair else R11,physical=False,installed=False,release=False,staged=False,
+    return dict(version='A011-R12-version-event' if event else 'A011-R12' if next_pair else R11,physical=False,installed=False,release=False,staged=False,
                 profiles=profiles,sources=checks['composition'],sizes=checks['sizes'],
                 modules={k:checksum(v) for k,v in modules.items()})
 
 
 if __name__=='__main__':
-    print(json.dumps(plan(next_pair=sys.argv[1:]==['--r12']),indent=2,allow_nan=False))
+    print(json.dumps(plan(next_pair=sys.argv[1:]==['--r12'],event=sys.argv[1:]==['--version-event']),indent=2,allow_nan=False))

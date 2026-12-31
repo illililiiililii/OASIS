@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- version_event 지연 ARM 인증·음향 4경로 검증. 설치 예산은 수신기 498클러스터로 재산정. R12 실제 설치와 복원은 기존 497 기준 그대로 유지.
+
 - USB Version 알림 지연·취소 후 잘못된 연결 진행 26→0. version_event 단독 ARM 후보, 실제 R12 설치본 유지. 기본형 복원 진행 중.
 
 - DSP 모형의 DirectDraw 거절 반환과 실제 성공 구분 수정. check96_frame_permission 종료 23→0. R12 기본형 복원 진행 및 2216 준비 유지.

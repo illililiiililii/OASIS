@@ -1,0 +1,322 @@
+{
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "identity": "temporary laboratory",
+  "sources": {
+    "ce_aa_projection.c": "68674c5957cd251906c8202ea373b271119b99ebb7276758c374d5885989e36c",
+    "ce_aa_native_display.cpp": "c8e85a4a51f1d686a6ebcd9ee6503f3881a3d6fbcacc37c7561202687d9914d8",
+    "ce_aa_video.c": "a9c58d65ebfbe1e572f646ae6833af6ce02cee33cb4d99417bb3203836ba0279",
+    "experiments/touch_read.inc": "f47863de5c8a27baa699b99bd7df61137b0fbcbd4e41cbf0b1dd8536c5a5f27f",
+    "ce_wave.c": "cf6e34b4d488256e47311be420e0495a61a54d3038f1cff6ab9b9af86b854f27",
+    "ce_aa_usb_client.c": "fe93be282e7b3f41fa5a19bea05c48532d51cdfd899439d604aecceb5196b0a9",
+    "experiments/guide_retry.inc": "91761dd70c4bb1b5c4da8a65802a23b8f39578e9201f71f3b87eb702ed5fa1d9",
+    "experiments/touch_swipe.h": "917b6854abe441e89e7e0e9ece66769fc67b15f4630e26eb1162ae154bb6f164",
+    "experiments/route_acquire.h": "2c0da1bc18be212bbcc931d9970d4842c940c5f88304120e55abbf0da9461f3b"
+  },
+  "usb": 26,
+  "controls": 10,
+  "session": {
+    "motion": "2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50",
+    "delays_out_status_in_close_ms": [
+      [
+        0,
+        0
+      ],
+      [
+        1500,
+        0
+      ],
+      [
+        0,
+        2999
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "paths": [
+      {
+        "next_guide": false,
+        "error": null,
+        "loss": 0,
+        "released": true,
+        "granted": true,
+        "observation": [
+          [
+            5,
+            false,
+            0
+          ],
+          [
+            6,
+            false,
+            0
+          ],
+          [
+            7,
+            false,
+            0
+          ],
+          [
+            8,
+            false,
+            0
+          ],
+          [
+            10,
+            false,
+            0
+          ],
+          [
+            11,
+            false,
+            0
+          ]
+        ],
+        "opens": 1,
+        "acks": 1,
+        "exact_pcm_bytes": 3840,
+        "video": 12,
+        "video_ack": 12,
+        "status_bits": [
+          153,
+          155,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          0
+        ]
+      },
+      {
+        "next_guide": true,
+        "error": null,
+        "loss": 0,
+        "released": true,
+        "granted": true,
+        "observation": [
+          [
+            5,
+            false,
+            0
+          ],
+          [
+            6,
+            false,
+            0
+          ],
+          [
+            7,
+            false,
+            0
+          ],
+          [
+            8,
+            false,
+            0
+          ],
+          [
+            10,
+            false,
+            0
+          ],
+          [
+            11,
+            false,
+            0
+          ]
+        ],
+        "opens": 2,
+        "acks": 2,
+        "exact_pcm_bytes": 7680,
+        "video": 12,
+        "video_ack": 12,
+        "status_bits": [
+          153,
+          155,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          155,
+          139,
+          139,
+          0
+        ]
+      },
+      {
+        "next_guide": true,
+        "error": "deny",
+        "loss": 1,
+        "released": true,
+        "granted": true,
+        "observation": [
+          [
+            5,
+            false,
+            0
+          ],
+          [
+            6,
+            false,
+            0
+          ],
+          [
+            7,
+            false,
+            0
+          ],
+          [
+            8,
+            false,
+            0
+          ],
+          [
+            10,
+            false,
+            0
+          ],
+          [
+            11,
+            false,
+            0
+          ]
+        ],
+        "opens": 1,
+        "acks": 1,
+        "exact_pcm_bytes": 3840,
+        "video": 12,
+        "video_ack": 12,
+        "status_bits": [
+          153,
+          155,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          0
+        ]
+      },
+      {
+        "next_guide": true,
+        "error": "rear",
+        "loss": 1,
+        "released": true,
+        "granted": true,
+        "observation": [
+          [
+            5,
+            false,
+            0
+          ],
+          [
+            6,
+            false,
+            0
+          ],
+          [
+            7,
+            false,
+            0
+          ],
+          [
+            8,
+            false,
+            0
+          ],
+          [
+            10,
+            false,
+            0
+          ],
+          [
+            11,
+            false,
+            0
+          ]
+        ],
+        "opens": 2,
+        "acks": 1,
+        "exact_pcm_bytes": 3840,
+        "video": 12,
+        "video_ack": 12,
+        "status_bits": [
+          153,
+          155,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          139,
+          0
+        ]
+      }
+    ],
+    "openings": [
+      {
+        "bits": 129,
+        "refused": false,
+        "prepared": 16
+      },
+      {
+        "bits": 129,
+        "refused": false,
+        "prepared": 16
+      },
+      {
+        "bits": 131,
+        "refused": false,
+        "prepared": 16
+      },
+      {
+        "bits": 129,
+        "refused": false,
+        "prepared": 16
+      },
+      {
+        "bits": 131,
+        "refused": true,
+        "prepared": 0
+      },
+      {
+        "bits": 129,
+        "refused": false,
+        "prepared": 16
+      },
+      {
+        "bits": 131,
+        "refused": false,
+        "prepared": 16
+      }
+    ],
+    "speaker_verified": false,
+    "event_open_ms": [
+      2999,
+      1499,
+      0,
+      1
+    ]
+  }
+}
