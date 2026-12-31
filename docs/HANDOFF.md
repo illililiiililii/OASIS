@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 11시 32분 · [R1 개선형 복원 후 검정 19장·3.872528초](research/gd13my-hardware-acceleration/oasis91/CAMERA.md). 23,223픽셀과 지도 복귀 확인, 첫 8쌍 실패. R4 개선형 정상 설치 준비 시작.
+
 - R3 및 R4의 같은 H.264 입력 비교에서 ARM RGB565 전체 144회 일치. [AUDIO.md](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 이전 서로 다른 실행의 CRC열 차이도 보존했다.
 
 - 11시 23분 · [A011-R4 양형 빌드와 네 패키지 재검산](research/gd13my-hardware-acceleration/oasis91/READY.md). 12번 상태 50시점 검사. R1 복원 후방 관측 중.

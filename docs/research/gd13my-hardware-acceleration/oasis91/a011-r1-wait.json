@@ -1,0 +1,144 @@
+{
+  "physical": false,
+  "rate": 32768,
+  "profiles": [
+    {
+      "key": "Matched96Stock26",
+      "mmc": "47ed4c0d8b3c3c39ebee7e68ba25f09bf08e11923b3d5ba1e62c01e73684693d",
+      "extents": 1,
+      "first8": "FAIL missing acquisition evidence",
+      "black": 7,
+      "before": 17128,
+      "reading": 7840,
+      "after": 56310,
+      "full": 81278,
+      "distinct": 0,
+      "reread_since_boot": 0,
+      "fat_runs": [],
+      "fat_span": [],
+      "longest_interval": 0
+    },
+    {
+      "key": "Matched96A010UndoEnhanced26",
+      "mmc": "3b9b09c8c373f561f494d251ecb6969cc5b6f6576b6fef9c9a17b63f1e3865e1",
+      "extents": 27,
+      "first8": "FAIL missing acquisition evidence",
+      "black": 187,
+      "before": 634065,
+      "reading": 8030,
+      "after": 34563,
+      "full": 676658,
+      "distinct": 1171,
+      "reread_since_boot": 1171,
+      "fat_runs": [
+        [
+          2066,
+          440
+        ],
+        [
+          2507,
+          24
+        ],
+        [
+          2538,
+          534
+        ],
+        [
+          3083,
+          9
+        ],
+        [
+          0,
+          12
+        ],
+        [
+          19,
+          152
+        ]
+      ],
+      "fat_span": [
+        15317,
+        633697
+      ],
+      "longest_interval": 15360
+    },
+    {
+      "key": "Matched97A010UndoLinear26",
+      "mmc": "951a4e055e3c697db8398bfb0cc28c7534d02614cc37e350e371e4420851651f",
+      "extents": 1,
+      "first8": "FAIL missing acquisition evidence",
+      "black": 7,
+      "before": 18691,
+      "reading": 7664,
+      "after": 56235,
+      "full": 82590,
+      "distinct": 0,
+      "reread_since_boot": 0,
+      "fat_runs": [],
+      "fat_span": [],
+      "longest_interval": 0
+    },
+    {
+      "key": "MatchedA011R1Enhanced26",
+      "mmc": "0d28cf1ca60ab26c19baa4b56b8b3069c1bda5713bc3ab0a82a5ff544d7bf641",
+      "extents": 5,
+      "first8": "pass",
+      "black": 4,
+      "before": 24876,
+      "reading": 8313,
+      "after": 44679,
+      "full": 77868,
+      "distinct": 0,
+      "reread_since_boot": 0,
+      "fat_runs": [],
+      "fat_span": [],
+      "longest_interval": 0
+    },
+    {
+      "key": "MatchedA011R1EnhancedUndo26",
+      "mmc": "f1b77fe1db39e486e20b3905196f9e27b19c35b6122ff512c042273cf80bc8e7",
+      "extents": 12,
+      "first8": "FAIL missing acquisition evidence",
+      "black": 19,
+      "before": 85421,
+      "reading": 7982,
+      "after": 33492,
+      "full": 126895,
+      "distinct": 89,
+      "reread_since_boot": 80,
+      "fat_runs": [
+        [
+          3083,
+          9
+        ],
+        [
+          0,
+          12
+        ],
+        [
+          89,
+          11
+        ],
+        [
+          112,
+          1
+        ],
+        [
+          115,
+          56
+        ]
+      ],
+      "fat_span": [
+        19471,
+        85070
+      ],
+      "longest_interval": 15224
+    }
+  ],
+  "undo_minus_stock": {
+    "before": 68293,
+    "reading": 142,
+    "after": -22818,
+    "full": 45617
+  }
+}

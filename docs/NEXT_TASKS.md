@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R4 개선형 install-prepared PID 41728, astra92/a011-r4-enhanced-prepare.out 및 err, astra88/A011-R4-enhanced-cycle1부터 확인. 중복 금지. 성공 시 install-applied와 install-cold 각각 A011-R4 명시.
+
 - a011-r1-enhanced-undo-rear-audit.out에서 첫 8쌍과 전경 시간 판독. 후방 시험 자체는 종료. R4 개선형을 정상 메뉴로 설치해 settings 23단계 확인 예정.
 
 - R1 복원 후방 종료·검산 뒤 다음 대상은 check_a011_cycle enhanced install-prepared A011-R4. R3 통합본을 대신하며 기존 R1~R3 자료는 보존한다.
