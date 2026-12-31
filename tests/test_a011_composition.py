@@ -400,6 +400,50 @@ class Composition(unittest.TestCase):
         self.assertEqual(result,sizing12()['sources']|{kit.CLIENT:kit.GUARDED_SWITCH})
         self.assertEqual(client.read_bytes(),kit.switch_event_guard(base,template))
 
+    def test_prior_terminal_poll_is_scoped_to_retry_candidate(self):
+        from check188_worker import EnrolledUsb
+        client=object.__new__(EnrolledUsb)
+        client.events={4:'Ready',5:'Failure',6:'Switch'}
+        for h in (4,5,6):
+            with self.assertRaises(AssertionError):client.WaitForSingleObject(h,0)
+        with patch.object(EnrolledUsb,'drain_fixture',True):
+            for h in (4,5):
+                self.assertEqual(client.WaitForSingleObject(h,0),258)
+                with self.assertRaises(AssertionError):client.WaitForSingleObject(h,1)
+            with self.assertRaises(AssertionError):client.WaitForSingleObject(6,0)
+        self.assertFalse(client.drain_fixture)
+
+    def test_prior_result_gate_requires_both_previous_guards(self):
+        from check188_worker import _build
+        from check_a011_pair import sizing12
+        opts=dict(r8=True,r9=True,swipe=True,retry=True,display_retry=True,retry_read=True,
+                  wave_open=True,version_return=True,version_event=True,drain_event=True)
+        work=self.tree()
+        for name in (*kit.RETRY_PINS,kit.SWIPE,kit.ACQUIRE,kit.CLIENT,kit.VERSION_EVENT,
+                     kit.SWITCH_EVENT,kit.DRAIN_EVENT):
+            path=work/'src/ce'/name
+            path.parent.mkdir(exist_ok=True,parents=True)
+            shutil.copyfile(kit.ROOT/'src/ce'/name,path)
+        before=self.state(work)
+        with self.assertRaisesRegex(ValueError,'drain requires START'):
+            kit.prepare(work,**opts)
+        with self.assertRaisesRegex(ValueError,'drain requires START'):
+            _build({},True,True,True,True,False,None,handoff=True,r7=True,**opts)
+        client,version,switch,body=[work/'src/ce'/name for name in
+                                 (kit.CLIENT,kit.VERSION_EVENT,kit.SWITCH_EVENT,kit.DRAIN_EVENT)]
+        src=b'#define OASIS_VERSION_RETURN 1\n'+client.read_bytes()
+        template=body.read_bytes()
+        with self.assertRaises(ValueError):kit.drain_guard(src,template)
+        body.write_bytes(template+b' ')
+        with self.assertRaisesRegex(ValueError,'modified CE source'):
+            kit.prepare(work,**opts,switch_event=True)
+        body.write_bytes(template)
+        self.assertEqual(before,self.state(work))
+        start=kit.switch_event_guard(kit.version_event_guard(src,version.read_bytes()),switch.read_bytes())
+        result=kit.prepare(work,**opts,switch_event=True)
+        self.assertEqual(result,sizing12()['sources']|{kit.CLIENT:kit.DRAINED_ATTACH})
+        self.assertEqual(client.read_bytes(),kit.drain_guard(start,template))
+
     def test_partial_profiles_never_start(self):
         from check188_worker import _build
         with self.assertRaisesRegex(ValueError,"complete"):

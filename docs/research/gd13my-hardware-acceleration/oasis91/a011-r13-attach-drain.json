@@ -1,0 +1,1045 @@
+{
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "authenticated_session": false,
+  "comparison": "R13 pre-existing result vs isolated guard before accessory handoff",
+  "baseline": "d539045fd11543e78264a06cfac30180b94d4fe6b63d09e894aa963c80174ed6",
+  "modules": {
+    "i30aa.exe": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f",
+    "i30nav.dll": "2edcd96d3bb46234aeacf846023075606d335ff72df32e8282827e24c492fd48",
+    "i30usb.dll": "cedd5413874a7c3d812979ae03395730a9133d1385bf5ffc8744c46f07de27ea"
+  },
+  "sources": {
+    "ce_aa_projection.c": "68674c5957cd251906c8202ea373b271119b99ebb7276758c374d5885989e36c",
+    "ce_aa_native_display.cpp": "c8e85a4a51f1d686a6ebcd9ee6503f3881a3d6fbcacc37c7561202687d9914d8",
+    "ce_aa_video.c": "a9c58d65ebfbe1e572f646ae6833af6ce02cee33cb4d99417bb3203836ba0279",
+    "experiments/touch_read.inc": "f47863de5c8a27baa699b99bd7df61137b0fbcbd4e41cbf0b1dd8536c5a5f27f",
+    "ce_wave.c": "cf6e34b4d488256e47311be420e0495a61a54d3038f1cff6ab9b9af86b854f27",
+    "ce_aa_usb_client.c": "1cb5c9f886e6bb21d92c2b30df82e04c1c274f688b9f3db672bf402571b4e1c3",
+    "experiments/guide_retry.inc": "91761dd70c4bb1b5c4da8a65802a23b8f39578e9201f71f3b87eb702ed5fa1d9",
+    "experiments/touch_swipe.h": "917b6854abe441e89e7e0e9ece66769fc67b15f4630e26eb1162ae154bb6f164",
+    "experiments/route_acquire.h": "2c0da1bc18be212bbcc931d9970d4842c940c5f88304120e55abbf0da9461f3b"
+  },
+  "sizes": {
+    "i30usb.dll": 254976,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 33792
+  },
+  "usb": 26,
+  "controls": 10,
+  "switch": 40,
+  "optional": 10,
+  "version": 24,
+  "split": 12,
+  "old": [
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 0,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Ready": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 0,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    }
+  ],
+  "after": [
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 1
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 10,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 30,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 2990
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 2990,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 3000
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [],
+      "wait": 3000,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 3001
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [],
+      "wait": 3000,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Ready": 1
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Ready",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 10,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Ready": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Ready",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 30,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Ready": 2990
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Ready",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 2990,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Ready": 3000
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [],
+      "wait": 3000,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Ready": 3001
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [],
+      "wait": 3000,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 90,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 2990,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 91,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Failure"
+      ],
+      "wait": 3000,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 99,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Failure"
+      ],
+      "wait": 3000,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 100,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Failure"
+      ],
+      "wait": 3000,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 101,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Failure"
+      ],
+      "wait": 3000,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 0,
+      "close": 99,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 2999,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 0,
+      "close": 100,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Failure"
+      ],
+      "wait": 3000,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 0,
+      "close": 101,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Failure"
+      ],
+      "wait": 3001,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": "open",
+      "observed": [],
+      "wait": 3000,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {},
+      "reply": 0,
+      "close": 0,
+      "fault": "close",
+      "observed": [],
+      "wait": 3000,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": "missing",
+      "observed": [],
+      "wait": 0,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {},
+      "reply": 0,
+      "close": 0,
+      "fault": "uncertain",
+      "observed": [],
+      "wait": 0,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": "cancel",
+      "observed": [],
+      "wait": 0,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": "wait",
+      "observed": [],
+      "wait": 0,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 0,
+      "prior": {
+        "Failure": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": "query",
+      "observed": [],
+      "wait": 0,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 1
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 10,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 30,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 2990
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 2990,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 3000
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [],
+      "wait": 3000,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 3001
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [],
+      "wait": 3000,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Ready": 1
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Ready",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 10,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Ready": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Ready",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 30,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Ready": 2990
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Ready",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 2990,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Ready": 3000
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [],
+      "wait": 3000,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Ready": 3001
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": null,
+      "observed": [],
+      "wait": 3000,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 90,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 2990,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 91,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Failure"
+      ],
+      "wait": 3000,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 99,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Failure"
+      ],
+      "wait": 3000,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 100,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Failure"
+      ],
+      "wait": 3000,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 101,
+      "close": 0,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Failure"
+      ],
+      "wait": 3000,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 0,
+      "close": 99,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "wait": 2999,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Version",
+        "Ready"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 0,
+      "close": 100,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Failure"
+      ],
+      "wait": 3000,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 1500,
+        "Ready": 2900
+      },
+      "reply": 0,
+      "close": 101,
+      "fault": null,
+      "observed": [
+        "consumed Failure",
+        "consumed Ready",
+        "Switch",
+        "Failure"
+      ],
+      "wait": 3001,
+      "claimed": true,
+      "events": [
+        "Switch",
+        "Failure"
+      ],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": "open",
+      "observed": [],
+      "wait": 3000,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {},
+      "reply": 0,
+      "close": 0,
+      "fault": "close",
+      "observed": [],
+      "wait": 3000,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": "missing",
+      "observed": [],
+      "wait": 0,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {},
+      "reply": 0,
+      "close": 0,
+      "fault": "uncertain",
+      "observed": [],
+      "wait": 0,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": "cancel",
+      "observed": [],
+      "wait": 0,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": "wait",
+      "observed": [],
+      "wait": 0,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    },
+    {
+      "start": 4294966272,
+      "prior": {
+        "Failure": 30
+      },
+      "reply": 0,
+      "close": 0,
+      "fault": "query",
+      "observed": [],
+      "wait": 0,
+      "claimed": false,
+      "events": [],
+      "fresh": "Ready"
+    }
+  ],
+  "mixed": {
+    "excluded": 32,
+    "disconnect": 16,
+    "timeout": 16,
+    "next_ready": 32,
+    "remaining_events": 0,
+    "remaining_transfers": 0,
+    "remaining_allocations": 0,
+    "remaining_pipes": 0
+  }
+}

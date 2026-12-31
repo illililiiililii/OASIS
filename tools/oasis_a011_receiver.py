@@ -406,11 +406,30 @@ def switch_event_guard(client,body):
     return result
 
 
-def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False,full_mix=False,version_event=False,switch_event=False):
+DRAIN_EVENT='experiments/attach_failure.inc'
+DRAIN_EVENT_PIN='7d6d7613ab58c7e371e42b731e622f3c0fcd60c0288b6ecb82d076e8f3db3ef7'
+DRAINED_ATTACH='1cb5c9f886e6bb21d92c2b30df82e04c1c274f688b9f3db672bf402571b4e1c3'
+
+
+def drain_guard(client,body):
+    if digest(client)!=GUARDED_SWITCH or digest(body)!=DRAIN_EVENT_PIN:
+        raise ValueError('require pinned START source and listener drain')
+    client=client.replace(b'\r\n',b'\n')
+    decl=b'static int no_storage(const UsbDevice *info)'
+    start=b'        if (data) {\n#ifdef OASIS_SINGLE_ATTACH27'
+    if client.count(decl)!=1 or client.count(start)!=1:raise ValueError('ambiguous accessory entry')
+    result=client.replace(decl,body+b'\n'+decl).replace(start,
+        b'        if (data && prior_result_consumed(&link)) {\n#ifdef OASIS_SINGLE_ATTACH27')
+    if digest(result)!=DRAINED_ATTACH:raise ValueError('unexpected listener drain')
+    return result
+
+
+def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False,full_mix=False,version_event=False,switch_event=False,drain_event=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if drain_event and not switch_event:raise ValueError('drain requires START guard')
     if switch_event and not version_event:raise ValueError("switch event requires R13")
     if version_event and (not version_return or contact_return or space_read or media_head or full_mix):
         raise ValueError('version event requires standalone R12')
@@ -438,6 +457,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if version_return:pins=pins|{CLIENT:CLIENT_PIN}
     if version_event:pins=pins|{VERSION_EVENT:VERSION_EVENT_PIN}
     if switch_event:pins=pins|{SWITCH_EVENT:SWITCH_EVENT_PIN}
+    if drain_event:pins=pins|{DRAIN_EVENT:DRAIN_EVENT_PIN}
     if full_mix:pins=pins|MIX_PINS
     if media_head:pins=pins|{DRAINED_FILE:DRAINED_PIN}
     for name,pin in pins.items():
@@ -467,6 +487,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if version_return:output[CLIENT]=b'#define OASIS_VERSION_RETURN 1\n'+data[CLIENT]
     if version_event:output[CLIENT]=version_event_guard(output[CLIENT],data[VERSION_EVENT])
     if switch_event:output[CLIENT]=switch_event_guard(output[CLIENT],data[SWITCH_EVENT])
+    if drain_event:output[CLIENT]=drain_guard(output[CLIENT],data[DRAIN_EVENT])
     for name,raw in output.items():
         (dst/name).write_bytes(raw)
         if (dst/name).read_bytes()!=raw:
