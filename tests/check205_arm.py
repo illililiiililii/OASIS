@@ -10,7 +10,7 @@ from check203_ownership import trial
 from check205_route import candidate
 
 
-def verify(*args):
+def checked(exercise,*args):
     allocations=set()
 
     def prepare(g,dev,hdr,size,*values):
@@ -48,6 +48,11 @@ def verify(*args):
     with patch.object(Observed,'waveOutPrepareHeader',prepare,create=True), \
             patch.object(Observed,'LocalFree',free),patch.object(Exact,'LocalFree',free), \
             patch.object(Exact,'reserve205',True,create=True):
+        return exercise(allocations,*args)
+
+
+def verify(*args):
+    def suite(allocations,*args):
         depth=trial(*args,16)
         depth['playback_bytes']=62052
         assert allocations=={(16,62052)}
@@ -55,6 +60,7 @@ def verify(*args):
         assert json.loads(json.dumps(follow))==read('follow200')['session']
         assert allocations=={(16,62052),(4,15972)}
         return dict(allocations=sorted(allocations),follow200=True,ownership=depth)
+    return checked(suite,*args)
 
 
 if __name__=='__main__':
