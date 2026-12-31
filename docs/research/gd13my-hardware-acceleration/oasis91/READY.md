@@ -513,3 +513,9 @@ A011-R1-enhanced-cycle1/restore-prepared.json SHA256 99b2a3ff07454a30c55ad575dbe
 
 - [check_a011_install_receipt enhanced A011-R13](a011-r13-enhanced-install.json). check_a011_cycle로 정상 메뉴 install-prepared, install-applied, install-cold를 순서대로 실행해 각각 검산했다. 순정 119→설치 125개, 사용자 설정 18개 대조에서 /drfish/ergpsres.log만 달라졌다. install.a 제거 10,121 이후 관리 파일 교체 관련 쓰기 21건, 마지막 10,142. 중간 쓰기 종료로 판단하지 않는다.
 - USB 없이 시작한 콜드부팅 APP 쓰기 0섹터. 적용 후와 콜드부팅의 APP 및 RBMedia 5구간 일치. R12 대비 남은 클러스터 72,243→72,242. 적용 단계 변경 섹터 +1, 콜드의 설정 쪽 변경 섹터 880→870. 메뉴 PNG 해시는 R12와 동일하고 800×480 실화면에서 Android Auto 버튼을 확인했다. 02:38:52 KST 별도 RAM 시험 2224 시작. R13 기본형, 양쪽 정상 복원 및 반복 적용은 미완료다.
+
+### 1월 1일 · R13 설치 완료 판정과 독립 복구 한계
+
+- [R13 개선형 설치](a011-r13-install-completion.json)와 [R12 개선형 복원 대조](a011-r12-restore-completion.json). check_a011_completion A011-R13 install 및 A011-R12 restore. 순정 관리자 표식 삭제 이후 완료된 MMC 명령 단위로 가상 APP를 재구성했다. 두 경우 모두 삭제 직후부터 마지막 쓰기까지 22개 시점 중 미완료 21개. 이 중 11개는 FAT 두 사본도 일치했다. 표식·FAT 일치만으로는 완료를 판정할 수 없다.
+- 표식 체인 2건, 구 관리자 백업 디렉터리 정리 1건, 백업 사슬 반환 18건과 실제 소유자, 두 FAT 반환, 정상 관리자 상태 및 성공 반환, 종료 오류 부재, 콜드 저널과의 APP 바이트 일치 및 모든 파일·체인을 함께 확인해야 PC 완료다. 마지막 명령은 각각 10,142와 10,162. 표식 반환부터 관리자 정상 반환까지 247,572·247,528 가상 틱이다. 실제 전원 차단 가능 시점이나 고정 대기 시간으로 사용하지 않는다. 미완성 접두부와 오순서·잔여 쓰기·마지막 FAT 손상 등 관련 단위시험 13건 통과.
+- [현대차 안내](https://update.hyundai.com/KR/KO/updateNoticeView/bWj0vy)는 i30 GD 2013 표준형 2세대의 업데이트 제공 종료일을 2024년 12월 31일로 명시한다. [단말 문의](https://update.hyundai.com/KR/KO/cs) 및 [정비 접수 안내](https://www.hyundai.com/kr/ko/service-membership/service-network/service-reservation-search.html)에서 본체 제조사 및 해당 정비점 직접 문의 경로를 확인했다. 관리자 기동 불능 시 해당 .061 본체를 사용자가 독립 복구할 공식 절차나 재기록 서비스 제공 보장은 확인되지 않았다. APP 전체 예비본도 부트 복구 수단으로 판정하지 않는다.

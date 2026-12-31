@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 restore-prepared 진행 중. 설치 21건 후속 쓰기 검산 완료. R13 restore-cold 후 check_a011_completion A011-R13 restore로 MMC·저널·두 FAT와 파일을 다시 확인한다.
+
 - 2027-01-01 KST 03:38:55 R13 개선형 1차 restore-prepared 시작. astra92/a011-r13-enhanced-restore-prepared.out 및 .err, astra88/A011-R13-enhanced-cycle1 확인. 2224 시각 오류 및 감사 직전 시험은 종료. PC 최종 9폴더와 압축본까지가 새 목표. 실물 USB 작성 금지.
 
 - R13 개선형 첫 설치 콜드까지 Verified. 02:38:52 KST 2224 check_a011_controls --r13 시작. astra92/a011-r13-enhanced-menu.out 및 .err 확인. 별도 유한 시간 출력 거절 시험도 진행 중.
