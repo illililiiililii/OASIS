@@ -1,5 +1,7 @@
 # 다음 작업
 
+- PID 38212와 astra92/a011-r13-earlier-stock-20.out/.err 확인. matched edges recorded 이후 check_a011_earlier EarlierR13Stock20 검산하여 a011-r13-earlier-stock.json 보존. 그 뒤에만 check96_rear EarlierR13Enhanced20 별도 0xf00 단독, 같은 방식으로 검산. 26M 및 2227 반복 금지.
+
 - 기존 20M 입력 시점의 순정 후방 대조 진행. 별도 a011-r13-earlier-stock-20 로그 확인. 보존형은 실제 소비·실패 처리·자원 및 마진 검증 전 제품 반영 금지.
 
 - 설치본 AA 후방 2227은 첫 DMA부터 영상이 있으나 순정 경고·가이드가 비었다. 후방 전경 그림 로딩과 최초 화면 노출 순서를 구분하고 순정 표시권 보존. 단순 성공 재시도 금지. 09 최종 시험 결과에 1·2차 복원 및 2227 실패를 포함한다.

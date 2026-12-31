@@ -6,7 +6,7 @@ from unittest.mock import patch
 import check89_seek as seek
 from check89_camera import explain,complete
 from check89_live import chain
-from check89_sync import MATCH96,contact,MEDIA_CONTROL96
+from check89_sync import MATCH96,contact,MEDIA_CONTROL96,EARLY13
 from check94_camera import digest,STEPS,PREF
 from check96_acquisition import BLACK,ROOT
 
@@ -28,6 +28,13 @@ def check_pair(meta):
     assert meta==dict(old,mode='media95',layout_proof=change)
 
 
+def steps(key):
+    if key not in MATCH96:raise ValueError('unrecognized input')
+    if key in EARLY13:
+        return STEPS[:2]+[('rear',20000000),('clear',21000000),('observe',22000000),('end',23500000)]
+    return STEPS
+
+
 def audit(key):
     if not __debug__ or key not in MATCH96:
         raise ValueError('fixed cold controls only')
@@ -36,7 +43,8 @@ def audit(key):
     assert folder.resolve(strict=True)==folder and contact(key)==STEPS[0][1]
     meta=json.loads((folder/'input89.json').read_bytes())
     assert (meta['profile'],meta['mode'],str(meta['at']//1000000),'path')==MATCH96[key]
-    assert meta['at']==26000000 and meta['trace']=='trace' and meta['operator89']=='device-poll'
+    expected=steps(key)
+    assert meta['at']==expected[2][1] and meta['trace']=='trace' and meta['operator89']=='device-poll'
     assert meta['preference']==PREF and meta['physical'] is False
     from check89_sync import LINEAR97
     if key==LINEAR97:
@@ -51,7 +59,7 @@ def audit(key):
     assert meta['dispatcher']==app['/application/av/gddmedia.exe'].hex()
     proof=explain(folder)
     result=proof['completion']
-    assert [(name,target) for name,target,_ in result['operator89']]==STEPS
+    assert [(name,target) for name,target,_ in result['operator89']]==expected
     assert all(0<=t-goal<100000 for _,goal,t in result['operator89'])
     screens=result['screenshots']
     assert set(screens)=={'consent','map','camera','back','after'}

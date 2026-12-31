@@ -158,9 +158,9 @@ class Origin89(Capture88):
 
 def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
     if profile.startswith(A011_PREFIXES):
-        from check89_sync import A011_MATCH
-        if (not replay or trace!='trace' or
-                A011_MATCH.get(tag.removeprefix('compare89sync'))!=(profile,mode,at,panel)):
+        from check89_sync import A011_MATCH,EARLY13
+        if (not replay or trace!='trace' or not tag.startswith('compare89sync') or
+                (A011_MATCH|EARLY13).get(tag.removeprefix('compare89sync'))!=(profile,mode,at,panel)):
             raise ValueError('only matched A011 runs from installed or restored journals')
     if profile=='rollback102':
         from check102_return import KEY

@@ -21,6 +21,9 @@ def boot(key):
             from check97_rollback_layout import TEST,expected_layout
             assert key==TEST and scenarios.PROFILES[key]==('normalenhanced','linear','26','path')
             expected_layout()
+        elif key in scenarios.EARLY13:
+            assert scenarios.PROFILES[key]==scenarios.EARLY13[key]
+            assert scenarios.PROFILES[key][1:]==('original','20','path')
         elif key==scenarios.MEDIA_CONTROL96:
             assert scenarios.PROFILES[key]==('enhanced','media95','26','path')
         else:
