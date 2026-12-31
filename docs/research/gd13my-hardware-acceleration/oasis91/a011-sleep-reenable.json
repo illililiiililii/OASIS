@@ -1,0 +1,102 @@
+{
+  "lib": "fab98f28e1852ecd66930951f746075a663aa028c488fd3947ffc802200c9a79",
+  "synthetic_rx": true,
+  "physical": false,
+  "writes": 0,
+  "transmissions": 0,
+  "product_enabled": false,
+  "cases": [
+    {
+      "reactivations": 3,
+      "reactivation_blocked": 11,
+      "amp": 0,
+      "wrap": false,
+      "original": [
+        8,
+        12
+      ],
+      "readback": [
+        8,
+        12
+      ],
+      "blocked": 12,
+      "bytes": 20,
+      "choice_bytes": 24,
+      "deferred": 3,
+      "invalidated": 6,
+      "blocked_confirmations": 6,
+      "stale_on": 1,
+      "stale_off": 1,
+      "cancel_capture": 8
+    },
+    {
+      "reactivations": 3,
+      "reactivation_blocked": 11,
+      "amp": 0,
+      "wrap": true,
+      "original": [
+        8,
+        12
+      ],
+      "readback": [
+        8,
+        12
+      ],
+      "blocked": 12,
+      "bytes": 20,
+      "choice_bytes": 24,
+      "deferred": 3,
+      "invalidated": 6,
+      "blocked_confirmations": 6,
+      "stale_on": 1,
+      "stale_off": 1,
+      "cancel_capture": 8
+    },
+    {
+      "reactivations": 3,
+      "reactivation_blocked": 11,
+      "amp": 1,
+      "wrap": false,
+      "original": [
+        8,
+        12
+      ],
+      "readback": [
+        8,
+        12
+      ],
+      "blocked": 12,
+      "bytes": 20,
+      "choice_bytes": 24,
+      "deferred": 3,
+      "invalidated": 6,
+      "blocked_confirmations": 6,
+      "stale_on": 1,
+      "stale_off": 1,
+      "cancel_capture": 8
+    },
+    {
+      "reactivations": 3,
+      "reactivation_blocked": 11,
+      "amp": 1,
+      "wrap": true,
+      "original": [
+        8,
+        12
+      ],
+      "readback": [
+        8,
+        12
+      ],
+      "blocked": 12,
+      "bytes": 20,
+      "choice_bytes": 24,
+      "deferred": 3,
+      "invalidated": 6,
+      "blocked_confirmations": 6,
+      "stale_on": 1,
+      "stale_off": 1,
+      "cancel_capture": 8
+    }
+  ]
+}

@@ -8,7 +8,7 @@ enum SleepSelection { SLEEP_NO_TOUCH, SLEEP_ENABLE, SLEEP_DISABLE };
 enum SleepDecision { SLEEP_NO_PAIR, SLEEP_PREVIEW_PAIR, SLEEP_RESTORE_PAIR };
 typedef struct {
     SleepWatch watch;
-    uint8_t restore_pending, capture_pending;
+    uint8_t restore_pending, capture_pending, reenable_pending;
 } SleepChoice;
 
 /* Supply the actual post-toggle value only if choose61(3) succeeded.
@@ -37,6 +37,14 @@ static inline enum SleepDecision sleep_step(SleepChoice *s,Audio54 *a,O53Input i
     if (current.stamp!=now) current.valid=0;
     if (in.sleep_on) s->restore_pending=0;
     if (w->phase) {
+        /* A second ON can arrive before the previous OFF has been
+         * confirmed. Never save the adjusted pair as the baseline. */
+        if (w->phase!=SLEEP_WAIT_ORIGINAL || user_edit || !sleep_safe(a,in) ||
+            plan->direction!=O53_SLEEP || calibrated!=w->requested ||
+            now-w->stamp>=0x80000000U)
+            s->reenable_pending=0;
+        else if (in.sleep_on && now!=w->stamp)
+            s->reenable_pending=1;
         if (in.sleep_off && w->phase!=SLEEP_WAIT_ORIGINAL) s->restore_pending=1;
         /* A call, warning or reverse can postpone a deliberate off action.
          * Even after it ends, a fresh matching readback is mandatory. */
@@ -46,9 +54,22 @@ static inline enum SleepDecision sleep_step(SleepChoice *s,Audio54 *a,O53Input i
                 return SLEEP_RESTORE_PAIR;
             }
         } else {
-            sleep_observe(w,a,in,current,user_edit);
+            int report=sleep_observe(w,a,in,current,user_edit);
+            if (s->reenable_pending && report==SLEEP_RESTORED) {
+                s->reenable_pending=0;
+                /* Only this fresh, confirmed original can resolve the press.
+                 * Do not replay a setting change through plan54. */
+                in.sleep_on=1;
+                if (sleep_save(w,a,in,*plan,current,calibrated)==SLEEP_SAVED) {
+                    *pair=current;
+                    pair->fader=calibrated;
+                    return SLEEP_PREVIEW_PAIR;
+                }
+            }
+            if (in.sleep_on && s->reenable_pending && w->phase==SLEEP_WAIT_ORIGINAL)
+                w->stamp=now; /* fence out a late report from before the press */
         }
-        if (!w->phase) s->restore_pending=0;
+        if (!w->phase) s->restore_pending=s->reenable_pending=0;
         return SLEEP_NO_PAIR;
     }
     s->restore_pending=0;

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 17시 14분 · [13번 빠른 끄기·켜기의 재선택 손실 수정](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R7 패키지별 독립 검산 목록 작성 중.
+
 - 17시 13분 · [R7 음향 경로 및 표시 선점 모의 확인](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 설정·튜너는 R7 정상 설치 이력만 사용.
 
 - 17시 08분 · [A011-R7 양형 176파일 검산](research/gd13my-hardware-acceleration/oasis91/READY.md). R6 정상 메뉴 복원 준비 중. R7 설치시험은 별도 영수증 필요.

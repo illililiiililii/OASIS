@@ -35,6 +35,75 @@ int exercise(void)
     if(REVIEW(SLEEP_NO_TOUCH,front,0)!=SLEEP_NO_PAIR || out.valid ||
        s.watch.phase!=SLEEP_OBSERVED)return 4;
     saved=s;audio=a;
+#ifdef A011_SLEEP_REPEAT
+    /* The second ON may coincide with, or precede, the delayed confirmation
+     * of the first OFF. It must not use the temporary front pair as a baseline. */
+    for(unsigned k=0;k<13;k++){
+        s=saved;a=audio;in=input;settings55.sleep_preview=1;
+        readback=rows[2];
+        if(REVIEW(touch(),readback,0)!=SLEEP_RESTORE_PAIR || !out.valid ||
+           s.watch.phase!=SLEEP_WAIT_ORIGINAL || settings55.sleep_preview)return 100;
+        SleepPosition echo=initial;
+        echo.stamp=readback.stamp+1;
+        if(k){
+            readback.stamp++;
+            if(REVIEW(touch(),readback,0)!=SLEEP_NO_PAIR || out.valid ||
+               !settings55.sleep_preview)return 101;
+            echo.stamp++;
+        }
+        if(k>=2){
+            if(k==2)in.warning=1;
+            if(k==3)in.call=1;
+            if(k==4)in.reverse=1;
+            if(k==5)in.power=0;
+            if(k==6)in.route_known=0;
+            if(k==7)in.safe_sleep=0;
+            if(k==8)in.owner++;
+            if(k==9)readback.amp^=1;
+            readback.stamp++;
+            uint8_t selection=k==12 ? front.fader+1 : front.fader;
+            if(sleep_step(&s,&a,in,k==10 ? touch() : SLEEP_NO_TOUCH,readback,k==11,
+                          selection,40,readback.stamp,&plan,&gain,&out)!=SLEEP_NO_PAIR ||
+               out.valid || s.reenable_pending)return 102+k;
+            in=input;
+            echo.stamp++;
+        }
+        enum SleepDecision result=REVIEW(k ? SLEEP_NO_TOUCH : touch(),echo,0);
+        if(k<2){
+            if(result!=SLEEP_PREVIEW_PAIR || !out.valid || out.fader!=front.fader ||
+               out.balance!=initial.balance || s.watch.phase!=SLEEP_WAIT_POSITION ||
+               s.watch.original.stamp!=echo.stamp || s.watch.original.fader!=initial.fader)
+                return 115+k;
+            readback=front;readback.stamp=echo.stamp+1;
+            if(REVIEW(SLEEP_NO_TOUCH,readback,0)!=SLEEP_NO_PAIR || out.valid ||
+               s.watch.phase!=SLEEP_OBSERVED)return 117;
+            readback.stamp++;
+            if(REVIEW(touch(),readback,0)!=SLEEP_RESTORE_PAIR || !out.valid ||
+               out.fader!=initial.fader || out.balance!=initial.balance)return 118;
+        }else if(result!=SLEEP_NO_PAIR || out.valid)return 119+k;
+        echo.stamp+=3;
+        if(REVIEW(SLEEP_NO_TOUCH,echo,0)!=SLEEP_NO_PAIR || out.valid)return 132;
+    }
+    /* Re-enable without a sample. A delayed pair from before that press
+     * and a report at the same stamp as the press must not re-arm it. */
+    s=saved;a=audio;in=input;settings55.sleep_preview=1;
+    readback=rows[2];
+    if(REVIEW(touch(),readback,0)!=SLEEP_RESTORE_PAIR)return 134;
+    uint32_t press=readback.stamp+3;
+    if(sleep_step(&s,&a,in,touch(),readback,0,front.fader,40,press,&plan,&gain,&out)
+       !=SLEEP_NO_PAIR || out.valid || !s.reenable_pending)return 135;
+    readback=initial;
+    readback.stamp=press;
+    if(REVIEW(SLEEP_NO_TOUCH,readback,0)!=SLEEP_NO_PAIR || out.valid ||
+       !s.reenable_pending)return 138;
+    readback.stamp=press-1;
+    if(sleep_step(&s,&a,in,SLEEP_NO_TOUCH,readback,0,front.fader,40,press+1,&plan,&gain,&out)
+       !=SLEEP_NO_PAIR || out.valid || !s.reenable_pending)return 136;
+    readback.stamp=press+2;
+    if(REVIEW(SLEEP_NO_TOUCH,readback,0)!=SLEEP_PREVIEW_PAIR || !out.valid ||
+       s.reenable_pending || s.watch.original.stamp!=readback.stamp)return 137;
+    return writes || exists || opens!=closed ? 133 : 0;
+#endif
     for(unsigned k=0;k<9;k++){
         s=saved;a=audio;in=input;settings55.sleep_preview=1;
         readback=rows[2];
