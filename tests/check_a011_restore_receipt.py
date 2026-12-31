@@ -29,6 +29,18 @@ def space(raw,budget,previous):
                 final_allowance_clusters=LIMIT-2-last//512)
 
 
+def tie_completion(check,phase,pin,raw):
+    """Do not mix a cold menu with a different observation of the same file set."""
+    steps=check['observations']
+    if (check['side']+'-cold'!=phase or check['cold_receipt']!=pin or
+            check['physical'] is not False or check['cycle']!=2 or
+            check['virtual_completion'] is not True or check['physical_power_cut_verified'] is not False or
+            check['members']!=raw['members'] or check['volume']!=raw['volume_sha256'] or not steps or
+            any(row['tail_closed'] for row in steps[:-1]) or steps[-1]['tail_closed'] is not True or
+            steps[-1]['outstanding']!=[0,0] or not steps[-1]['fats_equal'] or steps[-1]['backup_present']):
+        raise ValueError('mismatched menu completion')
+
+
 def summarize(profile,version,cycle='cycle1'):
     if not __debug__ or profile not in PROFILES or version not in (R6,R12,R13):
         raise ValueError('reviewed PC receipts only')
@@ -56,6 +68,8 @@ def summarize(profile,version,cycle='cycle1'):
             prev=receipt[phase.replace('cold','applied')]
             assert row['cold_menu'] is True and not row['overlay_sectors'][0]
             assert row['raw']==prev['raw'] and row['media']==prev['media']
+            if proof:
+                tie_completion(history[phase.replace('cold','applied')]['completion'],phase,digest,row['raw'])
             menu=root/phase/'oem.png'
             assert menu.resolve(strict=True)==menu
             report['menu_sha256']=lab.file_hash(menu)
@@ -81,6 +95,8 @@ def summarize(profile,version,cycle='cycle1'):
             verified=inspect(version,phase.split('-')[0],cycle)
             assert verified['trace']==tail['trace'] and verified['volume']==row['raw']['volume_sha256']
             count=len(verified['observations'])-1
+            assert verified['first_return']==proof and verified['version']==version
+            report['completion']=verified
         assert cmds==list(range(tail['deleted']+1,tail['deleted']+count+1))
         report['after_marker']=dict(deleted=tail['deleted'],count=len(cmds),last=cmds[-1])
         if phase=='restore-applied':

@@ -28,6 +28,20 @@ class RestoredSectors(TestCase):
             with self.assertRaises(AssertionError):quantify(rows[:2]+[(wrong,{'/a':[4,10]})])
         with self.assertRaises(AssertionError):quantify(rows[:2]+[(restored,{'/b':[4,10]})])
 
+    def test_unchanged_contents_do_not_excuse_unrelated_relocation(self):
+        from check_a011_restored_sectors import unchanged_outside
+        old={'media':(5,8),'other':(13,17),'empty':()}
+        new=dict(old,media=(20,21))
+        self.assertEqual(unchanged_outside(old,new,{'media'}),2)
+        for other,names in [(dict(new,other=(17,13)),{'media'}),
+                            (dict(new,added=()),{'media'}),(new,{'missing'})]:
+            with self.assertRaises(ValueError):unchanged_outside(old,other,names)
+
+    def test_reject_mixed_comparisons(self):
+        from check_a011_restored_sectors import compare
+        for opt in ('r12','r13','profiles'):
+            with self.assertRaises(ValueError):compare(**{opt:True},repeat='wrong')
+
     def test_allocation_boundaries(self):
         raw=bytearray(3073*512)
         pack_into('<I',raw,3072*512+12,0x0fffffff)

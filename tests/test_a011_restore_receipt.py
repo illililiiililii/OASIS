@@ -15,6 +15,23 @@ class MenuOrder(TestCase):
             with self.assertRaises(ValueError):sequence(prefix+part+done+menu)
 
 
+class CompletionMatch(TestCase):
+    def test_bind_the_menu_to_the_volume_and_final_fat_cut(self):
+        from check_a011_restore_receipt import tie_completion
+        raw=dict(members=119,volume_sha256='vol')
+        final=dict(tail_closed=True,outstanding=[0,0],fats_equal=True,backup_present=False)
+        proof=dict(cycle=2,physical=False,virtual_completion=True,physical_power_cut_verified=False,
+                   cold_receipt='abc',side='restore',members=119,volume='vol',
+                   observations=[dict(tail_closed=False),final])
+        def apply(row):tie_completion(row,'restore-cold','abc',raw)
+        apply(proof)
+        for key,value in [('cold_receipt','old'),('side','install'),('members',125),
+                          ('volume','other'),('physical',True),('cycle',1),('observations',[]),
+                          ('observations',[final,final]),('observations',[dict(final,outstanding=[1,0])]),
+                          ('observations',[dict(final,backup_present=True)])]:
+            with self.assertRaises(ValueError):apply(proof|{key:value})
+
+
 class Capacity(TestCase):
     def setUp(self):
         self.peak=(LIMIT-2-FLOOR)*512

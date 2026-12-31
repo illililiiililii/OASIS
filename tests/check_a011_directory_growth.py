@@ -81,7 +81,7 @@ def run():
     if cycle=='cycle2':
         assert results['enhanced']['directory_delta_bytes']==audit['allocation_delta']
         return dict(physical=False,cycle=2,version=version,receipts={'enhanced':digest},
-                    first_return=proof,profiles=results)
+                    first_return=proof,profiles=results,normal_menu=audit)
     return dict(physical=False,cycle=1,version=version,receipts=pins,profiles=results)
 
 

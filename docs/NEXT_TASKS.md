@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 2차 restore-applied Verified 및 선반환 검산 뒤 restore-cold. 적용 영수증 SHA-256으로 check_a011_restored_sectors --repeat 수행. 콜드 뒤 check_a011_directory_growth --r13 cycle2의 normal_menu에 설치 및 복원 완료 검산 포함. 설정·지도와 후방은 별도다.
+
 - PID 33432, a011-r13-enhanced-cycle2-restore-applied.out/.err 및 영수증 확인. 정상 완료 시 check_a011_repeat_apply restore와 check_a011_early_space A011-R13 cycle2 cb87ab439ddb6be14dc1c8af80ff8f32d17ffd7cd0de9060a0ebd797b0ac3d04 후 restore-cold 진행. 콜드·사용자 데이터·후방은 별도다.
 
 - R13 cycle2 restore-prepared PID 39368 정상 종료·Verified 확인 후 check_a011_tail_plan restore. before_apply, 예상 쓰기와 준비 영수증 해시 저장. match_preparation에서 복원 계획 핀 확인도 연결한 후 restore-applied, check_a011_repeat_apply restore, 선반환 검사 및 restore-cold.

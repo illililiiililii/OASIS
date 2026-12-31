@@ -43,6 +43,10 @@ def load(revision,stock,*,profile='enhanced'):
     assert data['pins']==item['pins'] and data['rollback_pins']==item['rollback_pins']
     assert data['seed']['pin']==SEED[1] and ORDER[-2]=='restore-applied'
     js=[SEED]+[(root/phase/'writes.bin',data[phase]['pin']) for phase in ORDER[:-1]]
+    return restored(js,data,stock)
+
+
+def restored(js,data,stock):
     assert all(p.resolve(strict=True)==p for p,_ in js)
     with lab.hold(lab.STOCK,lab.MEDIA,js):
         volume=read_disk(js)
@@ -130,13 +134,44 @@ def artwork(volume,media):
     return dict(clusters=runs(selected),sha256=pin)
 
 
-def compare(*,r12=False,profiles=False,r13=False):
-    if sum((profiles,r12,r13))>1:raise ValueError('one comparison required')
+def second(stock,expected):
+    from check_a011_lineage import audit_start,read_receipt,verify_origin,require_cold,R13
+    from check_a011_tail_plan import require_preparation
+    root,js,proof,_=audit_start('enhanced',R13,'cycle2')
+    row,pin=read_receipt(root,'restore-applied','enhanced',R13)
+    if pin!=expected or pin==R13_PIN:raise ValueError('unexpected second return')
+    verify_origin(row,proof)
+    require_cold(root,row)
+    require_preparation(root,row)
+    js.extend((root/k/'writes.bin',row[k]['pin']) for k in ORDER[:-1])
+    assert len(js)==12
+    return restored(js,row,stock)
+
+
+def unchanged_outside(left,right,replaced):
+    if left.keys()!=right.keys() or not replaced<=left.keys():
+        raise ValueError('invalid APP inventories')
+    stable=left.keys()-replaced
+    if any(left[k]!=right[k] for k in stable):
+        raise ValueError('unexpected relocation outside rollback')
+    return len(stable)
+
+
+def compare(*,r12=False,profiles=False,r13=False,repeat=None):
+    if sum((profiles,r12,r13,repeat is not None))>1:raise ValueError('one comparison required')
     if not __debug__:raise ValueError('strict PC checks required')
     stock={k:bytes.fromhex(v) for k,v in hashes(read(OEM/'GD13MY',OFFICIAL)).items()}
     pins={'A011-R6':PINS['A011-R6'],'A011-R12':R12_PIN} if r12 else PINS
     if r13:pins={'A011-R12':R12_PIN,'A011-R13':R13_PIN}
-    if profiles:
+    if repeat is not None:
+        from check_a011_pair import selection
+        pins={'cycle1':R13_PIN,'cycle2':repeat}
+        a,ad,am,af=load('A011-R13',stock)
+        b,bd,bm,bf=second(stock,repeat)
+        changed=selection(True)[-1]
+        stable=unchanged_outside(af,bf,changed)
+        assert len(changed)==12 and stable==107
+    elif profiles:
         pins={'base':R12_BASE_PIN,'enhanced':R12_PIN}
         (a,ad,am,af),(b,bd,bm,bf)=[load('A011-R12',stock,profile=k) for k in pins]
     else:
@@ -150,7 +185,7 @@ def compare(*,r12=False,profiles=False,r13=False):
         if key=='directory_to_directory':
             fields.update(directory_differences(a[i:i+512],b[i:i+512]))
     extra={}
-    if r12 or profiles or r13:
+    if r12 or profiles or r13 or repeat is not None:
         moved=movements(af,bf)
         if r12:
             assert sum(x['first'][0]!=x['first'][1] for x in moved)==fields['active_start_low']
@@ -158,7 +193,10 @@ def compare(*,r12=False,profiles=False,r13=False):
         if r13:
             extra.update(unchanged_file_chains=len(stock)-len(moved),
                          same_file_bytes=not moved and not stats['file_to_file'],same_fats=a[3072*512:12288*512]==b[3072*512:12288*512])
-        if profiles:
+        if repeat is not None:
+            extra.update(unchanged_outside_rollback=stable,release=False,cold_verified=False,
+                         same_fats=a[3072*512:12288*512]==b[3072*512:12288*512])
+        if profiles or repeat is not None:
             # Equal contents can mask a change in allocation, e.g. zero-filled
             # sectors. Count cluster ownership independently of byte changes.
             old={c for chain in af.values() for c in chain}
@@ -170,7 +208,7 @@ def compare(*,r12=False,profiles=False,r13=False):
             extra.update(file_clusters=len(old),relocated_allocation_each_way=len(new-old),
                          identical_bytes_free_to_file=len(new-old)-stats['free_to_file'],
                          identical_bytes_file_to_free=len(old-new)-stats['file_to_free'])
-            extra.update(version='A011-R12',unchanged_file_chains=len(stock)-len(moved),
+            extra.update(version='A011-R12' if profiles else 'A011-R13',unchanged_file_chains=len(stock)-len(moved),
                          more_extents=sum(x['extents'][1]>x['extents'][0] for x in moved),
                          fewer_extents=sum(x['extents'][1]<x['extents'][0] for x in moved))
     return dict(**extra,physical=False,phase='restore-applied',receipts=pins,stock_members=len(stock),
@@ -179,5 +217,8 @@ def compare(*,r12=False,profiles=False,r13=False):
 
 
 if __name__=='__main__':
+    if len(sys.argv)==3 and sys.argv[1]=='--repeat':
+        print(json.dumps(compare(repeat=sys.argv[2]),indent=2))
+        sys.exit(0)
     if sys.argv[1:] not in ([],['--r12'],['--profiles'],['--r13']):raise ValueError('fixed PC inputs only')
     print(json.dumps(compare(r12=sys.argv[1:]==['--r12'],profiles=sys.argv[1:]==['--profiles'],r13=sys.argv[1:]==['--r13']),indent=2))
