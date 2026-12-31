@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 enhanced cycle1 restore-applied 검증 후 restore-cold 실행 중. 신규 시험 금지. astra92/a011-r13-enhanced-restore-cold.out 끝 Verified 및 빈 .err와 프로세스 종료 확인.
+
 - R13 개선형 설치 준비·적용·콜드 시점까지 지도 변경 0섹터, 설정 사슬 520개 정상. R12 복원 대조도 일치. R13 restore-prepared 진행 중으로 아직 복원 완료 전.
 
 - R13 개선형 restore-prepared 단일 CE 계속 실행. astra92/a011-r13-enhanced-restore-prepared.out 끝 Verified enhanced restore-prepared + 64자리 해시와 빈 .err, astra88/A011-R13-enhanced-cycle1/restore-prepared.json 및 종료를 모두 확인한다. 03~07 PC 보관. 01·02·08·09 미완료.

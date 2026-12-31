@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 콜드 후 check_a011_restore_receipt enhanced A011-R13, check_a011_completion A011-R13 restore, check_a011_user_data A011-R13 restore, check_a011_restore_menu --r13. 이후 실제 후방 및 UTC 확인.
+
 - R13 개선형 정상 메뉴 준비→적용→선반환 검증→콜드 이후 check_a011_user_data A011-R13 restore도 실행. 119개·표식·후방·UTC 분리 판정 유지.
 
 - 준비가 정상 종료되면 check_a011_cycle enhanced restore-applied A011-R13 cycle1 → check_a011_early_space A011-R13 → check_a011_cycle enhanced restore-cold A011-R13 cycle1 → check_a011_restore_receipt enhanced A011-R13 및 check_a011_completion A011-R13 restore. 완료 전에 다음 CE나 압축 금지. 후방 및 독립 UTC 2226 후속.
