@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 2회차 정상 복원 후 26M 가상 후방 재검산. 44회 검정 후 6.416809초에 영상·경고·가이드 도달. 12→6구간이어도 FAT 89→252회. 뒤쪽 체인 재접근 모형 및 설치·복원 순서 변경 한계는 CAMERA.md. 실기 HOLD.
+
 - 07:32:15 R13 개선형 2차 복원 후 콜드 Verified 830b0d76… / c50c443b…. 정상 메뉴 6단계·지도·설정·화면 검산. 07:34:06 MatchedA011R13EnhancedUndoRepeat26 단독 기동 PID 21908, 로그 astra92/a011-r13-enhanced-cycle2-rear.out 및 .err. 중복 금지.
 
 - R13 2차 복원 적용 Verified ee1ae0b2… / 232e4c6d…. 07:24:39 KST restore-cold PID 38000 단독 기동. 07 현장 지침·체크섬과 보관 목록 검산. 실기·USB·DSP HOLD.

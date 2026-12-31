@@ -49,7 +49,7 @@ def return_inputs(pool,layout,undo):
     return free,1510,returned
 
 
-def search(mat,order,undo):
+def search(mat,order,undo,*,capture=None):
     stock,installed,restored=[m[0] for m in mat[:3]]
     up=sizes(installed,order)
     down=sizes(restored,undo)
@@ -87,6 +87,7 @@ def search(mat,order,undo):
                 if p==TARGET and result[p][-1][1]<1501:break
             else:
                 paired+=1
+                if capture is not None:capture(tuple(tuple(pair) for pair in result[TARGET]))
                 if not acceptable(result[TARGET]):continue
                 changed+=1
                 rank=(len(result[TARGET]),sum(map(len,result.values())),seq,alternate)

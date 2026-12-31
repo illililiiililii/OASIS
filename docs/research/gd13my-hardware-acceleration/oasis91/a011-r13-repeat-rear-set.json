@@ -1,0 +1,340 @@
+{
+  "version": "A011-R13",
+  "physical": false,
+  "release": false,
+  "hz": 32768,
+  "returns": [
+    "498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb",
+    "c50c443bc1d251ac6d758ed50183657be140da819617bd4d7340b6e16d98b3a7"
+  ],
+  "cases": [
+    {
+      "context": "5fc1ae3e01d5b5081590cb7cf2c8b696bd4f4093809c481f488ff698ff7a744f",
+      "events": {
+        "key": "Matched96Stock26",
+        "ddi_pairs": 292,
+        "lcd_pairs": 64,
+        "dma": 58204,
+        "image": 81278,
+        "warning": 81278,
+        "guide": 81278,
+        "full": 81278,
+        "black_dma": 7,
+        "first8": "FAIL missing acquisition evidence",
+        "returned": true,
+        "release_after_clear": 14308
+      },
+      "timing": {
+        "key": "Matched96Stock26",
+        "mmc": "47ed4c0d8b3c3c39ebee7e68ba25f09bf08e11923b3d5ba1e62c01e73684693d",
+        "extents": 1,
+        "first8": "FAIL missing acquisition evidence",
+        "black": 7,
+        "before": 17128,
+        "reading": 7840,
+        "after": 56310,
+        "full": 81278,
+        "distinct": 0,
+        "reread_since_boot": 0,
+        "fat_runs": [],
+        "fat_span": [],
+        "longest_interval": 0
+      },
+      "walk": {
+        "key": "Matched96Stock26",
+        "mmc": "47ed4c0d8b3c3c39ebee7e68ba25f09bf08e11923b3d5ba1e62c01e73684693d",
+        "first8": "FAIL missing acquisition evidence",
+        "last_media": [
+          16350,
+          27222
+        ],
+        "first_touch": [],
+        "prior_touch": [],
+        "pre_art_gap": 778,
+        "first_fat": null,
+        "first_prior_touch": null,
+        "art": 17128,
+        "full": 81278
+      },
+      "return_pixels": {
+        "before_to_return": 0,
+        "after_to_return": 0
+      },
+      "suffix_model": {
+        "max_logical": 131558,
+        "extent_last": 152766,
+        "tail_clusters": 0,
+        "expected_fat_runs": [],
+        "observed": 0,
+        "exact_sequence": true
+      },
+      "matches_stock": {
+        "map": true,
+        "back": true,
+        "after": true,
+        "consent": true
+      }
+    },
+    {
+      "context": "3d215ca6cd42a467dd569a1edb0aca525c7c875a29d22a7082343f0bc92d96be",
+      "events": {
+        "key": "MatchedA011R13EnhancedUndo26",
+        "ddi_pairs": 291,
+        "lcd_pairs": 64,
+        "dma": 60559,
+        "image": 126108,
+        "warning": 126108,
+        "guide": 126108,
+        "full": 126108,
+        "black_dma": 20,
+        "first8": "FAIL missing acquisition evidence",
+        "returned": true,
+        "release_after_clear": 12832
+      },
+      "timing": {
+        "key": "MatchedA011R13EnhancedUndo26",
+        "mmc": "24d0259eadfb6a414d7a2d5055869e285e9405d200e0d9c269caaf1497c70384",
+        "extents": 12,
+        "first8": "FAIL missing acquisition evidence",
+        "black": 20,
+        "before": 84328,
+        "reading": 8071,
+        "after": 33709,
+        "full": 126108,
+        "distinct": 89,
+        "reread_since_boot": 80,
+        "fat_runs": [
+          [
+            3083,
+            9
+          ],
+          [
+            0,
+            12
+          ],
+          [
+            89,
+            11
+          ],
+          [
+            112,
+            1
+          ],
+          [
+            115,
+            56
+          ]
+        ],
+        "fat_span": [
+          18429,
+          84051
+        ],
+        "longest_interval": 15324
+      },
+      "walk": {
+        "key": "MatchedA011R13EnhancedUndo26",
+        "mmc": "24d0259eadfb6a414d7a2d5055869e285e9405d200e0d9c269caaf1497c70384",
+        "first8": "FAIL missing acquisition evidence",
+        "last_media": [
+          17607,
+          27222
+        ],
+        "first_touch": [
+          [
+            3083,
+            9
+          ]
+        ],
+        "prior_touch": [
+          [
+            0,
+            12
+          ],
+          [
+            89,
+            11
+          ],
+          [
+            112,
+            1
+          ],
+          [
+            115,
+            56
+          ]
+        ],
+        "pre_art_gap": 66721,
+        "first_fat": 18429,
+        "first_prior_touch": 22213,
+        "art": 84328,
+        "full": 126108
+      },
+      "return_pixels": {
+        "before_to_return": 0,
+        "after_to_return": 0
+      },
+      "suffix_model": {
+        "max_logical": 131558,
+        "extent_last": 141918,
+        "tail_clusters": 10848,
+        "expected_fat_runs": [
+          [
+            3083,
+            9
+          ],
+          [
+            0,
+            12
+          ],
+          [
+            89,
+            11
+          ],
+          [
+            112,
+            1
+          ],
+          [
+            115,
+            56
+          ]
+        ],
+        "observed": 89,
+        "exact_sequence": true
+      },
+      "matches_stock": {
+        "map": true,
+        "back": true,
+        "after": true,
+        "consent": true
+      }
+    },
+    {
+      "context": "78a8ad51a9fc3b26d3335bc23249a6bb247840ff362ef30d875a1657a13ee22b",
+      "events": {
+        "key": "MatchedA011R13EnhancedUndoRepeat26",
+        "ddi_pairs": 289,
+        "lcd_pairs": 64,
+        "dma": 66065,
+        "image": 210266,
+        "warning": 210266,
+        "guide": 210266,
+        "full": 210266,
+        "black_dma": 44,
+        "first8": "FAIL missing acquisition evidence",
+        "returned": true,
+        "release_after_clear": 10864
+      },
+      "timing": {
+        "key": "MatchedA011R13EnhancedUndoRepeat26",
+        "mmc": "807c844087c015a94d6b43b30986b14ddd45920d5139a30608af8166cbc445d9",
+        "extents": 6,
+        "first8": "FAIL missing acquisition evidence",
+        "black": 44,
+        "before": 168959,
+        "reading": 8188,
+        "after": 33119,
+        "full": 210266,
+        "distinct": 252,
+        "reread_since_boot": 252,
+        "fat_runs": [
+          [
+            1715,
+            2
+          ],
+          [
+            1733,
+            250
+          ]
+        ],
+        "fat_span": [
+          19559,
+          168864
+        ],
+        "longest_interval": 15459
+      },
+      "walk": {
+        "key": "MatchedA011R13EnhancedUndoRepeat26",
+        "mmc": "807c844087c015a94d6b43b30986b14ddd45920d5139a30608af8166cbc445d9",
+        "first8": "FAIL missing acquisition evidence",
+        "last_media": [
+          18812,
+          27222
+        ],
+        "first_touch": [],
+        "prior_touch": [
+          [
+            1715,
+            2
+          ],
+          [
+            1733,
+            250
+          ]
+        ],
+        "pre_art_gap": 150147,
+        "first_fat": 19559,
+        "first_prior_touch": 19559,
+        "art": 168959,
+        "full": 210266
+      },
+      "return_pixels": {
+        "before_to_return": 0,
+        "after_to_return": 0
+      },
+      "suffix_model": {
+        "max_logical": 119217,
+        "extent_last": 120764,
+        "tail_clusters": 32002,
+        "expected_fat_runs": [
+          [
+            1715,
+            2
+          ],
+          [
+            1733,
+            250
+          ]
+        ],
+        "observed": 252,
+        "exact_sequence": true
+      },
+      "matches_stock": {
+        "map": true,
+        "back": true,
+        "after": true,
+        "consent": true
+      }
+    }
+  ],
+  "first_vs_stock": {
+    "ticks": {
+      "before": 67200,
+      "reading": 231,
+      "after": -22601,
+      "full": 44830
+    },
+    "pre_art_gap": 65943,
+    "black": 13
+  },
+  "second_vs_stock": {
+    "ticks": {
+      "before": 151831,
+      "reading": 348,
+      "after": -23191,
+      "full": 128988
+    },
+    "pre_art_gap": 149369,
+    "black": 37
+  },
+  "second_vs_first": {
+    "ticks": {
+      "before": 84631,
+      "reading": 117,
+      "after": -590,
+      "full": 84158
+    },
+    "pre_art_gap": 83426,
+    "black": 24
+  }
+}

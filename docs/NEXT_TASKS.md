@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 07:45 종료한 MatchedA011R13EnhancedUndoRepeat26 및 2227 재실행 금지. 첫 정상 복원 순서 변경만으로는 9,984쌍 모두 예상 89개 FAT 조회를 피하지 못했다. 순정 RBMedia 보존과 기존 개선형 그림 병행 가능성부터 검토.
+
 - PID 21908 및 a011-r13-enhanced-cycle2-rear 로그 확인. 정상 완료 후 check_a011_camera MatchedA011R13EnhancedUndoRepeat26, 순정 및 1차와 같은 입력·674번 요청·검정·첫 8쌍·23,223픽셀·해제 비교. 2227은 별도 0x00f 단독. D 16 GiB 유지, 패키징 예상 잔여 여유가 약 250 MB인 점 유의.
 
 - 2차 복원 콜드 Verified 후 check_a011_directory_growth --r13 cycle2 및 check_a011_user_data A011-R13 restore cycle2 cb87ab439ddb6be14dc1c8af80ff8f32d17ffd7cd0de9060a0ebd797b0ac3d04 검산. 통과 후에만 check96_rear MatchedA011R13EnhancedUndoRepeat26 단독 0xf00. 가상 AA 2227은 별도다.

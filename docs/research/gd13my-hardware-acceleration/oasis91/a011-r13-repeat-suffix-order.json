@@ -1,0 +1,55 @@
+{
+  "version": "A011-R13",
+  "physical": false,
+  "release": false,
+  "modified": false,
+  "model_only": true,
+  "observations": "7ec724c9fa527f3c432b178e5a396777bb8035711e737bd2813a49a45c34378a",
+  "receipts": {
+    "first": "498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb",
+    "applied": "eda23d1731514c0b76099e99d802605beb0a1952e8031f5f53c73c4c0e8efeaa",
+    "cold": "cb87ab439ddb6be14dc1c8af80ff8f32d17ffd7cd0de9060a0ebd797b0ac3d04"
+  },
+  "baseline": {
+    "install_margin": 4250,
+    "restore_margin": 4275,
+    "install_at_margin": 3456,
+    "install_retained": 3072,
+    "restore_at_margin": 2304,
+    "distinct_initial_free": 56,
+    "considered": 7077888,
+    "retained": 9984,
+    "without_prior_seek_signature": 0,
+    "example": null
+  },
+  "distinct_layouts": 4,
+  "largest_last_run": 7108,
+  "estimates": [
+    {
+      "logical": 119217,
+      "minimum": 89,
+      "maximum": 89,
+      "no_tail": 0,
+      "pairs": 9984,
+      "histogram": [
+        [
+          89,
+          9984
+        ]
+      ]
+    },
+    {
+      "logical": 131558,
+      "minimum": 89,
+      "maximum": 89,
+      "no_tail": 0,
+      "pairs": 9984,
+      "histogram": [
+        [
+          89,
+          9984
+        ]
+      ]
+    }
+  ]
+}
