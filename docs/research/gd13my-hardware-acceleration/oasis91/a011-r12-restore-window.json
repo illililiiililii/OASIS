@@ -1,0 +1,337 @@
+{
+  "physical": false,
+  "modified": false,
+  "clusters": 152767,
+  "comparisons": [
+    {
+      "version": "A011-R6",
+      "receipt": "9e8a6f3839a9ecc9e99bfc56f87531e33d2d4e46a2d76d4dc5fb8530abc2fe39",
+      "observed": 12,
+      "layout": {
+        "conservative": {
+          "limit": 393216,
+          "current": {
+            "available": 229788,
+            "longest": 83044,
+            "minimum_runs": 2,
+            "single_start_count": 0
+          },
+          "optimistic": {
+            "available": 371595,
+            "longest": 152847,
+            "minimum_runs": 1,
+            "single_start_count": 81
+          },
+          "possible_windows": [
+            [
+              14732,
+              152847
+            ]
+          ]
+        },
+        "volume": {
+          "limit": 512002,
+          "current": {
+            "available": 348574,
+            "longest": 187110,
+            "minimum_runs": 1,
+            "single_start_count": 34344
+          },
+          "optimistic": {
+            "available": 490381,
+            "longest": 187110,
+            "minimum_runs": 1,
+            "single_start_count": 34425
+          },
+          "possible_windows": [
+            [
+              14732,
+              152847
+            ],
+            [
+              324892,
+              187110
+            ]
+          ]
+        }
+      },
+      "orders": [
+        {
+          "order": [
+            "av",
+            "bt",
+            "navi"
+          ],
+          "media": 12,
+          "total": 24,
+          "tail": [
+            14732,
+            7103
+          ],
+          "baseline": true,
+          "budget": {
+            "peak": 323403,
+            "margin": 4275
+          },
+          "map_runs": 1,
+          "bt_runs": 1
+        },
+        {
+          "order": [
+            "av",
+            "navi",
+            "bt"
+          ],
+          "media": 12,
+          "total": 26,
+          "tail": [
+            14732,
+            7103
+          ],
+          "baseline": false,
+          "budget": {
+            "peak": 323403,
+            "margin": 4275
+          },
+          "map_runs": 2,
+          "bt_runs": 2
+        },
+        {
+          "order": [
+            "bt",
+            "av",
+            "navi"
+          ],
+          "media": 11,
+          "total": 24,
+          "tail": [
+            14732,
+            46293
+          ],
+          "baseline": false,
+          "budget": {
+            "peak": 323403,
+            "margin": 4275
+          },
+          "map_runs": 1,
+          "bt_runs": 2
+        },
+        {
+          "order": [
+            "bt",
+            "navi",
+            "av"
+          ],
+          "baseline": false,
+          "short_at": "/application/navi/resource.rsc",
+          "short_by": 22,
+          "budget": {
+            "peak": 323421,
+            "margin": 4257
+          }
+        },
+        {
+          "order": [
+            "navi",
+            "av",
+            "bt"
+          ],
+          "media": 6,
+          "total": 25,
+          "tail": [
+            14732,
+            77571
+          ],
+          "baseline": false,
+          "budget": {
+            "peak": 323403,
+            "margin": 4275
+          },
+          "map_runs": 8,
+          "bt_runs": 1
+        },
+        {
+          "order": [
+            "navi",
+            "bt",
+            "av"
+          ],
+          "baseline": false,
+          "short_at": "/application/bt/dhabiggui_lit.gcf",
+          "short_by": 22,
+          "budget": {
+            "peak": 323421,
+            "margin": 4257
+          }
+        }
+      ],
+      "marker": 1509,
+      "observed_above_budget": 968
+    },
+    {
+      "version": "A011-R12",
+      "receipt": "78b53724503f373681df1df8efcb07b21d46e269f5764fd642efa69cd92cbb5f",
+      "observed": 12,
+      "layout": {
+        "conservative": {
+          "limit": 393216,
+          "current": {
+            "available": 229788,
+            "longest": 83045,
+            "minimum_runs": 2,
+            "single_start_count": 0
+          },
+          "optimistic": {
+            "available": 371595,
+            "longest": 152847,
+            "minimum_runs": 1,
+            "single_start_count": 81
+          },
+          "possible_windows": [
+            [
+              14732,
+              152847
+            ]
+          ]
+        },
+        "volume": {
+          "limit": 512002,
+          "current": {
+            "available": 348574,
+            "longest": 187110,
+            "minimum_runs": 1,
+            "single_start_count": 34344
+          },
+          "optimistic": {
+            "available": 490381,
+            "longest": 187110,
+            "minimum_runs": 1,
+            "single_start_count": 34425
+          },
+          "possible_windows": [
+            [
+              14732,
+              152847
+            ],
+            [
+              324892,
+              187110
+            ]
+          ]
+        }
+      },
+      "orders": [
+        {
+          "order": [
+            "av",
+            "bt",
+            "navi"
+          ],
+          "media": 12,
+          "total": 24,
+          "tail": [
+            14732,
+            7104
+          ],
+          "baseline": true,
+          "budget": {
+            "peak": 323403,
+            "margin": 4275
+          },
+          "map_runs": 1,
+          "bt_runs": 1
+        },
+        {
+          "order": [
+            "av",
+            "navi",
+            "bt"
+          ],
+          "media": 12,
+          "total": 26,
+          "tail": [
+            14732,
+            7104
+          ],
+          "baseline": false,
+          "budget": {
+            "peak": 323403,
+            "margin": 4275
+          },
+          "map_runs": 2,
+          "bt_runs": 2
+        },
+        {
+          "order": [
+            "bt",
+            "av",
+            "navi"
+          ],
+          "media": 11,
+          "total": 24,
+          "tail": [
+            14732,
+            46294
+          ],
+          "baseline": false,
+          "budget": {
+            "peak": 323403,
+            "margin": 4275
+          },
+          "map_runs": 1,
+          "bt_runs": 2
+        },
+        {
+          "order": [
+            "bt",
+            "navi",
+            "av"
+          ],
+          "baseline": false,
+          "short_at": "/application/navi/resource.rsc",
+          "short_by": 23,
+          "budget": {
+            "peak": 323422,
+            "margin": 4256
+          }
+        },
+        {
+          "order": [
+            "navi",
+            "av",
+            "bt"
+          ],
+          "media": 6,
+          "total": 25,
+          "tail": [
+            14732,
+            77572
+          ],
+          "baseline": false,
+          "budget": {
+            "peak": 323403,
+            "margin": 4275
+          },
+          "map_runs": 8,
+          "bt_runs": 1
+        },
+        {
+          "order": [
+            "navi",
+            "bt",
+            "av"
+          ],
+          "baseline": false,
+          "short_at": "/application/bt/dhabiggui_lit.gcf",
+          "short_by": 23,
+          "budget": {
+            "peak": 323422,
+            "margin": 4256
+          }
+        }
+      ],
+      "marker": 1509,
+      "observed_above_budget": 968
+    }
+  ]
+}
