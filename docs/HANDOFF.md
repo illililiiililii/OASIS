@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R10 대응 PC-Packages/03-Restore/enhanced 및 base 두 폴더, 서로 독립인 88개 파일을 각각 두 차례 재읽어 일치 확인. check_a011_pc_restore verify로만 재검사. 현재 install-prepared와 구분.
+
 - R10 개선형 install-prepared 20:19 KST 70,756,278틱, 13,829쓰기 진행. 중복 부팅 금지. 별도 display_retry ARM 원음 19/21, 공개 빌드와 모의 소스 일치. AUDIO.md 참조.
 
 - R8 가상 CE 2154/2156의 안내 종료 후 AAC 재합류를 분리했다. 44.1kHz 쓰기 간격 140.411/45.502ms 중 전자에서만 69.138ms 이득 상승 재발. AUDIO.md 참조.
