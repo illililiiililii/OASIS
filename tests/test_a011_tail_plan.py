@@ -39,6 +39,23 @@ class TailPlan(unittest.TestCase):
             with self.assertRaises(ValueError):app_change(before,{**after,120:bytes(512)},marker)
             with self.assertRaises(ValueError):app_change(before,after,marker+1)
 
+    def test_prepared_receipt_is_bound_through_the_restored_cold_boot(self):
+        from unittest.mock import patch
+        from check_a011_tail_plan import preparation,require_preparation
+        self.assertEqual(preparation('install')['expected_writes'],19)
+        proof=preparation('restore')
+        self.assertEqual(proof['expected_writes'],23)
+        self.assertEqual(proof['before_apply']['marker'],proof['marker'])
+        prior={'restore-prepared':proof['prepared'],'first_return':{'receipt':proof['prior']}}
+        final=dict(prior,**{'restore-applied':{},'restore-cold':{}})
+        with patch('check_a011_lineage.read_receipt',return_value=(prior,proof['receipt'])):
+            require_preparation(None,prior)
+            require_preparation(None,final)
+            for key in ('restore-prepared','first_return'):
+                with self.assertRaises(ValueError):require_preparation(None,final|{key:{}})
+        with patch('check_a011_lineage.read_receipt',return_value=(prior,'0'*64)):
+            with self.assertRaises(ValueError):require_preparation(None,final)
+
     def test_second_restore_does_not_release_intervening_clusters(self):
         rows=plan('restore',167551,1509)
         self.assertEqual(len(rows),23)

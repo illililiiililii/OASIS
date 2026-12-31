@@ -67,23 +67,45 @@ def verify(side,head,marker,tail):
     return len(rows)
 
 
+PINS={
+    'install':'b512d9272f6967889788b1925f30362dd490c5809640a01fc4d689e528a1330d',
+    'restore':'caec858ba6a5672c3b0062c4d3744c00e29929da171f0072f5b2d97ec27af44f',
+}
+
+
+def preparation(side):
+    from pathlib import Path
+    import json
+    if not __debug__ or side not in PINS:raise ValueError('unrecognized action')
+    path=(Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-acceleration'
+          /'oasis91'/('a011-r13-cycle2-'+side+'-plan.json'))
+    raw=path.read_bytes().replace(b'\r\n',b'\n')
+    if path.resolve(strict=True)!=path or sha256(raw).hexdigest()!=PINS[side]:
+        raise ValueError('unexpected pre-apply evidence')
+    row=json.loads(raw)
+    if (row['side']!=side or row['version']!='A011-R13' or row['cycle']!=2 or
+            row['physical'] or row['completion_verified'] or
+            row['expected']!=plan(side,row['head'],row['marker']) or
+            len(row['expected'])!=row['expected_writes']):
+        raise ValueError('invalid pre-apply plan')
+    return row
+
+
+def require_preparation(dest,current):
+    from check_a011_lineage import read_receipt,R13,ORDER
+    record=preparation('restore')
+    prepared,pin=read_receipt(dest,'restore-prepared','enhanced',R13)
+    if (pin!=record['receipt'] or prepared['restore-prepared']!=record['prepared'] or
+            prepared!={k:v for k,v in current.items() if k not in ORDER[4:]}):
+        raise ValueError('different second restore preparation')
+
+
 def match_preparation(report,disk,side,tail):
-    """Tie the shorter second-install trace to the exact pre-apply PC observation."""
-    if side=='install':
-        from pathlib import Path
-        import json
-        path=(Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-acceleration'
-              /'oasis91/a011-r13-cycle2-install-plan.json')
-        raw=path.read_bytes().replace(b'\\r\\n',b'\\n')
-        if sha256(raw).hexdigest()!='b512d9272f6967889788b1925f30362dd490c5809640a01fc4d689e528a1330d':
-            raise ValueError('unexpected pre-apply evidence')
-        r=json.loads(raw)
-        if (r['prior']!=report['first_return']['receipt'] or r['prepared']!=report['install-prepared'] or
-                r['volume']!=sha256(disk).hexdigest() or r['expected_writes']!=len(tail['steps']) or
-                r['expected']!=[{k:v for k,v in step.items() if k!='cmd'} for step in tail['steps']]):
-            raise ValueError('different preparation, placement or post-marker trace')
-    elif side!='restore':
-        raise ValueError('unrecognized action')
+    r=preparation(side)
+    if (r['prior']!=report['first_return']['receipt'] or r['prepared']!=report[side+'-prepared'] or
+            r['volume']!=sha256(disk).hexdigest() or r['expected_writes']!=len(tail['steps']) or
+            r['expected']!=[{k:v for k,v in step.items() if k!='cmd'} for step in tail['steps']]):
+        raise ValueError('different preparation, placement or post-marker trace')
 
 
 def predict(side):

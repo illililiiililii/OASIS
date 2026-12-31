@@ -111,6 +111,9 @@ def check_inputs(dest,profile,version,step,journals):
         assert current['first_return']==proof
         if (version,profile)==(R13,'enhanced') and step.startswith('restore-'):
             require_cold(dest,current)
+            if step in ('restore-applied','restore-cold'):
+                from check_a011_tail_plan import require_preparation
+                require_preparation(dest,current)
         expected.extend((dest/k/'writes.bin',current[k]['pin']) for k in ORDER[:i])
     if expected!=journals or any(p.resolve(strict=True)!=p for p,_ in expected):
         raise ValueError('missing, redirected, reordered or foreign journals')
