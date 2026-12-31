@@ -519,3 +519,9 @@ A011-R1-enhanced-cycle1/restore-prepared.json SHA256 99b2a3ff07454a30c55ad575dbe
 - [R13 개선형 설치](a011-r13-install-completion.json)와 [R12 개선형 복원 대조](a011-r12-restore-completion.json). check_a011_completion A011-R13 install 및 A011-R12 restore. 순정 관리자 표식 삭제 이후 완료된 MMC 명령 단위로 가상 APP를 재구성했다. 두 경우 모두 삭제 직후부터 마지막 쓰기까지 22개 시점 중 미완료 21개. 이 중 11개는 FAT 두 사본도 일치했다. 표식·FAT 일치만으로는 완료를 판정할 수 없다.
 - 표식 체인 2건, 구 관리자 백업 디렉터리 정리 1건, 백업 사슬 반환 18건과 실제 소유자, 두 FAT 반환, 정상 관리자 상태 및 성공 반환, 종료 오류 부재, 콜드 저널과의 APP 바이트 일치 및 모든 파일·체인을 함께 확인해야 PC 완료다. 마지막 명령은 각각 10,142와 10,162. 표식 반환부터 관리자 정상 반환까지 247,572·247,528 가상 틱이다. 실제 전원 차단 가능 시점이나 고정 대기 시간으로 사용하지 않는다. 미완성 접두부와 오순서·잔여 쓰기·마지막 FAT 손상 등 관련 단위시험 13건 통과.
 - [현대차 안내](https://update.hyundai.com/KR/KO/updateNoticeView/bWj0vy)는 i30 GD 2013 표준형 2세대의 업데이트 제공 종료일을 2024년 12월 31일로 명시한다. [단말 문의](https://update.hyundai.com/KR/KO/cs) 및 [정비 접수 안내](https://www.hyundai.com/kr/ko/service-membership/service-network/service-reservation-search.html)에서 본체 제조사 및 해당 정비점 직접 문의 경로를 확인했다. 관리자 기동 불능 시 해당 .061 본체를 사용자가 독립 복구할 공식 절차나 재기록 서비스 제공 보장은 확인되지 않았다. APP 전체 예비본도 부트 복구 수단으로 판정하지 않는다.
+
+### 1월 1일 · R13 보관 입력 재검산
+
+- [check_a011_archive --r13](a011-r13-inventory.json)로 기본형·개선형·각 차분 복원별 44파일을 모두 재읽었다. 176파일 합계 10,518,743,604 B는 서로 독립된 복사본을 만들 때의 합계다. [check_a011_delivery --r13](a011-r13-delivery.json)에서 R12보다 양쪽 APP.hdr, APP.spd.000, install.crc, i30_2013.ver만 달라지고 복원본 변경은 0개다.
+- [check_a011_pc_restore verify --r13](a011-r13-pc-restore.json)로 PC-Packages의 이전 독립 보관본 88파일까지 재읽었다. 기존 Gate 0 3개와 SW·AAC 7개 원본 재대조 및 보관 검사 8건 통과. 출고 승인, 실제 복구, 최종 9폴더 작성과 구분한다.
+- 종료된 과거 휘발성 시험 42단계의 단독 링크 writes.bin과 oem.mmc 84개에 NTFS 투명 압축을 적용했다. 파일별 임시 안전 사본 대조 후 길이·시각·SHA-256 불변 확인. 할당 2,528,854,016 B, 논리 8,148,755,296 B. 로컬 astra92/pc-audit-journal-13.jsonl 참조. 활성 R13과 모든 펌웨어·설치·복원 원본 제외. D 여유 25.91 GiB. 실제 패키지와 보관본 생성 시 16 GiB 여유 및 실시간 자원 검사 유지.

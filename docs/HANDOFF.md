@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 복원 준비 계속 진행 중. PC 후보 네 트리와 03-Restore 이전 독립 복사본 재읽기 완료. astra92/A011-R13-inventory-PC-HOLD는 목록 전용이다.
+
 - R13 restore-prepared 진행 중. 설치 21건 후속 쓰기 검산 완료. R13 restore-cold 후 check_a011_completion A011-R13 restore로 MMC·저널·두 FAT와 파일을 다시 확인한다.
 
 - 2027-01-01 KST 03:38:55 R13 개선형 1차 restore-prepared 시작. astra92/a011-r13-enhanced-restore-prepared.out 및 .err, astra88/A011-R13-enhanced-cycle1 확인. 2224 시각 오류 및 감사 직전 시험은 종료. PC 최종 9폴더와 압축본까지가 새 목표. 실물 USB 작성 금지.
