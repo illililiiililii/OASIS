@@ -70,19 +70,44 @@ class ReturnPanel(timing.Panel):
                     status_runs=[[i,v] for i,v in enumerate(samples) if not i or v!=samples[i-1]])
 
 
-def run():
+class OpeningPanel(ReturnPanel):
+    def waveOutOpen(self,handle,device,fmt,callback,instance,flags,*args):
+        def observe():
+            bits=sum(FLAGS[self.names[h-0x6200]] for h,v in self.signals189.items() if v)
+            assert bits&~2==129 and not self.wave_slots
+        if not flags:observe()
+        rc=super().waveOutOpen(handle,device,fmt,callback,instance,flags,*args)
+        if not flags:observe()
+        return rc
+
+
+def run(*,wave_open=False):
     base=timing.reference('r10-guide-display')['session']
-    check=partial(timing.collect,baseline=base,matrix=((1,7),(3,10),(3,99)),exact=False)
-    with patch.object(timing,'Panel',ReturnPanel):
-        result=runner.verify(check,swipe=True,display_retry=True,retry_read=True)
+    matrix=((1,7),(3,10),(3,99))
+    if wave_open:matrix+=((1,99),)
+    check=partial(timing.collect,baseline=base,matrix=matrix,exact=False)
+    with patch.object(timing,'Panel',OpeningPanel if wave_open else ReturnPanel):
+        result=runner.verify(check,swipe=True,display_retry=True,retry_read=True,wave_open=wave_open)
     assert not any(result[k] for k in ('physical','installed','release'))
-    assert result['composition'][driver.UNIT]=='cec42b6b829d1500dc91daccef93a6b2fe96fda4818414ae5ab55d041af05448'
     summaries=[c['summary'] for c in result['session']['cases']]
-    assert [s['normal_playback_pass'] for s in summaries]==[True,True,False]
+    if wave_open:
+        expected=timing.reference('r11-route-open')
+        prior=timing.reference('r10-retry-route')
+        assert result['composition']==expected['sources']
+        assert result['usb_cases']==prior['usb_cases'] and result['controls']==expected['controls']
+        assert json.loads(json.dumps(summaries[:3]))==prior['session']['cases']
+        assert [s['normal_playback_pass'] for s in summaries]==[True,True,False,False]
+        for s in summaries[2:]:
+            assert not s['original_complete'] and s['resources_released']
+            assert s['lost_sessions']==6 and s['accepted_session']==18 and s['video_ack']==180
+            assert s['opens']==7 and s['after_return']>0
+    else:
+        assert result['composition'][driver.UNIT]=='cec42b6b829d1500dc91daccef93a6b2fe96fda4818414ae5ab55d041af05448'
+        assert [s['normal_playback_pass'] for s in summaries]==[True,True,False]
     result['session']=dict(cases=summaries,input_hash=base['input_hash'],speaker_verified=False)
     return result
 
 
 if __name__=='__main__':
-    if not __debug__ or sys.argv[1:]:raise ValueError('closed peers only')
-    print(json.dumps(run(),indent=2,allow_nan=False))
+    if not __debug__ or sys.argv[1:] not in ([],['--wave-open']):raise ValueError('closed peers only')
+    print(json.dumps(run(wave_open=bool(sys.argv[1:])),indent=2,allow_nan=False))

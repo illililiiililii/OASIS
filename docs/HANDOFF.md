@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 21:42 KST R11 개선형 후방 26M 가상 CE 진행 중. astra92/a011-r11-enhanced-rear.out·err와 rear96MatchedA011R11Enhanced26, PID 34452·14840 확인. 중복 부팅 금지. 음향 경계 검산은 AUDIO.md.
+
 - R11 개선형 cycle1 정상 메뉴 설치·적용·가상 USB 없는 첫 부팅 검산 완료. READY.md와 a011-r11-enhanced-install.json 참조. 음향 고부하 check_a011_retry_route --wave-open 종료 후 MatchedA011R11Enhanced26 1회 예정.
 
 - R11 개선형 정상 메뉴 준비·적용 통과. install-cold PID 40492의 영수증부터 확인한다. 12번 장치 열기 중 미점유 오표시 수정은 AUDIO.md 및 check_a011_route_open. 설치 중인 R11과 분리.

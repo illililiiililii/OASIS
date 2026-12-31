@@ -1,5 +1,7 @@
 # 다음 작업
 
+- MatchedA011R11Enhanced26 완료 후 check_a011_camera MatchedA011R11Enhanced26 출력과 첫 8쌍·23,223픽셀 검산. a011-r11-camera.json 확인 후 check_a011_wait --r11. 다음 2184·2185와 정상 메뉴 복원. 실폰 미감지.
+
 - 가상 CE 중복 금지. R11 첫 부팅 이력으로 후방 26M, 2184·2185, 메뉴 조작 및 복원 순서. 재설치 시 원래 6개 저널 전부 요구. 설치용 USB 변경 금지.
 
 - R11 개선형 첫 콜드부팅 검산 후 MatchedA011R11Enhanced26. 별도 수신기 99f4bbd8…는 추후 홈 AV 보호와 함께 통합 전 고부하·재개 시험 필요.
