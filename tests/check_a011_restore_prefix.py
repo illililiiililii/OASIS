@@ -9,13 +9,15 @@ from check_a011_restored_sectors import PINS,R12_PIN,PyFatBytesIOFS
 from check_a011_pair import R6,R12,read,folder,app_files,OWNED
 from check_a011_readback import record
 from check89_early import START,records
+from check_a011_lineage import audit_start,verify_origin
 
 
-def inspect(version,pin):
-    dest=HOME/(version+'-enhanced-cycle1')
+def inspect(version,pin,cycle='cycle1'):
+    dest,base,origin,_=audit_start('enhanced',version,cycle)
     receipt=dest/'restore-applied.json'
     assert receipt.resolve(strict=True)==receipt and lab.file_hash(receipt)==pin
     report=json.loads(receipt.read_bytes())
+    verify_origin(report,origin)
     item=record('enhanced',version)
     assert report['version']==version and report['pins']==item['pins'] and report['profile']=='enhanced'
     assert report['physical'] is False and report['seed']['pin']==SEED[1]
@@ -27,7 +29,7 @@ def inspect(version,pin):
     assert lab.file_hash(installed)==report['pins'][1]
     files=json.loads(installed.read_bytes())
     assert len(files)==125
-    journals=[SEED]+[(dest/p/'writes.bin',report[p]['pin']) for p in ORDER[:4]]
+    journals=base+[(dest/p/'writes.bin',report[p]['pin']) for p in ORDER[:4]]
     assert all(f.resolve(strict=True)==f for f,_ in journals)
     trace=dest/'restore-applied/oem.mmc'
     assert trace.resolve(strict=True)==trace

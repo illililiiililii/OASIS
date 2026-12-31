@@ -2,7 +2,7 @@
 import json
 import sys
 from check_a011_cycle import verify_release
-from check_a011_lineage import read_receipt,ORDER,lab
+from check_a011_lineage import read_receipt,ORDER,lab,audit_start,verify_origin
 from check_a011_pair import HOME,R6,R12,R13,PROFILES
 from oasis29_interlock import END,LIMIT,FLOOR
 
@@ -29,16 +29,17 @@ def space(raw,budget,previous):
                 final_allowance_clusters=LIMIT-2-last//512)
 
 
-def summarize(profile,version):
+def summarize(profile,version,cycle='cycle1'):
     if not __debug__ or profile not in PROFILES or version not in (R6,R12,R13):
         raise ValueError('reviewed PC receipts only')
-    root=HOME/f'{version}-{profile}-cycle1'
+    root,_,proof,initial=audit_start(profile,version,cycle)
     if root.resolve(strict=True)!=root:raise ValueError('original cycle required')
     prior=None
-    last=None
+    last=None if initial is None else initial['owned']*512
     history={}
     for phase in ORDER:
         receipt,digest=read_receipt(root,phase,profile,version)
+        verify_origin(receipt,proof)
         if prior is not None:assert prior=={k:v for k,v in receipt.items() if k!=phase}
         prior=receipt
         row=receipt[phase]
@@ -78,16 +79,17 @@ def summarize(profile,version):
         report['after_marker']=dict(deleted=tail['deleted'],count=len(cmds),last=cmds[-1])
         if phase=='restore-applied':
             assert row['raw']['differing']==0
-            proof=row['release']
-            verify_release(root/phase/'release.json',proof,tail['trace'],version)
-            report['release']=dict(files=len(proof['events']),until=proof['until'],
-                                   clusters=sum(x['clusters'] for x in proof['events'].values()))
+            release=row['release']
+            verify_release(root/phase/'release.json',release,tail['trace'],version)
+            report['release']=dict(files=len(release['events']),until=release['until'],
+                                   clusters=sum(x['clusters'] for x in release['events'].values()))
     assert ORDER[-1]=='restore-cold'
-    return dict(profile=profile,version=version,cycle=1,physical=False,receipt=digest,
+    return dict(profile=profile,version=version,cycle=int(cycle[-1]),physical=False,receipt=digest,
+                **({'first_return':proof} if proof else {}),
                 history=history,allocation_delta=last-history[ORDER[0]]['space']['initial'],
                 app_clusters=END-2,conservative_limit=LIMIT-2,floor_clusters=FLOOR)
 
 
 if __name__=='__main__':
-    if len(sys.argv)!=3:raise ValueError('profile and revision required')
+    if len(sys.argv) not in (3,4):raise ValueError('profile and revision required')
     print(json.dumps(summarize(*sys.argv[1:]),indent=2))

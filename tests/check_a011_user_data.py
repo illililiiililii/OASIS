@@ -5,8 +5,9 @@ import json
 import sys
 
 from audit_gd13my_oem_app import verify_chain_accounting,verify_allocation
-from check87_cycle import SEED, PREF, AppPartitionOverlay, mount, read_files
+from check87_cycle import PREF, AppPartitionOverlay, mount, read_files
 from check_a011_early_space import COLD, R12, R13
+from check_a011_lineage import audit_start,verify_origin,check_install_pin
 from check_a011_restore_receipt import HOME, ORDER, lab, read_receipt
 
 SECTORS=(524288,7340032,131072)
@@ -44,17 +45,23 @@ def stream_hash(image,count):
     return digest.hexdigest()
 
 
-def run(version,side):
+def run(version,side,cycle='cycle1',repeat=None):
     if not __debug__ or version not in COLD or side not in ('install','restore'):
         raise ValueError('pinned PC receipts only')
-    root=HOME/f'{version}-enhanced-cycle1'
+    root,journals,proof,_=audit_start('enhanced',version,cycle)
     assert root.resolve(strict=True)==root
     phases=ORDER[:3] if side=='install' else ORDER
     previous=None
-    journals=[SEED]
+    sequence=[('seed',None)]
+    if proof:
+        first,digest=read_receipt(HOME/f'{version}-enhanced-cycle1','restore-cold','enhanced',version)
+        assert digest==proof['receipt']
+        sequence.extend(('cycle1/'+phase,first[phase]) for phase in ORDER)
     for phase in phases:
         receipt,pin=read_receipt(root,phase,'enhanced',version)
-        if phase=='install-cold':assert pin==COLD[version]
+        verify_origin(receipt,proof)
+        if phase=='install-cold':check_install_pin(cycle,pin,COLD[version],repeat)
+        sequence.append((phase,receipt[phase]))
         if previous is not None:
             assert {k:v for k,v in receipt.items() if k!=phase}==previous
         previous=receipt
@@ -79,7 +86,7 @@ def run(version,side):
         image.seek((base-lab.DISK_START_LBA)*512)
         data=bytearray(image.read(SECTORS[2]*512))
         overlays={}
-        for phase,(path,_) in zip(('seed',*phases),journals,strict=True):
+        for (phase,row),(path,_) in zip(sequence,journals,strict=True):
             changes=lab.read_update_journal(path,parts)
             user={lba:v for lba,v in changes.items() if base<=lba<=limit}
             assert not any(start<=lba<=end for lba in changes)
@@ -96,17 +103,18 @@ def run(version,side):
                 before=now
             diff=compare(before,now)
             if phase!='seed':
-                row=receipt[phase]
+                assert row['settings_count']==18
                 assert row['overlay_sectors']==[len(changes)-len(user),0,len(user)]
                 assert row['changed_from_user_snapshot']==diff
                 if phase.endswith('applied'):assert not user
             history[phase]=dict(user_overlay=len(user),owned=owned,files=len(now),
                                 different=len(diff),both_fats_equal=True,map_overlay=0)
     return dict(version=version,side=side,physical=False,release=False,receipt=pin,
+                **({'cycle':2,'first_return':proof,'cold_install':repeat} if proof else {}),
                 map_partition_sha256=map_hash,map_files=len(paths),map_bytes=map_bytes,
                 map_sectors=SECTORS[1],profile_retained=True,history=history)
 
 
 if __name__=='__main__':
-    if len(sys.argv)!=3:raise ValueError('revision and side required')
+    if len(sys.argv) not in (3,5):raise ValueError('revision and side required')
     print(json.dumps(run(*sys.argv[1:]),indent=2))

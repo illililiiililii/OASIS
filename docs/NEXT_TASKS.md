@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R13 cycle2 install-prepared Verified와 영수증·종료 확인 후에만 check_a011_cycle enhanced install-applied A011-R13 cycle2. 두 번째 콜드 영수증 별도 고정. READY.md에 검산 방법 기록.
+
 - R13 개선형 cycle1 복원 콜드 상태에서 두 번째 정상 메뉴 설치 준비 진행 중. 6단계 계보와 디렉터리 증가, 복원 후 후방 P0를 분리 확인.
 
 - 기록 없는 경우에만 단독 check_a011_tuner --r13 2225 실행. 이후 중복 여부 확인 후 R13 cycle2 preflight. 원본 보존과 실기 HOLD 유지.

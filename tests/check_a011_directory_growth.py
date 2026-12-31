@@ -1,12 +1,12 @@
-"""Account for the extra allocation after the first R12 or R13 menu cycle. Read-only."""
+"""Account for the extra allocation after an R12 or R13 menu cycle. Read-only."""
 from hashlib import sha256
 from io import BytesIO
 import json
 import sys
 
 from av9_inventory import snapshot,PyFatBytesIOFS
-from check_a011_cycle import HOME,ORDER,SEED,lab,read_disk,check
-from check_a011_lineage import read_receipt
+from check_a011_cycle import ORDER,lab,read_disk,check
+from check_a011_lineage import read_receipt,audit_start,verify_origin,R13_RETURN
 
 COLD={
     'base':'f877e6c1aa3f84f46f1661526e898d39743adee4b2c2badcb2cd2b52aad0fa8a',
@@ -46,30 +46,42 @@ def quantify(rows):
 
 
 def run():
-    if not __debug__ or sys.argv[1:] not in ([],['--r13']):raise ValueError('first pinned journals only')
+    if not __debug__ or sys.argv[1:] not in ([],['--r13'],['--r13','cycle2']):
+        raise ValueError('pinned PC cycles only')
     version='A011-R13' if sys.argv[1:] else 'A011-R12'
-    pins={'enhanced':'498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb'} if sys.argv[1:] else COLD
+    cycle='cycle2' if len(sys.argv)==3 else 'cycle1'
+    pins={'enhanced':R13_RETURN} if sys.argv[1:] else COLD
     results={}
     seed=None
     original=None
     for profile,pin in pins.items():
-        root=HOME/(version+'-'+profile+'-cycle1')
+        root,base,proof,initial=audit_start(profile,version,cycle)
         receipt,digest=read_receipt(root,'restore-cold',profile,version)
-        assert digest==pin
+        verify_origin(receipt,proof)
+        if proof:
+            from check_a011_restore_receipt import summarize
+            audit=summarize(profile,version,cycle)
+            assert audit['receipt']==digest and audit['first_return']['receipt']==pin
+        else:
+            assert digest==pin
         stock,target=({p:bytes.fromhex(v) for p,v in mapping.items()} for mapping in check(profile,version))
         if seed is None:
             original=stock
-            seed=inventory([SEED],'initial',stock,target)
+            seed=inventory(base,'rollback' if proof else 'initial',stock,target,initial)
         assert original==stock
         rows=[seed]
         for side,label in [('install','apply'),('restore','rollback')]:
             phase=side+'-cold'
             row=receipt[phase]
             assert not row['overlay_sectors'][0] and row['raw']==receipt[side+'-applied']['raw']
-            journals=[SEED]+[(root/p/'writes.bin',receipt[p]['pin']) for p in ORDER[:ORDER.index(phase)+1]]
+            journals=base+[(root/p/'writes.bin',receipt[p]['pin']) for p in ORDER[:ORDER.index(phase)+1]]
             assert all(p.resolve(strict=True)==p for p,_ in journals)
             rows.append(inventory(journals,label,stock,target,row['raw']))
         results[profile]=quantify(rows)
+    if cycle=='cycle2':
+        assert results['enhanced']['directory_delta_bytes']==audit['allocation_delta']
+        return dict(physical=False,cycle=2,version=version,receipts={'enhanced':digest},
+                    first_return=proof,profiles=results)
     return dict(physical=False,cycle=1,version=version,receipts=pins,profiles=results)
 
 

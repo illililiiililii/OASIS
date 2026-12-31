@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 개선형 두 번째 설치 준비 진행 중. 첫 복원 영수증 498b4dd6… 및 7개 실제 입력 검산. astra92/a011-r13-enhanced-cycle2-install-prepared.out와 .err, astra88/A011-R13-enhanced-cycle2/install-prepared/progress.jsonl 확인. CE 중복 실행 금지.
+
 - R13 2225 가상폰 FM·DMB 전환 후 동일 AA 세션 복귀 확인. 05:15:19 KST 개선형 cycle2 install-prepared 시작. astra92/a011-r13-enhanced-cycle2-install-prepared.out·err와 진행 기록부터 확인. 중복 실행 금지.
 
 - R13 2226 단독 0x00f 가상폰 TLS·42장·동일 세션·종료 확인. 1742 화면 비교 실패 9장 중 7장은 시각 차이, 2194와 30장 일치. 2224·2226 재실행 금지.

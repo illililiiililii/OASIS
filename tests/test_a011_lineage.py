@@ -122,6 +122,60 @@ class Repeat(TestCase):
             with self.assertRaisesRegex(ValueError,'one named PC profile'):
                 run('enhanced','preflight',v,'cycle2')
 
+    def test_repeat_audit_requires_the_exact_prior_six_and_physical_scope(self):
+        from check_a011_pair import R13
+        version=R13
+        name=f'{version}-enhanced'
+        first=chain.HOME/(name+'-cycle1')
+        second=chain.HOME/(name+'-cycle2')
+        first.mkdir()
+        second.mkdir()
+        info=record('enhanced',version)
+        row=deepcopy(self.row)
+        row.update(version=version,pins=info['pins'],rollback_pins=info['rollback_pins'])
+        for side in ('restore-applied','restore-cold'):
+            row[side]['raw']=dict(members=119,differing=0,owned=322419)
+        for step in ORDER:
+            f=first/step/'writes.bin'
+            f.parent.mkdir()
+            f.touch()
+            row[step]['pin']=chain.lab.file_hash(f)
+        chain.SEED=(chain.SEED[0],row[ORDER[0]]['pin'])
+        row['seed']['pin']=chain.SEED[1]
+        receipt=first/'restore-cold.json'
+        receipt.write_text(json.dumps(row))
+        def start():
+            return chain.audit_start('enhanced',version,'cycle2')
+        with self.assertRaisesRegex(ValueError,'unrecognized first return'):start()
+        with patch.object(chain,'R13_RETURN',chain.lab.file_hash(receipt)):
+            root,js,proof,raw=start()
+            self.assertEqual((root,len(js),raw['owned']),(second,7,322419))
+            chain.verify_origin(dict(first_return=proof),proof)
+            chain.verify_origin({},None)
+            for current,expected in (({},proof),({'first_return':None},None),
+                    ({'first_return':proof},None),({'first_return':dict(proof,media={})},proof)):
+                with self.assertRaises(ValueError):chain.verify_origin(current,expected)
+            js[3][0].write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError,'wrong initial journal'):start()
+        for side in ('restore-applied','restore-cold'):
+            row[side]['raw']['owned']-=1
+        receipt.write_text(json.dumps(row))
+        with patch.object(chain,'R13_RETURN',chain.lab.file_hash(receipt)):
+            with self.assertRaisesRegex(ValueError,'wrong restored APP'):start()
+        for profile,revision,cycle in [('base',version,'cycle2'),('enhanced',R4,'cycle2'),
+                                         ('enhanced',version,'cycle3')]:
+            with self.assertRaises(ValueError):chain.audit_start(profile,revision,cycle)
+
+    def test_second_cold_identity_is_explicit_and_cannot_be_the_first(self):
+        first,second='a'*64,'b'*64
+        check=chain.check_install_pin
+        check('cycle1',first,first)
+        check('cycle2',second,first,second)
+        for c,got,pin in [('cycle1',second,None),('cycle1',first,first),
+                          ('cycle2',second,None),('cycle2',first,first),
+                          ('cycle2',second,first),('cycle2','invalid','invalid')]:
+            with self.assertRaises(ValueError):check(c,got,first,pin)
+
     def test_no_old_or_arbitrary_cycle(self):
         for rev,key in ((VERSION,'cycle2'),(R4,'cycle3'),(R4,'../cycle1')):
             with self.assertRaises(ValueError):

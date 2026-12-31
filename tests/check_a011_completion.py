@@ -3,8 +3,8 @@ import json
 import sys
 from hashlib import sha256
 
-from check_a011_cycle import HOME, SEED, ORDER, lab, read_disk, snapshot, verify_release
-from check_a011_lineage import read_receipt
+from check_a011_cycle import HOME, ORDER, lab, read_disk, snapshot, verify_release
+from check_a011_lineage import read_receipt, audit_start, verify_origin
 from check_a011_pair import R12, R13
 from check89_tail import analyze, records, RES, FAT
 from oasis29_interlock import START
@@ -70,19 +70,20 @@ def cuts(volume, stream, tail):
     return observations
 
 
-def inspect(version, side):
+def inspect(version, side, cycle='cycle1'):
     if not __debug__ or version not in (R12,R13) or side not in ('install','restore'):
         raise ValueError('reviewed virtual enhanced cycle only')
-    root = HOME/f'{version}-enhanced-cycle1'
+    root, base, proof, initial = audit_start('enhanced',version,cycle)
     applied, cold = side+'-applied', side+'-cold'
     report, pin = read_receipt(root,cold,'enhanced',version)
+    verify_origin(report,proof)
     previous, _ = read_receipt(root,applied,'enhanced',version)
     assert previous == {k:v for k,v in report.items() if k!=cold}
     row, end = report[applied], report[cold]
     assert row['marker'] is end['marker'] is None and end['cold_menu'] is True
     assert end['raw']==row['raw'] and end['media']==row['media']
     phases = ORDER[:ORDER.index(cold)+1]
-    js = [SEED]+[(root/k/'writes.bin',report[k]['pin']) for k in phases]
+    js = base+[(root/k/'writes.bin',report[k]['pin']) for k in phases]
     assert all(p.resolve(strict=True)==p for p,_ in js)
     assert all(report[k]['overlay_sectors'][1]==0 and report[k]['settings_count']==18
                and set(report[k]['changed_from_user_snapshot'])<={'/drfish/ergpsres.log'} for k in phases)
@@ -106,6 +107,8 @@ def inspect(version, side):
     assert len(stock)==119 and len(active)==125
     with lab.hold(lab.STOCK,lab.MEDIA,js),lab.read_share(trace):
         assert lab.file_hash(trace)==tail['trace']
+        if initial is not None:
+            assert sha256(read_disk(base)).hexdigest()==initial['volume_sha256']
         volume = read_disk(js[:-2])
         with trace.open('rb') as f:
             observed = cuts(volume,f,tail)
@@ -113,7 +116,8 @@ def inspect(version, side):
         assert volume == read_disk(js)
         actual = snapshot(volume,'apply' if side=='install' else 'rollback',stock,active)
         assert json.loads(json.dumps(actual)) == end['raw']
-    return dict(version=version,side=side,physical=False,cycle=1,cold_receipt=pin,
+    return dict(version=version,side=side,physical=False,cycle=int(cycle[-1]),cold_receipt=pin,
+                **({'first_return':proof} if proof else {}),
                 trace=tail['trace'],members=actual['members'],volume=actual['volume_sha256'],
                 marker_return_to_installer_return_ticks=elapsed,observations=observed,
                 equal_but_incomplete=sum(c['fats_equal'] for c in observed[:-1]),
@@ -121,5 +125,5 @@ def inspect(version, side):
 
 
 if __name__=='__main__':
-    if len(sys.argv)!=3:raise ValueError('version and phase required')
+    if len(sys.argv) not in (3,4):raise ValueError('version and phase required')
     print(json.dumps(inspect(*sys.argv[1:]),indent=2))
