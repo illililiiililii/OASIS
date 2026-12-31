@@ -19,6 +19,9 @@ PINS={
 R12_PIN='78b53724503f373681df1df8efcb07b21d46e269f5764fd642efa69cd92cbb5f'
 
 
+R13_PIN='19c636bc114259bf0df3d9445469ecc9c76932ca0231c63cb3244fa23477c5d6'
+
+
 R12_BASE_PIN='74c699b7ec5ee9b43141a0bf4c21084b169218c4ea19d85debd80309a48016dd'
 
 
@@ -26,7 +29,7 @@ def load(revision,stock,*,profile='enhanced'):
     if profile=='base' and revision=='A011-R12':
         expected=R12_BASE_PIN
     elif profile=='enhanced':
-        expected=(PINS|{'A011-R12':R12_PIN})[revision]
+        expected=(PINS|{'A011-R12':R12_PIN,'A011-R13':R13_PIN})[revision]
     else:
         raise ValueError('unreviewed profile')
     root=HOME/(revision+'-'+profile+'-cycle1')
@@ -127,11 +130,12 @@ def artwork(volume,media):
     return dict(clusters=runs(selected),sha256=pin)
 
 
-def compare(*,r12=False,profiles=False):
-    if profiles and r12:raise ValueError('one comparison required')
+def compare(*,r12=False,profiles=False,r13=False):
+    if sum((profiles,r12,r13))>1:raise ValueError('one comparison required')
     if not __debug__:raise ValueError('strict PC checks required')
     stock={k:bytes.fromhex(v) for k,v in hashes(read(OEM/'GD13MY',OFFICIAL)).items()}
     pins={'A011-R6':PINS['A011-R6'],'A011-R12':R12_PIN} if r12 else PINS
+    if r13:pins={'A011-R12':R12_PIN,'A011-R13':R13_PIN}
     if profiles:
         pins={'base':R12_BASE_PIN,'enhanced':R12_PIN}
         (a,ad,am,af),(b,bd,bm,bf)=[load('A011-R12',stock,profile=k) for k in pins]
@@ -146,11 +150,14 @@ def compare(*,r12=False,profiles=False):
         if key=='directory_to_directory':
             fields.update(directory_differences(a[i:i+512],b[i:i+512]))
     extra={}
-    if r12 or profiles:
+    if r12 or profiles or r13:
         moved=movements(af,bf)
         if r12:
             assert sum(x['first'][0]!=x['first'][1] for x in moved)==fields['active_start_low']
         extra=dict(artwork674=[artwork(a,am),artwork(b,bm)],moved=moved)
+        if r13:
+            extra.update(unchanged_file_chains=len(stock)-len(moved),
+                         same_file_bytes=not moved and not stats['file_to_file'],same_fats=a[3072*512:12288*512]==b[3072*512:12288*512])
         if profiles:
             # Equal contents can mask a change in allocation, e.g. zero-filled
             # sectors. Count cluster ownership independently of byte changes.
@@ -172,5 +179,5 @@ def compare(*,r12=False,profiles=False):
 
 
 if __name__=='__main__':
-    if sys.argv[1:] not in ([],['--r12'],['--profiles']):raise ValueError('fixed PC inputs only')
-    print(json.dumps(compare(r12=sys.argv[1:]==['--r12'],profiles=sys.argv[1:]==['--profiles']),indent=2))
+    if sys.argv[1:] not in ([],['--r12'],['--profiles'],['--r13']):raise ValueError('fixed PC inputs only')
+    print(json.dumps(compare(r12=sys.argv[1:]==['--r12'],profiles=sys.argv[1:]==['--profiles'],r13=sys.argv[1:]==['--r13']),indent=2))

@@ -1,4 +1,4 @@
-"""Account for the extra allocation after the first R12 menu cycle. Read-only."""
+"""Account for the extra allocation after the first R12 or R13 menu cycle. Read-only."""
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -46,15 +46,17 @@ def quantify(rows):
 
 
 def run():
-    if not __debug__ or sys.argv[1:]:raise ValueError('first R12 journals only')
+    if not __debug__ or sys.argv[1:] not in ([],['--r13']):raise ValueError('first pinned journals only')
+    version='A011-R13' if sys.argv[1:] else 'A011-R12'
+    pins={'enhanced':'498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb'} if sys.argv[1:] else COLD
     results={}
     seed=None
     original=None
-    for profile,pin in COLD.items():
-        root=HOME/('A011-R12-'+profile+'-cycle1')
-        receipt,digest=read_receipt(root,'restore-cold',profile,'A011-R12')
+    for profile,pin in pins.items():
+        root=HOME/(version+'-'+profile+'-cycle1')
+        receipt,digest=read_receipt(root,'restore-cold',profile,version)
         assert digest==pin
-        stock,target=({p:bytes.fromhex(v) for p,v in mapping.items()} for mapping in check(profile,'A011-R12'))
+        stock,target=({p:bytes.fromhex(v) for p,v in mapping.items()} for mapping in check(profile,version))
         if seed is None:
             original=stock
             seed=inventory([SEED],'initial',stock,target)
@@ -68,7 +70,7 @@ def run():
             assert all(p.resolve(strict=True)==p for p,_ in journals)
             rows.append(inventory(journals,label,stock,target,row['raw']))
         results[profile]=quantify(rows)
-    return dict(physical=False,cycle=1,version='A011-R12',receipts=COLD,profiles=results)
+    return dict(physical=False,cycle=1,version=version,receipts=pins,profiles=results)
 
 
 if __name__=='__main__':

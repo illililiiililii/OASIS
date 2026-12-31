@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13과 R12 복원 후 119파일 모든 체인과 두 FAT 동일. +512 B는 /application 디렉터리 확장. 진행 중인 MatchedA011R13Enhanced26 시험을 중복 실행하지 않는다.
+
 - R13 개선형 정상 메뉴 복원 및 콜드 1회 완료. 04:37:42 KST check96_rear MatchedA011R13Enhanced26 실행 시작. astra92/a011-r13-enhanced-rear.out 및 .err와 프로세스 먼저 확인.
 
 - R13 enhanced cycle1 restore-applied 검증 후 restore-cold 실행 중. 신규 시험 금지. astra92/a011-r13-enhanced-restore-cold.out 끝 Verified 및 빈 .err와 프로세스 종료 확인.

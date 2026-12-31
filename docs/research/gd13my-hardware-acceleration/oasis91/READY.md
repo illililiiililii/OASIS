@@ -557,3 +557,8 @@ A011-R1-enhanced-cycle1/restore-prepared.json SHA256 99b2a3ff07454a30c55ad575dbe
 - [6단계](a011-r13-restore.json) · [완료 판정](a011-r13-restore-completion.json) · [설정과 지도](a011-r13-user-restore.json) · [메뉴](a011-r13-restore-menu.json). check_a011_restore_receipt enhanced A011-R13, check_a011_completion A011-R13 restore, check_a011_user_data A011-R13 restore, check_a011_restore_menu --r13. 최종 영수증 498b4dd6… 일치.
 - 순정 119개 일치, 전용 파일 0개, USB 없는 콜드 APP 및 지도 쓰기 0섹터. 표식 이후 21건과 관리자 정상 반환 및 APP 전체 재검산 통과. FAT 일치만으로 부족한 중간 시점 11개. 설정 18개 중 기존 로그만 변동, FAT 두 사본 및 소유 520개 정상. APP 할당량 초기 대비 +512 B, RBMedia 12구간. 실기 전원 차단 내성은 미확인.
 - 실제 800×480 메뉴 확인. R6 복원 화면과 동일하고 R12와의 차이는 우상단 NAVI VOLUME 10 팝업 12,000픽셀이다. 음량 9 초기화 요청과 응답 순서 확인. 실제 음량 판정 보류. 04:37:42 KST 설치 상태 후방 시험 시작.
+
+### 1월 1일 · 정상 복원 이후 R13과 R12의 전체 APP 배치 대조
+
+- [check_a011_directory_growth --r13](a011-r13-directory-growth.json). 초기 순정에서 R13 개선형 설치 후 /application 디렉터리가 4번에서 4·322421번으로 늘었다. 같은 디렉터리의 추가 한 클러스터가 정상 복원 뒤 남은 +512 B 전부다. 파일 총할당은 초기와 같은 322,390클러스터로 돌아왔다. 미소유 공간으로 보고 삭제하지 않는다.
+- [check_a011_restored_sectors --r13](a011-r13-restore-sectors.json). 복원 적용 영수증에 고정된 R12와 R13의 APP를 독립 재구성했다. 순정 119파일 전체 클러스터 체인 및 내용, FAT 두 사본, 디렉터리 위치, 후방 그림 배치가 같다. 524,288섹터 가운데 차이는 디렉터리 두 섹터의 삭제된 항목 시각·크기·시작 클러스터뿐이다. 활성 파일이나 데이터 손상이 아니다. R13도 미디어 12구간이므로 이를 단편화 해결로 보지 않는다. 카메라·설정·이동·디렉터리 관련 단위시험 17건 통과.

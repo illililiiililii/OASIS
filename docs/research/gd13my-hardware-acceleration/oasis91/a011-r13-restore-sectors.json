@@ -1,0 +1,48 @@
+{
+  "artwork674": [
+    {
+      "clusters": [
+        [
+          20335,
+          1501
+        ]
+      ],
+      "sha256": "0b4b670f904569506ccb5268d1af70bd1c86962ec1859835191709acfbdc614b"
+    },
+    {
+      "clusters": [
+        [
+          20335,
+          1501
+        ]
+      ],
+      "sha256": "0b4b670f904569506ccb5268d1af70bd1c86962ec1859835191709acfbdc614b"
+    }
+  ],
+  "moved": [],
+  "unchanged_file_chains": 119,
+  "same_file_bytes": true,
+  "same_fats": true,
+  "physical": false,
+  "phase": "restore-applied",
+  "receipts": {
+    "A011-R12": "78b53724503f373681df1df8efcb07b21d46e269f5764fd642efa69cd92cbb5f",
+    "A011-R13": "19c636bc114259bf0df3d9445469ecc9c76932ca0231c63cb3244fa23477c5d6"
+  },
+  "stock_members": 119,
+  "equal_media_runs": true,
+  "extents": [
+    12,
+    12
+  ],
+  "same_directory_clusters": true,
+  "changed_sectors": 2,
+  "classes": {
+    "directory_to_directory": 2
+  },
+  "entry_fields": {
+    "deleted_creation_time": 1,
+    "deleted_size": 1,
+    "deleted_start_low": 2
+  }
+}
