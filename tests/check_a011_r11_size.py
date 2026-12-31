@@ -3,39 +3,53 @@ import json
 import sys
 
 from check_a011_pair import (PROFILES,OEM,OFFICIAL,read,assemble,AAC,DIR,NEW,PREFIX,
-                             R10,folder,digest,checksum,a011_receiver,verify_handoff,sizing10)
+                             R10,R11,folder,digest,checksum,a011_receiver,verify_handoff,sizing10,sizing11)
 from check_a011_handoff import reference
 from check_a011_readback import record
 
 
-def plan():
-    if not __debug__ or sys.argv[1:]:
+def plan(*,next_pair=False):
+    if not __debug__ or sys.argv[1:]!=(['--r12'] if next_pair else []):
         raise ValueError('fixed private PC run')
-    base=sizing10()
+    previous=R11 if next_pair else R10
+    base=sizing11() if next_pair else sizing10()
     modules,checks=a011_receiver(handoff=True,r7=True,r8=True,r9=True,swipe=True,
-                                 retry=True,display_retry=True,retry_read=True)
+                                 retry=True,display_retry=True,retry_read=True,
+                                 wave_open=next_pair,version_return=next_pair)
     assert not any(checks[k] for k in ('installed','physical','release'))
     assert checks['identity']=='A010 public binding'
     assert len(checks['usb_cases'])==26 and checks['controls']==10
     assert set(modules)==set(base['modules'])=={'i30nav.dll','i30aa.exe','i30usb.dll'}
     assert {k:len(v) for k,v in modules.items()}==checks['sizes']
-    verify_handoff(modules['i30nav.dll'],R10)
+    verify_handoff(modules['i30nav.dll'],previous)
     diff={k for k,v in modules.items() if checksum(v)!=base['modules'][k]}
     assert diff=={'i30usb.dll'}
-    lab=reference('r10-retry-input')
-    assert lab['composition']==checks['composition'] and lab['usb_cases']==checks['usb_cases']
-    assert sum(v['normal_playback_pass'] for v in lab['session']['cases'])==19
+    if next_pair:
+        limit=reference('r11-usb-limit')
+        session=reference('r11-return-session')
+        assert {k:checksum(v) for k,v in modules.items()}==limit['modules']
+        assert checks['composition']==limit['sources']==session['sources']
+        assert limit['baseline']==base['modules']['i30usb.dll']
+        assert len(limit['after'])==12 and all(r[4]=='Ready' and
+            r[3]==('Ready' if r[2]<3000 else 'Failure') for r in limit['after'])
+        paths=session['session']['paths']
+        assert len(paths)==4 and all(r['released'] and r['granted'] and
+                                     r['video_ack']==r['video']==12 for r in paths)
+    else:
+        lab=reference('r10-retry-input')
+        assert lab['composition']==checks['composition'] and lab['usb_cases']==checks['usb_cases']
+        assert sum(v['normal_playback_pass'] for v in lab['session']['cases'])==19
     shared={PREFIX+k:v for k,v in modules.items()}
     shared[AAC]=(DIR/'i30lc50.dll').read_bytes()
     assert checksum(shared[AAC])==NEW
     source=read(OEM/'GD13MY',OFFICIAL)
     profiles={}
     for profile in PROFILES:
-        ref=record(profile,R10)
-        path=folder(profile,R10)/'installed.json'
+        ref=record(profile,previous)
+        path=folder(profile,previous)/'installed.json'
         assert path.resolve(strict=True)==path and digest(path)==ref['pins'][1]
         before=json.loads(path.read_bytes())
-        _,after,row=assemble(profile,source,shared,R10)
+        _,after,row=assemble(profile,source,shared,previous)
         assert len(before)==len(after)==125 and after.keys()==before.keys()
         changed={k for k,v in after.items() if before[k]!=v}
         assert changed=={PREFIX+'i30usb.dll'}
@@ -44,10 +58,10 @@ def plan():
         profiles[profile]=dict(owned_clusters=row['owned_clusters'],stages=row['stages'],
                                changed=sorted(changed),archive_bytes=row['bytes'],
                                growth={k:v['peak']-ref['stages'][k]['peak'] for k,v in row['stages'].items()})
-    return dict(version='A011-R11',physical=False,installed=False,release=False,staged=False,
+    return dict(version='A011-R12' if next_pair else R11,physical=False,installed=False,release=False,staged=False,
                 profiles=profiles,sources=checks['composition'],sizes=checks['sizes'],
                 modules={k:checksum(v) for k,v in modules.items()})
 
 
 if __name__=='__main__':
-    print(json.dumps(plan(),indent=2,allow_nan=False))
+    print(json.dumps(plan(next_pair=sys.argv[1:]==['--r12']),indent=2,allow_nan=False))

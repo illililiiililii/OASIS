@@ -82,7 +82,7 @@ class Repeat(TestCase):
                 self.check(self.journals)
 
     def test_current_repeat_uses_only_its_own_return(self):
-        for version in ('A011-R10','A011-R11'):
+        for version in ('A011-R10','A011-R11','A011-R12'):
             for profile in ('base','enhanced'):
                 with self.subTest(version=version,profile=profile):
                     name=f'{version}-{profile}'
@@ -112,7 +112,7 @@ class Repeat(TestCase):
 
     def test_repeat_allowlist_matches_the_launcher_and_excludes_old_preflight(self):
         from check_a011_readback import REVISIONS
-        expected={f'A011-R{i}' for i in range(4,12)}
+        expected={f'A011-R{i}' for i in range(4,13)}
         self.assertEqual(set(chain.lab.A011_REPEAT),expected)
         self.assertTrue(expected<=REVISIONS.keys())
         runs=chain.lab.a011_runs()

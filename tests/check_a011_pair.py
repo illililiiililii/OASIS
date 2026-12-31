@@ -1,4 +1,4 @@
-"""A011-R1 through R11, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
+"""A011-R1 through R12, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -26,6 +26,8 @@ R8='A011-R8'
 R9='A011-R9'
 R10='A011-R10'
 R11='A011-R11'
+R12='A011-R12'
+INPUT12='21d93b8c8c04c73ac0add74fc50b9d60bd1f72f2a504aa0dd654ebae98989c2b'
 INPUT11='0dbae43a11e70e23cfcd5e39bc0e9d43729a27fe4bce621b397bd9c476fad091'
 INPUT10='7eba8815b79d7b5514ffa9ea5c9b241031e86e2a3794d73808b58b88ecab1605'
 DISPLAY10='2edcd96d3bb46234aeacf846023075606d335ff72df32e8282827e24c492fd48'
@@ -41,7 +43,7 @@ DISPLAY7='fb9b5fc7c1ae5cd306b79e9f13634c75ab46cd9fa1310273ed79baac9f6b2560'
 INPUT8='b8158d74ed8cb2cc7d4782a762c91090ce632441e742b41bdfe495b6ca05d7b9'
 GROWTH7=1
 DISPLAY='3329a4cadbdb54698ef3c7e4a3992ed3acff2d173f3c446b7f96486f2ae75ea3'
-PREVIOUS={R2:VERSION,R3:R2,R4:R3,R5:R4,R6:R5,R7:R6,R8:R7,R9:R8,R10:R9,R11:R10}
+PREVIOUS={R2:VERSION,R3:R2,R4:R3,R5:R4,R6:R5,R7:R6,R8:R7,R9:R8,R10:R9,R11:R10,R12:R11}
 PROJECTION_PIN={
     R5:'989ca09645271748627276b3fedd2bfcfa602f1a9fac450cf398eb38640d4595',
     R4:'a9546157296828db55e29e42e1f05b9f876c64befb2567274b789afd3cc53f5a',
@@ -50,7 +52,7 @@ PROJECTION_PIN={
     R2:'be5e5f516b5470ac644a81c74ad151a4bb876d1dfbd89f36f4c5e472453f7cc6',
 }
 PROJECTION_PIN[R6]=PROJECTION_PIN[R5]
-PROJECTION_PIN[R11]=PROJECTION_PIN[R10]=PROJECTION_PIN[R9]=PROJECTION_PIN[R8]=PROJECTION_PIN[R7]=PROJECTION_PIN[R6]  # input to the pinned private composition
+PROJECTION_PIN[R12]=PROJECTION_PIN[R11]=PROJECTION_PIN[R10]=PROJECTION_PIN[R9]=PROJECTION_PIN[R8]=PROJECTION_PIN[R7]=PROJECTION_PIN[R6]  # input to the pinned private composition
 PREFIX='/application/navi/'
 PROFILES=('base','enhanced')
 
@@ -84,22 +86,33 @@ def sizing11():
     return plan
 
 
+def sizing12():
+    from oasis88_package import DOC
+    raw=(DOC/'oasis91/a011-r12-sizing.json').read_bytes().replace(b'\r\n',b'\n')
+    assert checksum(raw)=='618a5e5fd5b08fa14a2c7b6dbda96fd9fdc540f98f0bad54d185ffd276aa6032'
+    plan=json.loads(raw)
+    assert plan['version']==R12 and not any(plan[k] for k in ('physical','release','installed','staged'))
+    assert plan['modules']==sizing11()['modules']|{'i30usb.dll':INPUT12}
+    return plan
+
+
 def verify_handoff(raw,version=R6):
-    if version not in (R6,R7,R8,R9,R10,R11):
+    if version not in (R6,R7,R8,R9,R10,R11,R12):
         raise ValueError('matched handoff release required')
     size,pin=(33280,DISPLAY7) if version in (R7,R8,R9) else (33280,DISPLAY)
-    if version in (R10,R11):size,pin=33792,DISPLAY10
+    if version in (R10,R11,R12):size,pin=33792,DISPLAY10
     assert len(raw)==size and checksum(raw)==pin
     assert all((name+'\r\n\0').encode('utf-16le') in raw for name in ('O62 park','O62 resume'))
 
 
 def check_delta(version,profile,before,after,changed):
     display=version==R6
-    if version==R11:
+    if version in (R11,R12):
+        old,new=(INPUT11,INPUT12) if version==R12 else (INPUT10,INPUT11)
         assert profile in PROFILES
         driver=PREFIX+'i30usb.dll'
-        assert changed=={driver} and before['files'][driver]==INPUT10
-        assert after['files']==before['files']|{driver:INPUT11}
+        assert changed=={driver} and before['files'][driver]==old
+        assert after['files']==before['files']|{driver:new}
         assert after['files'][PREFIX+'i30nav.dll']==DISPLAY10
         if profile=='enhanced':
             assert after['files'][BT]==BT8 and after['files'][RADIO]==RADIO10
@@ -150,12 +163,13 @@ def check_delta(version,profile,before,after,changed):
 
 
 def integration(version=VERSION):
-    shared,checks=a011_receiver(handoff=version in (R6,R7,R8,R9,R10,R11),r7=version in (R7,R8,R9,R10,R11),
-                               r8=version in (R8,R9,R10,R11),r9=version in (R9,R10,R11),
-                               swipe=version in (R10,R11),retry=version in (R10,R11),
-                               display_retry=version==R11,retry_read=version==R11)
-    if version==R11:
-        plan=sizing11()
+    shared,checks=a011_receiver(handoff=version in (R6,R7,R8,R9,R10,R11,R12),r7=version in (R7,R8,R9,R10,R11,R12),
+                               r8=version in (R8,R9,R10,R11,R12),r9=version in (R9,R10,R11,R12),
+                               swipe=version in (R10,R11,R12),retry=version in (R10,R11,R12),
+                               display_retry=version in (R11,R12),retry_read=version in (R11,R12),
+                               wave_open=version==R12,version_return=version==R12)
+    if version in (R11,R12):
+        plan=sizing12() if version==R12 else sizing11()
         assert {k:checksum(v) for k,v in shared.items()}==plan['modules']
         assert checks['composition']==plan['sources']
     if version==R10:
@@ -165,7 +179,7 @@ def integration(version=VERSION):
         assert checks['composition']['ce_aa_projection.c']=='b6e1bf7a4aa724e02be0eeefa84f658504bab178164cd3076f889fe1470e1a77'
     if version in (R7,R8,R9):
         assert checksum(shared['i30usb.dll'])==(INPUT9 if version==R9 else INPUT8 if version==R8 else INPUT7) and checks['composition']
-    if version in (R6,R7,R8,R9,R10,R11):
+    if version in (R6,R7,R8,R9,R10,R11,R12):
         verify_handoff(shared['i30nav.dll'],version)
         checks['display']=['route62','transition83','present109']
     assert not any(checks[k] for k in ('release','physical','installed'))
@@ -198,13 +212,13 @@ def assemble(profile,original,shared,version=VERSION):
     assert stock|hashes(base)==source and hashes(base).keys()==changed|OWNED
     patches=shared.copy()
     if enhanced:
-        if version in (R8,R9,R10,R11):
+        if version in (R8,R9,R10,R11,R12):
             from check_a011_bt_owner import blobs
             previous,patched=blobs()
             assert checksum(previous)==source[BT]==BT7 and checksum(patched)==BT8
             assert len(patched)==len(previous)==646656
             patches[BT]=patched
-        if version in (R10,R11):
+        if version in (R10,R11,R12):
             from check_a011_radio import blobs as radio_blobs
             radio,guarded,nav,bt=radio_blobs()
             assert checksum(radio)==source[RADIO]==RADIO9 and checksum(guarded)==RADIO10
@@ -285,7 +299,7 @@ def build(version=VERSION):
     jobs={p:assemble(p,original,shared,version) for p in PROFILES}
     if version in PREVIOUS:
         from check_a011_readback import record as prior_record
-        assert checks['sizes']['i30usb.dll']==(254464 if version in (R10,R11) else 253440 if version in (R8,R9) else 252928 if version==R7 else 252416)
+        assert checks['sizes']['i30usb.dll']==(254464 if version in (R10,R11,R12) else 253440 if version in (R8,R9) else 252928 if version==R7 else 252416)
         for profile,(_,expected,meta) in jobs.items():
             old=prior_record(profile,PREVIOUS[version])
             prior=folder(profile,PREVIOUS[version])/'installed.json'
@@ -294,8 +308,8 @@ def build(version=VERSION):
             assert previous.keys()==expected.keys()
             check_delta(version,profile,old,json.loads(json.dumps(meta)),
                         {k for k in expected if expected[k]!=previous[k]})
-    if version in (R10,R11):
-        plan=sizing11() if version==R11 else sizing10()
+    if version in (R10,R11,R12):
+        plan={R10:sizing10,R11:sizing11,R12:sizing12}[version]()
         assert plan['sizes']==checks['sizes']
         for profile,(pair,_,row) in jobs.items():
             previous=plan['profiles'][profile]
@@ -311,7 +325,7 @@ def build(version=VERSION):
 
 
 if __name__=='__main__':
-    choices={'--pc-pair':VERSION,'--pc-r2':R2,'--pc-r3':R3,'--pc-r4':R4,'--pc-r5':R5,'--pc-r6':R6,'--pc-r7':R7,'--pc-r8':R8,'--pc-r9':R9,'--pc-r10':R10,'--pc-r11':R11}
+    choices={'--pc-pair':VERSION,'--pc-r2':R2,'--pc-r3':R3,'--pc-r4':R4,'--pc-r5':R5,'--pc-r6':R6,'--pc-r7':R7,'--pc-r8':R8,'--pc-r9':R9,'--pc-r10':R10,'--pc-r11':R11,'--pc-r12':R12}
     if len(sys.argv)!=2 or sys.argv[1] not in choices:
         raise ValueError('no user specified output or media')
     print(json.dumps(build(choices[sys.argv[1]]),indent=2))

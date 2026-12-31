@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- A011-R12 양쪽 빌드·재읽기 완료. R12 개선형 cycle1 install-prepared은 astra92/a011-r12-revision.out·err와 astra88/A011-R12-enhanced-cycle1의 영수증을 확인. 같은 실행 재시작 금지.
+
 - 22:20 KST R11 2184·2185 종료. 2185 가상 CE AA→FM→DMB→FM→AA 동일 세션 복귀 통과, 2184 옛 화면 비교 실패는 유지. AUDIO.md, CAMERA.md 확인. test_a011*.py 79건 통과.
 
 - AAC 재시작 2154·2184 무음 블록 대조 완료. 2185 가상 CE 정상 인증 후 미디어 수신 진행 중. astra62/mtls89renderTuner1372185 및 astra92/a011-r11-enhanced-tuner-2185.out·err 확인.

@@ -1,0 +1,184 @@
+{
+  "version": "A011-R12",
+  "release": false,
+  "physical": false,
+  "virtual_install_verified": false,
+  "receiver": {
+    "release": false,
+    "physical": false,
+    "installed": false,
+    "identity": "A010 public binding",
+    "route": "session choice and AA WaveOut lease only",
+    "imports": 54,
+    "sw": {
+      "matched": true,
+      "missing": [],
+      "providers": 2,
+      "required": 9
+    },
+    "sizes": {
+      "i30usb.dll": 254464,
+      "i30aa.exe": 16384,
+      "i30nav.dll": 33792
+    },
+    "controls": 10,
+    "usb_cases": [
+      "adb-first",
+      "audio-only",
+      "extra-endpoints",
+      "malformed-endpoint",
+      "malformed-interface",
+      "missing-bulk",
+      "not-armed",
+      "pid-2d04",
+      "pid-2d05",
+      "read-timeout",
+      "reserved-endpoint",
+      "second-pipe-fails",
+      "storage",
+      "switch",
+      "timeout",
+      "unrelated-vendor",
+      "unsupported",
+      "version",
+      "version-disconnect",
+      "version-old-minor",
+      "version-options",
+      "version-overlength",
+      "version-short",
+      "version-status",
+      "version-unsupported",
+      "wrong-interface"
+    ],
+    "composition": {
+      "ce_aa_projection.c": "68674c5957cd251906c8202ea373b271119b99ebb7276758c374d5885989e36c",
+      "ce_aa_native_display.cpp": "c8e85a4a51f1d686a6ebcd9ee6503f3881a3d6fbcacc37c7561202687d9914d8",
+      "ce_aa_video.c": "a9c58d65ebfbe1e572f646ae6833af6ce02cee33cb4d99417bb3203836ba0279",
+      "experiments/touch_read.inc": "f47863de5c8a27baa699b99bd7df61137b0fbcbd4e41cbf0b1dd8536c5a5f27f",
+      "ce_wave.c": "cf6e34b4d488256e47311be420e0495a61a54d3038f1cff6ab9b9af86b854f27",
+      "ce_aa_usb_client.c": "4d0f2bebd05a19195c1fc4553965a7d58f0573e0507f79701ea53d88ecfaa860",
+      "experiments/guide_retry.inc": "91761dd70c4bb1b5c4da8a65802a23b8f39578e9201f71f3b87eb702ed5fa1d9",
+      "experiments/touch_swipe.h": "917b6854abe441e89e7e0e9ece66769fc67b15f4630e26eb1162ae154bb6f164",
+      "experiments/route_acquire.h": "2c0da1bc18be212bbcc931d9970d4842c940c5f88304120e55abbf0da9461f3b"
+    },
+    "display": [
+      "route62",
+      "transition83",
+      "present109"
+    ]
+  },
+  "profiles": {
+    "base": {
+      "profile": "base",
+      "stock": 119,
+      "installed_files": 125,
+      "changes": 12,
+      "retained": 113,
+      "owned_clusters": 5723,
+      "rollback_files": 6,
+      "rollback": "A010-factory6pc-PC-HOLD",
+      "rollback_pins": [
+        "2cb0c6ada35c062eadf93edfcfdebd6c2d6ece2b87a2d836c0b77e96d29e7e3d",
+        "66f98f7f2ea82664df7d78948aab017f5d9923468d28f81c233814217475e259"
+      ],
+      "restored_inventory": 119,
+      "stages": {
+        "install": {
+          "peak": 326405,
+          "margin": 1273
+        },
+        "before_release": {
+          "peak": 326395,
+          "margin": 1283
+        },
+        "no_release": {
+          "peak": 329120,
+          "margin": -1442
+        },
+        "conditional_restore": {
+          "peak": 323397,
+          "margin": 4281
+        }
+      },
+      "clusters_limit": 327678,
+      "restore_release_proven": false,
+      "files": {
+        "/application/navi/i30aa.exe": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f",
+        "/application/navi/i30lc50.dll": "d4f1b7dd2a3da3f1e7dcb0ccc51f31702c356ea75e6ea1fa4785978a17754483",
+        "/application/navi/i30nav.dll": "2edcd96d3bb46234aeacf846023075606d335ff72df32e8282827e24c492fd48",
+        "/application/navi/i30usb.dll": "21d93b8c8c04c73ac0add74fc50b9d60bd1f72f2a504aa0dd654ebae98989c2b"
+      },
+      "archive": [
+        "3a0dbfd76e937e578a80b65b041fa47cb2af64ffdde7d2a05dea012be2ea393a",
+        "ff91ecaca52d53717ab0571f25349196b1d3766b4f6f1be628be6338f33571d6"
+      ],
+      "bytes": [
+        2408,
+        7476356
+      ],
+      "verified": 44,
+      "pins": [
+        "13a63c55cab8ed9d96c5ab126fc2a263329dcbb23d6694104d202a0deef314ea",
+        "aacb21b19a5105932a5666f44571d002e20c2c79ae11c6214c4a58995b3e894b"
+      ]
+    },
+    "enhanced": {
+      "profile": "enhanced",
+      "stock": 119,
+      "installed_files": 125,
+      "changes": 18,
+      "retained": 107,
+      "owned_clusters": 5723,
+      "rollback_files": 12,
+      "rollback": "A010-select12pc-PC-HOLD",
+      "rollback_pins": [
+        "c93a5684c72cbd8ca64ce82f9f36763732c4f2de9c06acfb7dfc64b1bde4ddc0",
+        "66f98f7f2ea82664df7d78948aab017f5d9923468d28f81c233814217475e259"
+      ],
+      "restored_inventory": 119,
+      "stages": {
+        "install": {
+          "peak": 323428,
+          "margin": 4250
+        },
+        "before_release": {
+          "peak": 321943,
+          "margin": 5735
+        },
+        "no_release": {
+          "peak": 329126,
+          "margin": -1448
+        },
+        "conditional_restore": {
+          "peak": 323403,
+          "margin": 4275
+        }
+      },
+      "clusters_limit": 327678,
+      "restore_release_proven": false,
+      "files": {
+        "/application/av/gddmedia.exe": "3621f8d558d21290362164a16250803040d3490307566bed498cbf2b2df725e8",
+        "/application/av/rbmedia_lit.gcf": "10e26e34c6aa86e7fc7040f3d7ec6a39b267e7c9a1a8865b300873bbcedbbfab",
+        "/application/bt/bthabigp.exe": "975a836d3f0b9eb9d638bf403292c014a6b0ec2c615364eec6eae27b9b6df941",
+        "/application/navi/gddnavi.exe": "a89b543d6bd077a197dfa5cb1d70494de752076f1950e40b960b516ff93bb058",
+        "/application/navi/i30aa.exe": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f",
+        "/application/navi/i30lc50.dll": "d4f1b7dd2a3da3f1e7dcb0ccc51f31702c356ea75e6ea1fa4785978a17754483",
+        "/application/navi/i30nav.dll": "2edcd96d3bb46234aeacf846023075606d335ff72df32e8282827e24c492fd48",
+        "/application/navi/i30usb.dll": "21d93b8c8c04c73ac0add74fc50b9d60bd1f72f2a504aa0dd654ebae98989c2b"
+      },
+      "archive": [
+        "b725b8feff56eb6f3c35623213c2b48a3a56554a057e8afaff86fdec4de6c830",
+        "3f9121293cb219f17f9dc6f8bf302692a551e481178ee1fee22afb95a7024cb5"
+      ],
+      "bytes": [
+        2920,
+        14315015
+      ],
+      "verified": 44,
+      "pins": [
+        "88fa0ef27d2b8351c772585962ffa0642368c09043dee43146bd47ce45b7bee7",
+        "aff94da66204c5f8518b7ebe658e181150a7c2cce80a4e496eabe92612d9fcf2"
+      ]
+    }
+  }
+}
