@@ -676,6 +676,12 @@ class AudioPreemption(unittest.TestCase):
             with self.subTest(scenario=scenario):
                 self.run_arm('ce_manual_disconnect.cpp',*flags,scenario)
 
+    def test_a011_wide_swipe_boundaries(self):
+        # Keep the same per-run instruction limit for every shard.
+        for part in range(16):
+            with self.subTest(part=part):
+                self.run_arm('ce_a011_swipe.c',f'-DSWIPE_PART={part}')
+
     def test_a011_move_reply_boundaries(self):
         self.run_arm('ce_a011_moves.c')
 
