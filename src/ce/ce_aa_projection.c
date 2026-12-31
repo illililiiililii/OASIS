@@ -1884,7 +1884,15 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
         video->playback && !video->audio_output &&
         !video->guide_stopped191 && !video->output_preempted &&
         !video->close_pending && !video->goodbye_sent && !video->busy_deadline &&
-        video->guidance_state==CONFIGURED && video->audio_state!=STREAMING &&
+        (video->guidance_state==CONFIGURED
+#ifdef OASIS_PC_RESERVE205
+         /* CLOSE returns the guide channel to ADVERTISED. A completed
+          * split session still has its shared queue below. The initial
+          * advertisement has no queue, so cannot qualify. A future guide
+          * still requires OPEN, SETUP, START and a new device lease. */
+         || (video->guidance_state==ADVERTISED && !video->revoked_inflight)
+#endif
+        ) && video->audio_state!=STREAMING &&
         video->state==STREAMING && video->rendered && video->input_picture &&
         video->requested_focus==PROJECTED && video->granted_focus==PROJECTED &&
         !video->await_restart_picture && !video->stock_focus_pending &&

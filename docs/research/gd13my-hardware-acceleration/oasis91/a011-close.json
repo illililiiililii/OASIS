@@ -1,0 +1,341 @@
+{
+  "source": "19fa1b40",
+  "before": {
+    "prior": true,
+    "physical": false,
+    "session": [
+      {
+        "stop": false,
+        "release": false,
+        "again": false,
+        "error": null,
+        "delayed": true,
+        "held": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "opens": 2,
+        "loss": 0,
+        "acks": 1,
+        "pcm": 3840,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": false,
+        "release": false,
+        "again": true,
+        "error": null,
+        "delayed": true,
+        "held": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "opens": 2,
+        "loss": 0,
+        "acks": 2,
+        "pcm": 7680,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": false,
+        "release": true,
+        "again": false,
+        "error": null,
+        "delayed": true,
+        "held": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "opens": 2,
+        "loss": 0,
+        "acks": 1,
+        "pcm": 3840,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": false,
+        "release": true,
+        "again": true,
+        "error": null,
+        "delayed": true,
+        "held": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "opens": 2,
+        "loss": 0,
+        "acks": 2,
+        "pcm": 7680,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": true,
+        "release": false,
+        "again": false,
+        "error": null,
+        "delayed": false,
+        "held": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "opens": 2,
+        "loss": 0,
+        "acks": 1,
+        "pcm": 3840,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": true,
+        "release": false,
+        "again": true,
+        "error": null,
+        "delayed": false,
+        "held": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "opens": 2,
+        "loss": 0,
+        "acks": 2,
+        "pcm": 7680,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": true,
+        "release": true,
+        "again": false,
+        "error": null,
+        "delayed": false,
+        "held": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "opens": 2,
+        "loss": 0,
+        "acks": 1,
+        "pcm": 3840,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": true,
+        "release": true,
+        "again": true,
+        "error": null,
+        "delayed": false,
+        "held": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "opens": 2,
+        "loss": 0,
+        "acks": 2,
+        "pcm": 7680,
+        "video_acks": 12,
+        "resources_released": true
+      }
+    ],
+    "sizes": {
+      "i30usb.dll": 252416,
+      "i30aa.exe": 16384,
+      "i30nav.dll": 32256
+    },
+    "controls": 10,
+    "usb_cases": 26
+  },
+  "after": {
+    "prior": false,
+    "physical": false,
+    "session": [
+      {
+        "stop": false,
+        "release": false,
+        "again": false,
+        "error": null,
+        "delayed": true,
+        "held": [],
+        "opens": 1,
+        "loss": 0,
+        "acks": 1,
+        "pcm": 3840,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": false,
+        "release": false,
+        "again": true,
+        "error": null,
+        "delayed": true,
+        "held": [
+          10
+        ],
+        "opens": 2,
+        "loss": 0,
+        "acks": 2,
+        "pcm": 7680,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": false,
+        "release": true,
+        "again": false,
+        "error": null,
+        "delayed": true,
+        "held": [],
+        "opens": 1,
+        "loss": 0,
+        "acks": 1,
+        "pcm": 3840,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": false,
+        "release": true,
+        "again": true,
+        "error": null,
+        "delayed": true,
+        "held": [
+          10
+        ],
+        "opens": 2,
+        "loss": 0,
+        "acks": 2,
+        "pcm": 7680,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": true,
+        "release": false,
+        "again": false,
+        "error": null,
+        "delayed": false,
+        "held": [],
+        "opens": 1,
+        "loss": 0,
+        "acks": 1,
+        "pcm": 3840,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": true,
+        "release": false,
+        "again": true,
+        "error": null,
+        "delayed": false,
+        "held": [
+          10
+        ],
+        "opens": 2,
+        "loss": 0,
+        "acks": 2,
+        "pcm": 7680,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": true,
+        "release": true,
+        "again": false,
+        "error": null,
+        "delayed": false,
+        "held": [],
+        "opens": 1,
+        "loss": 0,
+        "acks": 1,
+        "pcm": 3840,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": true,
+        "release": true,
+        "again": true,
+        "error": null,
+        "delayed": false,
+        "held": [
+          10
+        ],
+        "opens": 2,
+        "loss": 0,
+        "acks": 2,
+        "pcm": 7680,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": false,
+        "release": true,
+        "again": true,
+        "error": "deny",
+        "delayed": true,
+        "held": [],
+        "opens": 1,
+        "loss": 1,
+        "acks": 1,
+        "pcm": 3840,
+        "video_acks": 12,
+        "resources_released": true
+      },
+      {
+        "stop": true,
+        "release": false,
+        "again": true,
+        "error": "rear",
+        "delayed": false,
+        "held": [],
+        "opens": 2,
+        "loss": 1,
+        "acks": 1,
+        "pcm": 3840,
+        "video_acks": 12,
+        "resources_released": true
+      }
+    ],
+    "sizes": {
+      "i30usb.dll": 252416,
+      "i30aa.exe": 16384,
+      "i30nav.dll": 32256
+    },
+    "controls": 10,
+    "usb_cases": 26
+  }
+}
