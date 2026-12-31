@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R6 개선형 준비 로그 a011-r6-enhanced-prepare-guarded 및 영수증 우선. 16번은 통화 전용 경로가 필요하다. 15번 후진 시 음악만 조절하는 경로를 일반 음향·경고와 구분한다.
+
 - Workspace/astra92/a011-r6-enhanced-prepare-guarded.{out,err}, PID 30552·34052·25488·38300, astra88/A011-R6-enhanced-cycle1/install-prepared.json 확인. 이전 prepare 로그는 게스트 시작 전 차단. 현재 실행 재시도 금지. 종료·검증 후 check_a011_cycle enhanced install-applied A011-R6, install-cold, 2134·2135와 후방, 복원·기본형 및 2주기 진행.
 
 - ARM a011-r4-burst·a011-r6-burst 종료. R4 설정 2114 종료와 실패 자료 보존 확인 뒤 R6 개선형 메뉴로 진행. 별도 R4·R6 동일 영상 AAC 시험 준비 중.
