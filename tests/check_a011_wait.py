@@ -115,14 +115,18 @@ def installed(revision,*,restored=False):
     old=enhanced('r1')
     stock=load(TRIALS[0])
     version=load(TRIALS[1] if restored else 'rear96Matched96A010Enhanced26')
-    assert current['dispatcher']==old['dispatcher']==version['dispatcher']
+    if not restored and revision in ('r10','r11'):
+        from check_a011_pair import RADIO9,RADIO10
+        assert current['dispatcher']==RADIO10 and old['dispatcher']==version['dispatcher']==RADIO9
+    else:
+        assert current['dispatcher']==old['dispatcher']==version['dispatcher']
     if restored:assert current['dispatcher']==stock['dispatcher']
     summary=inspect(current)
     result=dict(physical=False,rate=32768,current=summary,pairs=current['pairs'],
                 vs_stock=compare(current,stock),vs_a010=compare(current,version),vs_r1=compare(current,old))
     if revision in ('r7','r8','r9','r10','r11'):
         previous=enhanced('r6')
-        assert previous['dispatcher']==current['dispatcher']
+        assert previous['dispatcher']==old['dispatcher']
         result['vs_r6']=compare(current,previous)
     return result
 

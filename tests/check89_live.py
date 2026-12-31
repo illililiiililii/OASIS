@@ -281,7 +281,7 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             if panel=='path':
                 from check89_path import Dispatch
                 if trace!='trace':raise ValueError('require CPU observations')
-                g.dispatch89=Dispatch(g,app)
+                g.dispatch89=Dispatch(g,app,profile)
             if replay and profile in ('select89','first89'):
                 from check89_dc import Paint
                 g.paint89=Paint(g,app)
@@ -362,8 +362,12 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                 (out/'cost89.json').write_text(json.dumps(g.cost.marks,indent=2))
             (out/'uart.bin').write_bytes(bytes(g.uart.output))
             (out/'mmc89.json').write_text(json.dumps(card.reads))
-            (out/'draw89.json').write_text(json.dumps(g.writes))
-            (out/'busy89.json').write_text(json.dumps(g.runs.most_common(64)))
+            # A rejected dispatcher may fail before bind. Preserve that
+            # exception and never fabricate an empty observation.
+            if hasattr(g,'writes'):
+                (out/'draw89.json').write_text(json.dumps(g.writes))
+            if hasattr(g,'runs'):
+                (out/'busy89.json').write_text(json.dumps(g.runs.most_common(64)))
 
 
 if __name__=='__main__':

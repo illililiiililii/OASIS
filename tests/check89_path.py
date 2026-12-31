@@ -21,8 +21,12 @@ SITES89={
 }
 
 
-def pin(app):
+def pin(app,profile=None):
     key=app[APP].hex()
+    if profile in ('a011r10-enhanced','a011r11-enhanced'):
+        from check_a011_pair import RADIO10
+        if key!=RADIO10:raise ValueError('wrong installed A011 radio revision')
+        return FILL
     if key not in (STOCK,BASE,AV):
         from check89_paint import DIGEST
         if key not in DIGEST:raise ValueError('unrecognized display binary')
@@ -31,12 +35,13 @@ def pin(app):
 
 
 class Dispatch:
-    def __init__(self,guest,app):
+    def __init__(self,guest,app,profile=None):
         self.g=guest
         self.rows=0
         self.child=None
-        self.opaque=pin(app)==FILL
-        guest.sites80=guest.sites80|{0x78d38:pin(app)}
+        fill=pin(app,profile)
+        self.opaque=fill==FILL
+        guest.sites80=guest.sites80|{0x78d38:fill}
         for pc,hexpin in SITES89.items():
             guest.cpu.hook_add(UC_HOOK_CODE,self.enter,bytes.fromhex(hexpin),begin=pc,end=pc)
 

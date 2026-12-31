@@ -45,10 +45,28 @@ class CameraInputs(unittest.TestCase):
                 path=DOC/('rear96Matched96'+tag+'26.json')
                 row=json.loads(path.read_bytes())
                 row['profile']=name
+                if name in ('a011r10-enhanced','a011r11-enhanced'):
+                    from check_a011_pair import RADIO10
+                    with self.assertRaises(AssertionError):
+                        r1.control(key,row,DOC)
+                    row['dispatcher']=RADIO10
                 self.assertEqual(r1.control(key,row,DOC)['key'],row['key'])
                 for bad in (dict(dispatcher='0'*64),dict(inputs=[]),dict(profile=name+'-other')):
                     with self.assertRaises(AssertionError):
                         r1.control(key,dict(row,**bad),DOC)
+
+    def test_radio_probe_rejects_crossed_revision(self):
+        from check89_path import pin,APP,FILL
+        from check_a011_pair import RADIO9,RADIO10
+        old,new=({APP:bytes.fromhex(d)} for d in (RADIO9,RADIO10))
+        for name in ('a011r10-enhanced','a011r11-enhanced'):
+            self.assertEqual(pin(new,name),FILL)
+            for foreign in (old,{APP:bytes(32)}):
+                with self.assertRaises(ValueError):
+                    pin(foreign,name)
+        for name in (None,'a011r9-enhanced','a011r11-base','a011r11-enhanced-undo'):
+            with self.assertRaises(ValueError):
+                pin(new,name)
 
     def test_two_digit_revision_does_not_match_r1(self):
         from check89_live import A011_ENHANCED

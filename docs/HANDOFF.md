@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R11 개선형 설치 후 지도 26M 후방 2.2723초, 검정 4회, 첫 8쌍·23,223픽셀·복귀 통과. CAMERA.md 참조. USB 버전 응답 반환 기한 비교는 astra92/a011-r11-usb-limit.out·err.
+
 - 유선 AA 및 순정 기능 공존 최우선. 신규 편의 기능 보류. 예약 원문 갱신·재조회 일치. R11 후방 첫 실행은 새 AV 파일 판독 전 중지. astra92/a011-r11-enhanced-rear-pinned.out·err에서 수정 후 재개 결과 확인.
 
 - 21:42 KST R11 개선형 후방 26M 가상 CE 진행 중. astra92/a011-r11-enhanced-rear.out·err와 rear96MatchedA011R11Enhanced26, PID 34452·14840 확인. 중복 부팅 금지. 음향 경계 검산은 AUDIO.md.

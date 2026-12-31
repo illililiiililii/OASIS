@@ -16,6 +16,26 @@ def revision(name):
     return {'a011':VERSION,'a011r2':R2,'a011r3':R3,'a011r4':R4,'a011r5':R5,'a011r6':R6,'a011r7':R7,'a011r8':R8,'a011r9':R9,'a011r10':R10,'a011r11':R11}[name.split('-',1)[0]]
 
 
+def verify_radio(version,actual):
+    """Validate the installed radio and the exact ARM observation sites."""
+    from check89_live import Origin89
+    from check89_path import SITES89,FILL,APP
+    from check_a011_pair import RADIO10
+    import pefile
+    assert version in (R10,R11) and actual[APP].hex()==RADIO10
+    meta=record('enhanced',version)
+    src=folder('enhanced',version)
+    assert src.resolve(strict=True)==src
+    pair=read(src/'USB/GD13MY',tuple(meta['archive']))
+    data,=[v for k,v in app_files(*pair) if k.casefold()==APP]
+    assert sha256(data).hexdigest()==meta['files'][APP]==RADIO10
+    with pefile.PE(data=data,fast_load=True) as pe:
+        base=pe.OPTIONAL_HEADER.ImageBase
+        assert base==0x10000
+        for pc,signature in (Origin89.sites80|SITES89|{0x78d38:FILL}).items():
+            assert pe.get_data(pc-base,len(signature)//2).hex()==signature
+
+
 def enhanced_media(version=VERSION):
     meta=record('enhanced',version)
     up=folder('enhanced',version)
@@ -39,6 +59,7 @@ def installed(name):
     stock,target=({k:bytes.fromhex(d) for k,d in files.items()} for files in check(profile,version))
     actual=stock if restored else target
     if profile=='enhanced' and not restored:
+        if version in (R10,R11):verify_radio(version,actual)
         assert actual[TARGET]==sha256(enhanced_media(version)).digest()
     else:
         assert actual[TARGET]==stock[TARGET]
@@ -74,9 +95,44 @@ def control(key,row,doc):
     ref='Matched96'+tag+'26'
     base=json.loads((doc/('rear96'+ref+'.json')).read_bytes())
     assert base['key']==ref and base['physical'] is False
-    assert base['dispatcher']==row['dispatcher']
+    if name.endswith('-enhanced') and revision(name) in (R10,R11):
+        from check_a011_pair import RADIO9,RADIO10
+        assert row['dispatcher']==RADIO10 and base['dispatcher']==RADIO9
+    else:
+        assert base['dispatcher']==row['dispatcher']
     assert [v[:2] for v in base['inputs']]==[v[:2] for v in row['inputs']]
     return base
+
+
+def milestones(row):
+    """Re-read both protected bands independently, retaining the strict verdict."""
+    from check96_acquisition import ROOT
+    from check89_camera import explain
+    key=row['key']
+    root=ROOT/('rear96'+key)/('compare89sync'+key)
+    assert root.resolve(strict=True)==root and row['physical'] is False
+    assert sha256((root/'input89.json').read_bytes()).hexdigest()==row['context']
+    proof=explain(root)
+    assert proof['hash']==row['trace'] and proof['first8']==row['first8']
+    assert proof['request']==row['inputs'][2][2] and proof['returned']==row['returned']
+    # DDI continues until release. LCD captures stop at a bounded prefix.
+    # explain has already validated each captured field against that prefix.
+    assert proof['pairs']==row['pairs']
+    ddi=(root/'ddi76.jsonl').read_bytes().splitlines()
+    transfers=proof['bus']['store_irq_pairs']
+    assert len(ddi)==12+2*transfers and transfers>=row['pairs']
+    assert json.loads(ddi[8])['tick']==proof['request']+proof['bus']['dma']
+    def first(field,total):
+        return next((p['tick'] for p in proof['changes'] if p[field]==total),None)
+    def stamp(field):
+        point=proof[field]
+        if point is None:return None
+        assert all(row['first' if field=='first_image' else 'full'][k]==v for k,v in point.items())
+        return point['tick']
+    return dict(key=key,ddi_pairs=transfers,lcd_pairs=row['pairs'],dma=proof['bus']['dma'],image=stamp('first_image'),
+                warning=first('warning',8005),guide=first('guide',15218),full=stamp('full'),
+                black_dma=row['black_dma'],first8=proof['first8'],returned=proof['returned'],
+                release_after_clear=proof['bus']['release_after_clear'])
 
 
 def score(key,row):
@@ -112,9 +168,12 @@ def score(key,row):
         positions=[i for i,v in enumerate(array('H',pixels)) if v==0xf818]
         assert len(positions)==360777
         detail=window(folder,row,pixels,positions,events,events[0]['ticks'])
-    return dict(observation=row,copy=detail,partial=partial,delta_ticks=delta,
+    report=dict(observation=row,copy=detail,partial=partial,delta_ticks=delta,
                 dispatcher_control=variant['key'],variant_delta_ticks=variant_delta,
                 same_map=row['screens']['map']==prior['screens']['map'],release=False)
+    if revision(row['profile']) in (R10,R11):
+        report['milestones_32768hz']=[milestones(v) for v in (prior,variant,row)]
+    return report
 
 
 if __name__=='__main__':
