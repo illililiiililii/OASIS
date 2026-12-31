@@ -65,6 +65,13 @@ static inline int volume_adjusted(SourceVolume *s,const Audio54 *a,SourceView v,
 static inline int volume_received(SourceVolume *s,Audio54 *a,SourceView v,uint32_t epoch,
                                   unsigned kind,uint8_t value,uint32_t stamp)
 {
+    /* Review live priority and source changes even on a late reply.
+     * A previous owner cannot supply elapsed time for this owner's
+     * gesture. The next local event still checks the original deadline. */
+    if (epoch!=a->epoch || !epoch) {
+        volume_review(s,a,v,s->when);
+        return 0;
+    }
     volume_review(s,a,v,stamp);
     unsigned route=volume_source(a,v);
     unsigned status=report54(a,epoch,kind,value,stamp);

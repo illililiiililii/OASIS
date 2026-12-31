@@ -241,6 +241,7 @@ class AudioPreemption(unittest.TestCase):
 
     def test_a011_source_volume_observations(self):
         self.run_arm('ce_a011_volume.c')
+        self.run_arm('ce_a011_volume.c','-DCHECK_PREVIOUS_OWNER')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_preferences54(self):

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 18시 47분 · [8번 이전 소스의 늦은 응답 무시](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). PC R9 빌드 d4500c7c 유지. R8 설치 준비 중.
+
 - 18시 44분 · [A011-R9 양형 파일 재검산](research/gd13my-hardware-acceleration/oasis91/READY.md). R8 기존 단일 CE 설치 준비 유지. 별도 ARM check_a011_swipe 시작, astra92/a011-r9-swipe.out 및 .err 확인.
 
 - 18시 36분 · [R9 안내 재시도와 표시 선점](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R8 설치 준비 계속. R9 PC 두 형식 별도 조립 시작, astra92/a011-r9-pair.out 및 .err 중복 실행 금지.

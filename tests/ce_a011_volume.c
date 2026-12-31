@@ -19,6 +19,32 @@ int exercise(void)
     bt.controls=HOME_AV_BT|HOME_AV_MEDIA_READY|HOME_AV_PLAYING|(7U<<22);
     bt.in.owner=4;
     bt.in.bt=1;
+#ifdef CHECK_PREVIOUS_OWNER
+    /* An old owner's delayed reply must neither confirm the new gesture
+     * nor supply a clock for its observation window. */
+    for(unsigned i=0;i<2;i++)for(unsigned wrap=0;wrap<2;wrap++){
+        SourceView v=i ? bt : usb;
+        unsigned kind=i ? 0x38U : 0xd6U;
+        uint32_t now=wrap ? 0xfffffffcU : 100U;
+        for(unsigned scenario=0;scenario<6;scenario++){
+            SourceView live=v;
+            s=(SourceVolume){0};
+            begin54(&a,v.in.owner);
+            if(!change(&s,&a,v,11,now))return 70;
+            if(scenario==3)live.in.warning=1;
+            if(scenario==4)live.in.power=0;
+            if(scenario==5)live.in.owner++;
+            uint32_t stale=scenario==1 ? now+12 : now-1;
+            if(volume_received(&s,&a,live,v.in.owner-1,kind,11,stale) ||
+               s.valid || a.observed[i].valid)return 71;
+            if((scenario<3)!=!!s.waiting)return 72+scenario;
+            if(volume_received(&s,&a,v,v.in.owner,kind,11,now+(scenario==2 ? 12 : 6))
+               !=(scenario<2) || s.waiting)return 78+scenario;
+            if(volume_remembered(&s,&a,v)!=(scenario<2 ? 11 : -1))return 84+scenario;
+        }
+    }
+    return 0;
+#endif
 #ifdef CHECK_SOUND_SEQUENCE
     /* Replay the three getters from the .061 receive routine. In particular,
      * the ordinary getter tracks the last report even across routes. */
