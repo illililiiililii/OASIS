@@ -1,0 +1,37 @@
+{
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "scope": "ARM scalar prepare/finish only",
+  "flags": "cortex-a8 ARM -Os soft",
+  "before": {
+    "cases": 59,
+    "pcm": "7feba6afd9a590b4007eb1cdd3f1c1d2275834d360e2c4e2918c8d2d09d2b95f",
+    "issued_block_slots": {
+      "full": 121052,
+      "sum": 107612,
+      "media": 88,
+      "guide": 85,
+      "partial": 85,
+      "tail": 121033,
+      "no_tail": 88,
+      "waiting": 37,
+      "range": 121052
+    }
+  },
+  "after": {
+    "cases": 59,
+    "pcm": "7feba6afd9a590b4007eb1cdd3f1c1d2275834d360e2c4e2918c8d2d09d2b95f",
+    "issued_block_slots": {
+      "full": 48096,
+      "sum": 107617,
+      "media": 90,
+      "guide": 85,
+      "partial": 85,
+      "tail": 121038,
+      "no_tail": 90,
+      "waiting": 38,
+      "range": 48096
+    }
+  }
+}

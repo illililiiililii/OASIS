@@ -1,0 +1,25 @@
+{
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "synthetic": true,
+  "speaker_verified": false,
+  "source": "9d7c14324a33d8f40cc987f9982f86338c109990768126b40abbaf7506e92bae",
+  "call": 135668,
+  "full_mix_indices": [
+    0
+  ],
+  "wave": [
+    0,
+    0,
+    33,
+    0
+  ],
+  "hashes": [
+    "05bd62b6e5b298fcd4a30dec113e9de83d1aadc7be0dc03fac1f06f6af3dc4cf",
+    "84c774572a1f0c3b83b9dbf4da45e5a37de24c31ab5080ee7ca1e4212061979a",
+    "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce",
+    "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce"
+  ],
+  "video_ack": 12
+}

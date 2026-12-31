@@ -11,7 +11,9 @@ from check_a011_route_open import verify,fixed_peer,emu
 import oasis_a011_receiver as driver
 
 
-def measure(alloc,dll,creds,ctx,*,path,frames,au,decoded,mode,observe=False):
+def measure(alloc,dll,creds,ctx,*,path,frames,au,decoded,mode,observe=False,full_mix_probe=False):
+    if full_mix_probe and (not observe or mode!='refusal'):
+        raise ValueError('isolated full mix observer requires the refusal path')
     from contextlib import redirect_stdout
     from io import StringIO
     mix=worker.mix
@@ -25,7 +27,11 @@ def measure(alloc,dll,creds,ctx,*,path,frames,au,decoded,mode,observe=False):
             from check_a011_wave_boundary import Boundary
             import pefile
             with pefile.PE(data=dll.read_bytes()) as pe:
-                g.capture_head=Boundary(pe,lambda:g.ms,drained=True)
+                if full_mix_probe:
+                    from check_a011_mix_signal import MixBoundary
+                    g.capture_head=MixBoundary(pe,lambda:g.ms)
+                else:
+                    g.capture_head=Boundary(pe,lambda:g.ms,drained=True)
             g.capture_head.install(g.cpu,g.base,g.cpu.mem_read)
     class Peer(worker.Observed,mix.Peer):
         instances=[]
@@ -82,6 +88,13 @@ def measure(alloc,dll,creds,ctx,*,path,frames,au,decoded,mode,observe=False):
         assert all(a['result']==rc and a['begin']<=u<=a['end'] for a,(u,rc) in zip(rows,g.writes,strict=True))
         assert all(a['frames']==960 and a['nonzero']==bool(any(b)) and a['sha256']==sha256(b).hexdigest()
                    for a,b in zip([w for w in rows if not w['result']],g.accepted,strict=True))
+        if full_mix_probe:
+            assert [r['result'] for r in rows]==[0,0,33,0]
+            assert rows[2]['sha256']==rows[3]['sha256'] and len(g.capture_head.blocks)==1
+            assert g.capture_head.blocks==[0]
+            return dict(call=g.capture_head.call,full_mix_indices=g.capture_head.blocks,
+                        wave=[r['result'] for r in rows],hashes=[r['sha256'] for r in rows],
+                        video_ack=g.video_acks)
         return dict(call=g.capture_head.call,submitted=len(rows),accepted=len(g.accepted),
                     zero_frames=sum(w['frames'] for w in rows if not w['nonzero']),
                     restart=rows[-1]['sha256'],video_ack=g.video_acks)

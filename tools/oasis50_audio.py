@@ -127,13 +127,30 @@ def check_drained_trial(pe, mapped):
         raise ValueError('unexpected drained trial')
 
 
+def check_full_mix_trial(pe, mapped):
+    # Only the isolated stereo block comparison may use this observer.
+    from check89_clockarm import compare_site
+    if (pe.FILE_HEADER.Machine!=450 or pe.OPTIONAL_HEADER.Subsystem!=9 or
+            pe.OPTIONAL_HEADER.SizeOfImage!=274432 or pe.get_overlay() or
+            [s.SizeOfRawData for s in pe.sections]!=[210432,39936,512,512,512,2048] or
+            R12_CLOCK not in mapped or pe.sections[0].VirtualAddress!=0x1000 or
+            sha256(mapped[0x1000:0x5600]).hexdigest()!='5df54bf943f1a371b8cf3c58fc7e36beafbafabdb05470a0ff3a25e4629c475f' or
+            sha256(pe.sections[0].get_data()).hexdigest()!='f3854c879fb669c05ee7f8d6229d74f637a399536457cffb4a4815720f6373b1' or
+            compare_site(pe,worker194=True,r12=True)[0]!=0x554c):
+        raise ValueError('unexpected full mix trial')
+
+
 class AudioMonitor(Monitor):
-    def __init__(self, image, *, drained_trial=False):
+    def __init__(self, image, *, drained_trial=False, full_mix_trial=False):
         super().__init__('--dev49')
         import pefile
-        with pefile.PE(data=image,fast_load=not drained_trial) as pe:
+        if full_mix_trial and drained_trial:
+            raise ValueError('conflicting monitor trials')
+        with pefile.PE(data=image,fast_load=not (drained_trial or full_mix_trial)) as pe:
             mapped = pe.get_memory_mapped_image()
-            if drained_trial:
+            if full_mix_trial:
+                check_full_mix_trial(pe,mapped)
+            elif drained_trial:
                 check_drained_trial(pe,mapped)
             elif R12_CLOCK in mapped and (not pe.sections or
                     pe.sections[0].VirtualAddress!=0x1000 or

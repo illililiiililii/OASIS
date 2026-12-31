@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 기본형 후방 관측 후 원본 로그로 check_a011_camera 검산. 혼합 경로는 APP 1클러스터 증가와 실제 동시 사용 효과를 별도로 검증.
+
 - 동일 ARM 시험 반복 금지. 유휴 실폰 확인 및 R12 기본형 검증 우선. 기존 음악 재시작 변경은 보류. 미채택 입력 옵션을 자동으로 설치본에 섞지 않는다.
 
 - 나머지 16조건은 check_a011_ui_yield --boundary-rest 기존 로그와 a011-r12-boundary.json을 합쳐 r10-retry-input의 원래 21조건과 확인. 기본형은 Verified와 정상 종료 후 install-applied. 승인폰 재생·사용자 창 보존.

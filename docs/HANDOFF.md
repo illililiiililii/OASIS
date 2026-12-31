@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R12 기본형 가상 설치와 콜드부팅 통과, MatchedA011R12Base26 실행 중. 분리한 전체 블록 혼합은 AUDIO.md 참조.
+
 - 00시 52분 ARM 별도 contact_return 21조건 검산 종료. 기본형 단독 install-prepared 계속 실행 중. astra92/a011-r12-base-install-prepared.out·err와 프로세스 확인 우선.
 
 - 00시 51분 A011-R12 기본형 cycle1 install-prepared 가상 USB 읽기 1,783건 진행 중. 단독 CE 유지. astra92/a011-r12-base-install-prepared 및 독립 ARM a011-r12-boundary-rest의 out·err 먼저 확인. 중복 기동 금지.

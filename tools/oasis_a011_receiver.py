@@ -358,11 +358,30 @@ def drained_head(raw,body):
     return result
 
 
-def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False):
+QUEUE='experiments/ce_pcm_queue.h'
+FULL_MIX='experiments/pcm_full.inc'
+MIX_PINS={QUEUE:'408835b22f3d55b320185ffbb5815eeebfcb20988778ddfc54420353c84326b3',
+          FULL_MIX:'4a87d2414f3e81d7c72b165d8b7ef4c7b7da43fb0a34b12b58769d1aa7147450'}
+MIX_COMPOSED='9d7c14324a33d8f40cc987f9982f86338c109990768126b40abbaf7506e92bae'
+
+
+def complete_blocks(queue,body):
+    if digest(queue)!=MIX_PINS[QUEUE] or digest(body)!=MIX_PINS[FULL_MIX]:
+        raise ValueError('unexpected mixer input')
+    anchor=b'    if (!borrowed) {'
+    if queue.count(anchor)!=1:raise ValueError('ambiguous mixed output')
+    result=queue.replace(anchor,body+anchor)
+    if digest(result)!=MIX_COMPOSED:raise ValueError('unexpected mixer composition')
+    return result
+
+
+def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False,full_mix=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if full_mix and (not version_return or contact_return or space_read or media_head):
+        raise ValueError('mix requires standalone R12')
     if contact_return and (not version_return or space_read or media_head):
         raise ValueError('contact return requires standalone R12')
     if media_head and (not version_return or space_read):raise ValueError('media head requires unchanged R12 timing')
@@ -383,6 +402,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if retry:pins=pins|RETRY_PINS
     if wave_open:pins=pins|{ACQUIRE:ACQUIRE_PIN}
     if version_return:pins=pins|{CLIENT:CLIENT_PIN}
+    if full_mix:pins=pins|MIX_PINS
     if media_head:pins=pins|{DRAINED_FILE:DRAINED_PIN}
     for name,pin in pins.items():
         path=dst/name
@@ -404,6 +424,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if display_retry:display_rearm(output)
     if retry_read:recovery_read(output)
     if wave_open:output[UNIT]=observe_acquire(output[UNIT])
+    if full_mix:output[QUEUE]=complete_blocks(data[QUEUE],data[FULL_MIX])
     if contact_return:output[UNIT]=return_after_contact(output[UNIT])
     if media_head:output[UNIT]=drained_head(output[UNIT],data[DRAINED_FILE])
     if space_read:output[UNIT]=space_failed_read(output[UNIT])

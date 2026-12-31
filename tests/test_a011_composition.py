@@ -310,6 +310,37 @@ class Composition(unittest.TestCase):
         with self.assertRaises(ValueError):
             kit.drained_head((work/'src/ce'/kit.UNIT).read_bytes(),b'')
 
+    def test_full_mix_requires_exact_queue_and_independent_profile(self):
+        from check188_worker import _build
+        from check_a011_pair import sizing12
+        flags=dict(r8=True,r9=True,swipe=True,retry=True,display_retry=True,retry_read=True,
+                   wave_open=True,full_mix=True)
+        work=self.tree()
+        for name in (*kit.RETRY_PINS,kit.SWIPE,kit.ACQUIRE,kit.CLIENT,*kit.MIX_PINS):
+            path=work/'src/ce'/name
+            path.parent.mkdir(exist_ok=True,parents=True)
+            shutil.copyfile(kit.ROOT/'src/ce'/name,path)
+        before=self.state(work)
+        for conflict in ({},{'version_return':True,'space_read':True},
+                         {'version_return':True,'contact_return':True},
+                         {'version_return':True,'media_head':True}):
+            with self.assertRaisesRegex(ValueError,'mix requires standalone R12'):
+                kit.prepare(work,**flags,**conflict)
+            with self.assertRaisesRegex(ValueError,'mix requires standalone R12'):
+                _build({},True,True,True,True,False,None,handoff=True,r7=True,**flags,**conflict)
+        queue,body=[work/'src/ce'/name for name in (kit.QUEUE,kit.FULL_MIX)]
+        original=body.read_bytes()
+        body.write_bytes(original+b' ')
+        with self.assertRaisesRegex(ValueError,'modified CE source'):
+            kit.prepare(work,**flags,version_return=True)
+        self.assertEqual(before,self.state(work))
+        body.write_bytes(original)
+        raw=queue.read_bytes()
+        with self.assertRaises(ValueError):kit.complete_blocks(raw+b' ',original)
+        result=kit.prepare(work,version_return=True,**flags)
+        self.assertEqual(result,sizing12()['sources']|{kit.QUEUE:kit.MIX_COMPOSED})
+        self.assertEqual(queue.read_bytes(),kit.complete_blocks(raw,original))
+
     def test_partial_profiles_never_start(self):
         from check188_worker import _build
         with self.assertRaisesRegex(ValueError,"complete"):
