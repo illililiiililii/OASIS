@@ -3,7 +3,7 @@ import json
 import sys
 from check_a011_cycle import verify_release
 from check_a011_lineage import read_receipt,ORDER,lab
-from check_a011_pair import HOME,R6,R12,PROFILES
+from check_a011_pair import HOME,R6,R12,R13,PROFILES
 from oasis29_interlock import END,LIMIT,FLOOR
 
 
@@ -30,7 +30,7 @@ def space(raw,budget,previous):
 
 
 def summarize(profile,version):
-    if not __debug__ or profile not in PROFILES or version not in (R6,R12):
+    if not __debug__ or profile not in PROFILES or version not in (R6,R12,R13):
         raise ValueError('reviewed PC receipts only')
     root=HOME/f'{version}-{profile}-cycle1'
     if root.resolve(strict=True)!=root:raise ValueError('original cycle required')

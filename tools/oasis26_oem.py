@@ -102,7 +102,7 @@ def phase(name, journals, stage, root, *, ordered=False, restore=None):
 
 # The launcher, transport, and journal validator must agree on which
 # revisions support a second complete virtual menu cycle.
-A011_REPEAT=('A011-R4','A011-R5','A011-R6','A011-R7','A011-R8','A011-R9','A011-R10','A011-R11','A011-R12')
+A011_REPEAT=('A011-R4','A011-R5','A011-R6','A011-R7','A011-R8','A011-R9','A011-R10','A011-R11','A011-R12','A011-R13')
 
 
 def a011_runs():
@@ -202,9 +202,9 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
                 released=json.loads((folder/'release.json').read_bytes())
                 expected_clusters=5687
                 if a011:
-                    from oasis_a011_release import require_chains
+                    from oasis_a011_release import require_chains,expected_total
                     require_chains(revision,released['events'])
-                    expected_clusters=5723 if revision in ('A011-R10','A011-R11','A011-R12') else 5720 if revision in ('A011-R8','A011-R9') else 5719 if revision=='A011-R7' else 5718 if revision=='A011-R6' else 5716
+                    expected_clusters=expected_total(revision)
                 assert sum(e['clusters'] for e in released['events'].values())==expected_clusters
             trace=report['native_installer']
             assert {'manifest_crc_parent','app_header_md5_ok'}<=trace.keys()

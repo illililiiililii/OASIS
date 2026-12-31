@@ -82,7 +82,7 @@ class Repeat(TestCase):
                 self.check(self.journals)
 
     def test_current_repeat_uses_only_its_own_return(self):
-        for version in ('A011-R10','A011-R11','A011-R12'):
+        for version in ('A011-R10','A011-R11','A011-R12','A011-R13'):
             for profile in ('base','enhanced'):
                 with self.subTest(version=version,profile=profile):
                     name=f'{version}-{profile}'
@@ -104,7 +104,7 @@ class Repeat(TestCase):
                     chain.check_inputs(second,profile,version,ORDER[0],journals)
                     with self.assertRaises(ValueError):
                         chain.check_inputs(second,profile,version,ORDER[0],self.journals)
-                    other='A011-R10' if version=='A011-R11' else 'A011-R11'
+                    other={'A011-R11':'A011-R10','A011-R13':'A011-R12'}.get(version,'A011-R11')
                     row['pins']=record(profile,other)['pins']
                     receipt.write_text(json.dumps(row))
                     with self.assertRaises(AssertionError):
@@ -112,13 +112,13 @@ class Repeat(TestCase):
 
     def test_repeat_allowlist_matches_the_launcher_and_excludes_old_preflight(self):
         from check_a011_readback import REVISIONS
-        expected={f'A011-R{i}' for i in range(4,13)}
+        expected={f'A011-R{i}' for i in range(4,14)}
         self.assertEqual(set(chain.lab.A011_REPEAT),expected)
         self.assertTrue(expected<=REVISIONS.keys())
         runs=chain.lab.a011_runs()
         self.assertEqual({pair for dest,pair in runs.items() if dest.name.endswith('-cycle2')},
                          {(v,p) for v in expected for p in ('base','enhanced')})
-        for v in ('A011-R1','A011-R2','A011-R3','A011-R99'):
+        for v in ('A011-R1','A011-R2','A011-R3','A011-R14','A011-R99'):
             with self.assertRaisesRegex(ValueError,'one named PC profile'):
                 run('enhanced','preflight',v,'cycle2')
 

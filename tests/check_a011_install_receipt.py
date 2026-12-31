@@ -2,11 +2,11 @@
 import json
 import sys
 from check_a011_lineage import read_receipt,lab,ORDER
-from check_a011_pair import HOME,R11,R12,PROFILES
+from check_a011_pair import HOME,R11,R12,R13,PROFILES
 
 
 def summarize(profile,version):
-    if not __debug__ or profile not in PROFILES or version not in (R11,R12):
+    if not __debug__ or profile not in PROFILES or version not in (R11,R12,R13):
         raise ValueError('only fixed offline menu installations')
     root=HOME/f'{version}-{profile}-cycle1'
     if root.resolve(strict=True)!=root:raise ValueError('redirected installation')
