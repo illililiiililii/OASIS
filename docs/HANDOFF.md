@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 17시 32분 · [안내음 출력 기한과 입력 대기 경합](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 다음 PC 통합 대상은 5회 거절 복구와 홈 BT 소유권 수정.
+
 - 17시 30분 · [개선형 홈 Bluetooth의 음원 전환 후 남는 키 수정](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R7 원본 대조, R6 개선형 정상 메뉴 복원 적용 중.
 
 - 17시 18분 · [R7 후방·복원 시 이전 버전 기록 혼입 차단](research/gd13my-hardware-acceleration/oasis91/CAMERA.md). 최신 R7은 PC 양형·검산표 완료, R6 개선형 정상 복원 준비 진행 중.

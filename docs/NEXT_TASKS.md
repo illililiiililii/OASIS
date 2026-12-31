@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 17시 32분 · 다음 통합은 R7에서 양형 USB와 개선형 BT만 변경. 검사했던 ARM 코드·원본 대조와 전용 검산표 필요.
+
 - 17시 30분 · R7에 남은 BT 소유권 수정은 다음 개선형에만 통합. 기본형 보존. R6 복원 적용 확인 후 같은 쓰기 이력으로 콜드부팅한다.
 
 - R6 준비 중 astra92/a011-r6-enhanced-restore-prepared PID 26132/44012, CE 23128/30764. 종료·Verified와 astra88/A011-R6-enhanced-cycle1/restore-prepared.json 확인 후 같은 이력의 restore-applied → restore-cold → MatchedA011R6EnhancedUndo26 → R7 개선형 신규 설치. R7 설정 2144·튜너 2145는 콜드부팅 검증 후만 허용.

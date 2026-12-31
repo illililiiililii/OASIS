@@ -6,7 +6,7 @@ from unittest.mock import patch
 import check_a011_deadline as trial
 
 
-def place_pump(build,*,before=False,limited=False):
+def place_pump(build,*,before=False,limited=False,last_window=False):
     def wrap(*args,**kwargs):
         root=trial.ce.ROOT
         file=root/trial.UNIT
@@ -36,6 +36,15 @@ def place_pump(build,*,before=False,limited=False):
         }
     }
     return poll_touch(video);'''
+        if last_window:
+            assert before and limited
+            # Keep the ordinary input cadence until the *next* synchronous
+            # window call could consume everything left of the original lease.
+            # Neither change the timeout nor advance a virtual clock.
+            key=b'video->shared_audio_time+elapsed<video->busy_deadline)'
+            assert branch.count(key)==1
+            branch=branch.replace(key,b'''video->shared_audio_time+elapsed<video->busy_deadline &&
+            video->busy_deadline-(video->shared_audio_time+elapsed)<=100U)''')
         if limited:
             assert before
             # A successful retry clears busy_deadline. Keep that same poll
@@ -58,7 +67,7 @@ def place_pump(build,*,before=False,limited=False):
 
 
 if __name__=='__main__':
-    if not __debug__ or sys.argv[1:] not in ([],['--before'],['--limited']):raise ValueError('use saved controls only')
+    if not __debug__ or sys.argv[1:] not in ([],['--before'],['--limited'],['--last-window']):raise ValueError('use saved controls only')
     ref=trial.base.reference('r6-audio-deadline')
     packets=tuple(trial.audio.emu.stress_frames(30,180,motion=True))
     digest=sha256()
@@ -66,7 +75,9 @@ if __name__=='__main__':
         digest.update(len(data).to_bytes(4,'little'))
         digest.update(data)
     assert digest.hexdigest()==ref['input_hash']
-    with patch.object(trial,'reserve',lambda build:place_pump(build,before=bool(sys.argv[1:]),limited='--limited' in sys.argv)):
+    last_window='--last-window' in sys.argv
+    with patch.object(trial,'reserve',lambda build:place_pump(build,before=bool(sys.argv[1:]),
+            limited=last_window or '--limited' in sys.argv,last_window=last_window)):
         after=trial.run(True,packets)
     baseline=ref['before']['cases']
     for a,b in zip(baseline,after['cases'],strict=True):
