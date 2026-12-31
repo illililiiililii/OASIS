@@ -1,0 +1,174 @@
+{
+  "physical": false,
+  "release": false,
+  "rate": 32768,
+  "profiles": {
+    "stock": {
+      "report": "81327a0d6ab185e84f5d9ae20ce1a5bf23ef142f21c14c75e53a83740169dff5",
+      "mmc": "47ed4c0d8b3c3c39ebee7e68ba25f09bf08e11923b3d5ba1e62c01e73684693d",
+      "events": {
+        "key": "Matched96Stock26",
+        "ddi_pairs": 292,
+        "lcd_pairs": 64,
+        "dma": 58204,
+        "image": 81278,
+        "warning": 81278,
+        "guide": 81278,
+        "full": 81278,
+        "black_dma": 7,
+        "first8": "FAIL missing acquisition evidence",
+        "returned": true,
+        "release_after_clear": 14308
+      },
+      "extents": 1,
+      "fat_distinct": 0,
+      "fat_repeated": 0,
+      "map_equals_return": true,
+      "before": 17128,
+      "reading": 7840,
+      "after": 56310,
+      "delta_stock": {
+        "before": 0,
+        "reading": 0,
+        "after": 0,
+        "full": 0
+      }
+    },
+    "base": {
+      "report": "f9b1ba0921be2029668af31d24eb64c2404d4e81f20f2a1fbb6f6b2a1f673cdf",
+      "mmc": "fd5ba77900083529dbd210e1fc73cc6dd276e3e3187993bddbd504e18fd73435",
+      "events": {
+        "key": "Matched96A010Base26",
+        "ddi_pairs": 290,
+        "lcd_pairs": 64,
+        "dma": 63449,
+        "image": 83114,
+        "warning": 83114,
+        "guide": 86523,
+        "full": 86523,
+        "black_dma": 6,
+        "first8": "FAIL unverified LCD",
+        "returned": true,
+        "release_after_clear": 11676
+      },
+      "extents": 1,
+      "fat_distinct": 0,
+      "fat_repeated": 0,
+      "map_equals_return": true,
+      "before": 20725,
+      "reading": 7875,
+      "after": 57923,
+      "delta_stock": {
+        "before": 3597,
+        "reading": 35,
+        "after": 1613,
+        "full": 5245
+      }
+    },
+    "a011r12-base": {
+      "report": "b9b1c95f20f2bc0f85c855b9e0ca3de6d124bad048923c3fcab2b6c9b26e8744",
+      "mmc": "ebb454e6f72e8b36c0bd302f0ec215659c956c928bee02496b2e95ed61f161e4",
+      "events": {
+        "key": "MatchedA011R12Base26",
+        "ddi_pairs": 291,
+        "lcd_pairs": 64,
+        "dma": 59777,
+        "image": 82851,
+        "warning": 82851,
+        "guide": 82851,
+        "full": 82851,
+        "black_dma": 7,
+        "first8": "FAIL missing acquisition evidence",
+        "returned": true,
+        "release_after_clear": 11881
+      },
+      "extents": 1,
+      "fat_distinct": 0,
+      "fat_repeated": 0,
+      "map_equals_return": true,
+      "before": 18678,
+      "reading": 7733,
+      "after": 56440,
+      "delta_stock": {
+        "before": 1550,
+        "reading": -107,
+        "after": 130,
+        "full": 1573
+      }
+    },
+    "a011r12-enhanced": {
+      "report": "14e1e9af0a424985766388b846683ca747511cf5d7c2c0fe0f29872dd3b71e3c",
+      "mmc": "f32f1052de65f15d44b64975b0edaf0c1201c841f07cb501e0a943fb5d975085",
+      "events": {
+        "key": "MatchedA011R12Enhanced26",
+        "ddi_pairs": 289,
+        "lcd_pairs": 64,
+        "dma": 66331,
+        "image": 76293,
+        "warning": 76293,
+        "guide": 79439,
+        "full": 79439,
+        "black_dma": 3,
+        "first8": "FAIL unverified LCD",
+        "returned": true,
+        "release_after_clear": 12764
+      },
+      "extents": 5,
+      "fat_distinct": 0,
+      "fat_repeated": 0,
+      "map_equals_return": false,
+      "before": 24448,
+      "reading": 8471,
+      "after": 46520,
+      "delta_stock": {
+        "before": 7320,
+        "reading": 631,
+        "after": -9790,
+        "full": -1839
+      }
+    },
+    "a011r12-enhanced-undo": {
+      "report": "db6a282285232d518d428ce8c740436be21a3c7e90d836c72d4080bb458f58a2",
+      "mmc": "57cb45ee6876ec94112285c8bed9ad40ff169d3741edaa23d8ceeb5ed40e28e5",
+      "events": {
+        "key": "MatchedA011R12EnhancedUndo26",
+        "ddi_pairs": 289,
+        "lcd_pairs": 64,
+        "dma": 63181,
+        "image": 125585,
+        "warning": 125585,
+        "guide": 125585,
+        "full": 125585,
+        "black_dma": 19,
+        "first8": "FAIL missing acquisition evidence",
+        "returned": true,
+        "release_after_clear": 10597
+      },
+      "extents": 12,
+      "fat_distinct": 89,
+      "fat_repeated": 80,
+      "map_equals_return": true,
+      "before": 85087,
+      "reading": 7995,
+      "after": 32503,
+      "delta_stock": {
+        "before": 67959,
+        "reading": 155,
+        "after": -23807,
+        "full": 44307
+      }
+    }
+  },
+  "base_minus_a010": {
+    "before": -2047,
+    "reading": -142,
+    "after": -1483,
+    "full": -3672
+  },
+  "enhanced_minus_base": {
+    "before": 5770,
+    "reading": 738,
+    "after": -9920,
+    "full": -3412
+  }
+}

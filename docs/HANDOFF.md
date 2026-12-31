@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R12 기본형 후방 원본 검산 완료. 새 혼합 시험 2214는 check89_navikey 복귀 검사 실패로 격리. 원래 R12 base restore-prepared 01:20:40 시작.
+
 - R12 기본형 후방 시험과 혼합 실험은 분리한다. 2214·2215용 RAM 설치 사전 검산 완료. 시험 전 astra92의 base-rear-pinned 종료와 기존 실행 여부 확인.
 
 - 1월 1일 01:04 R12 기본형 정상 메뉴 설치 3단계 검산 완료. astra92/a011-r12-base-rear-pinned.out 및 .err 확인 후 다음 단계로 진행.

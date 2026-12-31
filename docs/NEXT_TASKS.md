@@ -1,5 +1,7 @@
 # 다음 작업
 
+- astra92/a011-r12-base-restore-prepared.out 및 .err 확인, Verified 및 정상 종료 뒤 restore-applied. 2214 복귀 후 첫 키프레임과 LCD 개별 불일치 구분 전 후보 보류.
+
 - R12 기본형 후방 감사 후 2214→2215 순으로 단독 실행. 기존 1742와의 전체 화면 비교 기준 유지. 기본형 복원은 원래 R12로 진행.
 
 - MatchedA011R12Base26 종료 뒤 check_a011_camera MatchedA011R12Base26. 기본형 복원은 check_a011_cycle base restore-prepared A011-R12 cycle1부터.

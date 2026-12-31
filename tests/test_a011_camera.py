@@ -11,6 +11,18 @@ from check94_camera import STEPS
 
 
 class CameraInputs(unittest.TestCase):
+    def test_r12_set_does_not_borrow_pixels_or_inputs(self):
+        import json
+        from check_a011_rear_set import DOC,same_contact,delta
+        stock=json.loads((DOC/'rear96Matched96Stock26.json').read_bytes())
+        same_contact(stock,stock)
+        for bad in (dict(physical=True),dict(pairs=63),dict(map_ready=False),dict(returned=False),
+                    dict(first8=''),dict(full=dict(stock['full'],warning=8004,guide=15219)),
+                    dict(inputs=stock['inputs'][:2]+[['rear',26000000,26100000]]+stock['inputs'][3:])):
+            with self.assertRaises(AssertionError):same_contact(dict(stock,**bad),stock)
+        valid=dict(before=1,reading=2,after=3,full=6)
+        with self.assertRaises(AssertionError):delta(dict(valid,full=7),valid)
+
     def test_cold_receipt_required(self):
         with TemporaryDirectory() as tmp,patch.object(r1,'HOME',Path(tmp)), \
                 patch.object(r1,'check',side_effect=AssertionError('read too early')):
