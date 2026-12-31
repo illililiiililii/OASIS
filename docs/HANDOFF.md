@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 09시 27분 KST · [207 시작부 감쇠](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 3회 기존 신호 대조. 첫 8ms DMA/드라이버 RMS 비율 0.058%, 72~80ms 99.91%. 초기 표식은 93/96 유지.
+
 - 12월 31일 09시 22분 KST · [206 안내 재생 간격](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 205 수정 후 CE 재시험 및 206 두 부팅 완료. 내부 무음 10.104→0.042ms, 영상 최대 ACK는 악화. 시험 종료, PC READY 보류.
 
 - 09시 08분 KST · [90→91 중간 검증 보고](research/gd13my-hardware-acceleration/oasis91/COMPARE90.md). 568083ae~66767f78 비교. 로컬 7쪽 PDF 검수. 다음은 205의 기존 출력 무음 조사.

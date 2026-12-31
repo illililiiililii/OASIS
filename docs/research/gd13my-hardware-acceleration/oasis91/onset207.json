@@ -1,0 +1,86 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "matched": [
+    "reference",
+    "first",
+    "second"
+  ],
+  "first": 6145,
+  "frame_offset": 6273,
+  "correlation": 0.999987,
+  "runner_up": 0.946352,
+  "control": 0.999987,
+  "windows": [
+    {
+      "ms": 0,
+      "driver_rms": 1647.21,
+      "dma_rms": 0.95,
+      "ratio": 0.000576,
+      "correlation": 0.78799
+    },
+    {
+      "ms": 8,
+      "driver_rms": 1865.9,
+      "dma_rms": 1.11,
+      "ratio": 0.000596,
+      "correlation": 0.8619
+    },
+    {
+      "ms": 16,
+      "driver_rms": 1855.03,
+      "dma_rms": 12.16,
+      "ratio": 0.006552,
+      "correlation": 0.435
+    },
+    {
+      "ms": 24,
+      "driver_rms": 1682.09,
+      "dma_rms": 209.17,
+      "ratio": 0.124351,
+      "correlation": 0.92314
+    },
+    {
+      "ms": 32,
+      "driver_rms": 1832.35,
+      "dma_rms": 531.1,
+      "ratio": 0.289849,
+      "correlation": 0.98597
+    },
+    {
+      "ms": 40,
+      "driver_rms": 1723.99,
+      "dma_rms": 782.47,
+      "ratio": 0.453873,
+      "correlation": 0.99366
+    },
+    {
+      "ms": 48,
+      "driver_rms": 1848.77,
+      "dma_rms": 1175.62,
+      "ratio": 0.635892,
+      "correlation": 0.99725
+    },
+    {
+      "ms": 56,
+      "driver_rms": 1923.07,
+      "dma_rms": 1529.47,
+      "ratio": 0.795329,
+      "correlation": 0.99809
+    },
+    {
+      "ms": 64,
+      "driver_rms": 1707.32,
+      "dma_rms": 1639.1,
+      "ratio": 0.960044,
+      "correlation": 0.99921
+    },
+    {
+      "ms": 72,
+      "driver_rms": 1831.04,
+      "dma_rms": 1829.39,
+      "ratio": 0.999097,
+      "correlation": 0.99999
+    }
+  ]
+}
