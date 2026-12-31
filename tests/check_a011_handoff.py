@@ -16,6 +16,10 @@ def reference(name):
 def verify(*args):
     baseline=suite(*args)
     assert json.loads(json.dumps(baseline))==reference('bt-return')['r2']
+    return verify_routes(baseline,*args)
+
+
+def verify_routes(baseline,*args):
     endpoints=checked(lambda *a:close(*a,prior=False),*args)
     assert endpoints==reference('close')['after']['session']
     original=Crossed.send_video
@@ -48,4 +52,6 @@ def verify(*args):
 
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('enabled checks required')
-    print(json.dumps(candidate(verify),indent=2,allow_nan=False))
+    from check_a011_source import pinned_r4
+    with pinned_r4():
+        print(json.dumps(candidate(verify),indent=2,allow_nan=False))

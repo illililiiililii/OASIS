@@ -1444,6 +1444,12 @@ static int poll_touch(void *opaque)
         if (action >= I30_TOUCH_DOWN && action <= I30_TOUCH_MOVE && x < I30_VIDEO_WIDTH && y < I30_VIDEO_HEIGHT &&
             !send_touch(video, action, x, y))
             return 0;
+#ifdef OASIS_PC_RESERVE205
+        /* A second synchronous touch read can consume the rest of a
+         * refused guidance write's deadline. Leave unread samples in
+         * the owner queue and return to the normal projection pump. */
+        if (video->external91 && video->busy_deadline) break;
+#endif
     }
     return 1;
 }

@@ -2,7 +2,7 @@
 import json
 import sys
 
-from check_a011_pair import folder, HOME, VERSION, R4, PROFILES, selection, OWNED
+from check_a011_pair import folder, HOME, VERSION, R4, R5, PROFILES, selection, OWNED
 from check_a011_readback import record,check,REVISIONS
 from check89_minimal import commands
 from check87_cycle import SEED, setup, observe, lab
@@ -86,7 +86,7 @@ def run(profile,action,version=VERSION,cycle='cycle1'):
     preflight=action=='preflight' and cycle=='cycle2'
     if (not __debug__ or version not in REVISIONS or profile not in PROFILES or
             cycle not in ('cycle1','cycle2') or (not preflight and
-            (action not in ORDER or (cycle=='cycle2' and version!=R4)))):
+            (action not in ORDER or (cycle=='cycle2' and version not in (R4,R5))))):
         raise ValueError('one named PC profile and one normal menu step required')
     dest=HOME/f'{version}-{profile}-{cycle}'
     if dest.resolve()!=dest or (not preflight and (

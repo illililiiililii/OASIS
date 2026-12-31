@@ -1,5 +1,7 @@
 # 다음 작업
 
+- a011-r5-handoff PID 19256과 a011-r4-enhanced-cold PID 36992 확인. 첫 설치·설정 검증 증거를 확보하고 R5 실제 정상 메뉴 주기로 이어간다. R5 검증에 R4 결과를 대입하지 않는다.
+
 - a011-r4-touch-compact 9건 확인, 수신기 크기·실패 안전성·입력 6개 비교. R4 적용 7616 확인 후 USB 없는 부팅.
 
 - R4 install-applied의 Verified·영수증·종료 확인 후 install-cold, 설정 check_a011_controls(2114), 후방 비교, check_a011_tuner(2115) 순차 진행. 설정과 미디어는 각각 0~3번 코어.

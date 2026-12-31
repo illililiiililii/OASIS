@@ -35,7 +35,7 @@ class CameraInputs(unittest.TestCase):
     def test_variant_and_revision_controls(self):
         import json
         from check96_acquisition import DOC
-        self.assertEqual(len(r1.A011_MATCH),16)
+        self.assertEqual(len(r1.A011_MATCH),20)
         for key,(name,*_) in r1.A011_MATCH.items():
             with self.subTest(key=key):
                 self.assertEqual(r1.revision(name),'A011-'+key[len('MatchedA011'):][:2])

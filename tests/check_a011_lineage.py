@@ -1,9 +1,9 @@
-"""Only the matching, fully restored R4 virtual disk may enter the second cycle."""
+"""Only the matching, fully restored R4 or R5 virtual disk may enter the second cycle."""
 import json
 
 from check87_cycle import SEED,lab
 from check98_repeat import ORDER
-from check_a011_readback import record,R4,PROFILES
+from check_a011_readback import record,R4,R5,PROFILES
 from check_a011_pair import HOME
 
 
@@ -33,9 +33,9 @@ def read_receipt(directory,step,profile,version):
 
 
 def prefix(dest,profile,version):
-    if (not __debug__ or profile not in PROFILES or version!=R4 or
+    if (not __debug__ or profile not in PROFILES or version not in (R4,R5) or
             dest!=HOME/f'{version}-{profile}-cycle2' or dest.resolve(strict=True)!=dest):
-        raise ValueError('only R4 PC repeat paths')
+        raise ValueError('only R4 or R5 PC repeat paths')
     original=HOME/f'{version}-{profile}-cycle1'
     row,digest=read_receipt(original,ORDER[-1],profile,version)
     js=[SEED]+[(original/k/'writes.bin',row[k]['pin']) for k in ORDER]

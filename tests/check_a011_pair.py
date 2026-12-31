@@ -1,4 +1,4 @@
-"""A011-R1 through R4, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
+"""A011-R1 through R5, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -19,8 +19,10 @@ VERSION='A011-R1'
 R2='A011-R2'
 R3='A011-R3'
 R4='A011-R4'
-PREVIOUS={R2:VERSION,R3:R2,R4:R3}
+R5='A011-R5'
+PREVIOUS={R2:VERSION,R3:R2,R4:R3,R5:R4}
 PROJECTION_PIN={
+    R5:'989ca09645271748627276b3fedd2bfcfa602f1a9fac450cf398eb38640d4595',
     R4:'a9546157296828db55e29e42e1f05b9f876c64befb2567274b789afd3cc53f5a',
     VERSION:'0a28809e821c6f72bb8b108573912901f522b2f4831cba107bdc4badcf67a2de',
     R3:'3983938574c4d5953bff143de7120ace5a7dd844add9df4f8961591fd223e2d4',
@@ -167,7 +169,7 @@ def build(version=VERSION):
 
 
 if __name__=='__main__':
-    choices={'--pc-pair':VERSION,'--pc-r2':R2,'--pc-r3':R3,'--pc-r4':R4}
+    choices={'--pc-pair':VERSION,'--pc-r2':R2,'--pc-r3':R3,'--pc-r4':R4,'--pc-r5':R5}
     if len(sys.argv)!=2 or sys.argv[1] not in choices:
         raise ValueError('no user specified output or media')
     print(json.dumps(build(choices[sys.argv[1]]),indent=2))

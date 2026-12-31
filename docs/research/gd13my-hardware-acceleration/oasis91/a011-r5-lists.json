@@ -1,0 +1,29 @@
+{
+  "version": "A011-R5",
+  "physical": false,
+  "release": false,
+  "inventory_only": true,
+  "roles": {
+    "01-Enhanced": {
+      "files": 44,
+      "bytes": 2632028212,
+      "list_sha256": "7bd07f2fed5d5775cf2babbd95913dca0aa22fe6757c5f393064a8aa17dc5c59"
+    },
+    "02-Base-PC-only": {
+      "files": 44,
+      "bytes": 2625189324,
+      "list_sha256": "b225499c9ad8a56880768662255e1e2174fd5b2c59ac8e373841c55a682a1b8c"
+    },
+    "03-Restore/enhanced": {
+      "files": 44,
+      "bytes": 2636068617,
+      "list_sha256": "25777b26e33ca5abb5699087dd1d23c552545216d77789f5875a5c59467ca0ec"
+    },
+    "03-Restore/base": {
+      "files": 44,
+      "bytes": 2625453098,
+      "list_sha256": "cdfdb98c83ee0d5718221c47674e4e506157f7842196acbb50d23f17ca3adb5c"
+    }
+  },
+  "independent_bytes": 10518739251
+}

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 12시 04분 · [A011-R5 양형 통합 및 복원본 재검산](research/gd13my-hardware-acceleration/oasis91/READY.md). [첫 안내 도중 출력 거절 시 터치 처리 분리](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R4 콜드부팅 PID 36992.
+
 - 12시 00분 · [분리 안내 출력 실패와 터치 경합 재현](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 4쌍 ARM 재시도 대조 및 설치 R4 소스 고정.
 
 - 11시 55분 · [R4 개선형 정상 메뉴 설치 준비 통과](research/gd13my-hardware-acceleration/oasis91/READY.md). 적용 PID 7616 진행 중. [3번 전용 시험](research/gd13my-hardware-acceleration/oasis91/MEDIA.md) 추가.
