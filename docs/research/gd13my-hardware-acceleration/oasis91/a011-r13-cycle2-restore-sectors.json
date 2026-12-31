@@ -1,0 +1,432 @@
+{
+  "artwork674": [
+    {
+      "clusters": [
+        [
+          20335,
+          1501
+        ]
+      ],
+      "sha256": "0b4b670f904569506ccb5268d1af70bd1c86962ec1859835191709acfbdc614b"
+    },
+    {
+      "clusters": [
+        [
+          252209,
+          1501
+        ]
+      ],
+      "sha256": "0b4b670f904569506ccb5268d1af70bd1c86962ec1859835191709acfbdc614b"
+    }
+  ],
+  "moved": [
+    {
+      "path": "/application/av/gddmedia.exe",
+      "first": [
+        243284,
+        92598
+      ],
+      "last": [
+        244506,
+        93820
+      ],
+      "extents": [
+        1,
+        1
+      ],
+      "clusters": 1223,
+      "changes": [
+        [
+          -150686,
+          1223
+        ]
+      ]
+    },
+    {
+      "path": "/application/av/libsystem.dll",
+      "first": [
+        244507,
+        93821
+      ],
+      "last": [
+        244558,
+        93872
+      ],
+      "extents": [
+        1,
+        1
+      ],
+      "clusters": 52,
+      "changes": [
+        [
+          -150686,
+          52
+        ]
+      ]
+    },
+    {
+      "path": "/application/av/libvideo.dll",
+      "first": [
+        244559,
+        93873
+      ],
+      "last": [
+        244638,
+        93952
+      ],
+      "extents": [
+        1,
+        1
+      ],
+      "clusters": 80,
+      "changes": [
+        [
+          -150686,
+          80
+        ]
+      ]
+    },
+    {
+      "path": "/application/av/rbmedia_lit.gcf",
+      "first": [
+        244639,
+        93953
+      ],
+      "last": [
+        21835,
+        253709
+      ],
+      "extents": [
+        12,
+        6
+      ],
+      "clusters": 152767,
+      "changes": [
+        [
+          -157344,
+          3
+        ],
+        [
+          -156375,
+          1501
+        ],
+        [
+          -156374,
+          1
+        ],
+        [
+          -156307,
+          315
+        ],
+        [
+          -156302,
+          37934
+        ],
+        [
+          -153011,
+          8918
+        ],
+        [
+          -152741,
+          2339
+        ],
+        [
+          -152734,
+          51993
+        ],
+        [
+          -152449,
+          123
+        ],
+        [
+          -151863,
+          941
+        ],
+        [
+          -151762,
+          27
+        ],
+        [
+          -150686,
+          17761
+        ],
+        [
+          -150354,
+          21031
+        ],
+        [
+          231874,
+          7104
+        ],
+        [
+          232146,
+          52
+        ],
+        [
+          233851,
+          1223
+        ],
+        [
+          243825,
+          1501
+        ]
+      ]
+    },
+    {
+      "path": "/application/bgnavi.bmp",
+      "first": [
+        1510,
+        1510
+      ],
+      "last": [
+        242316,
+        91630
+      ],
+      "extents": [
+        2,
+        2
+      ],
+      "clusters": 1501,
+      "changes": [
+        [
+          -150686,
+          535
+        ],
+        [
+          0,
+          966
+        ]
+      ]
+    },
+    {
+      "path": "/application/bt/bthabigp.exe",
+      "first": [
+        21836,
+        253710
+      ],
+      "last": [
+        23091,
+        254965
+      ],
+      "extents": [
+        1,
+        1
+      ],
+      "clusters": 1256,
+      "changes": [
+        [
+          231874,
+          1256
+        ]
+      ]
+    },
+    {
+      "path": "/application/bt/dhabiggui_lit.gcf",
+      "first": [
+        23092,
+        254966
+      ],
+      "last": [
+        61025,
+        294947
+      ],
+      "extents": [
+        1,
+        2
+      ],
+      "clusters": 37934,
+      "changes": [
+        [
+          231874,
+          7434
+        ],
+        [
+          233922,
+          30500
+        ]
+      ]
+    },
+    {
+      "path": "/application/navi/gddnavi.exe",
+      "first": [
+        61026,
+        294948
+      ],
+      "last": [
+        69943,
+        303865
+      ],
+      "extents": [
+        1,
+        1
+      ],
+      "clusters": 8918,
+      "changes": [
+        [
+          233922,
+          8918
+        ]
+      ]
+    },
+    {
+      "path": "/application/navi/lccode_korean_lit.lcs",
+      "first": [
+        69944,
+        303866
+      ],
+      "last": [
+        70066,
+        303988
+      ],
+      "extents": [
+        1,
+        1
+      ],
+      "clusters": 123,
+      "changes": [
+        [
+          233922,
+          123
+        ]
+      ]
+    },
+    {
+      "path": "/application/navi/nfdnavigui_lit.gcf",
+      "first": [
+        70067,
+        303989
+      ],
+      "last": [
+        164676,
+        498086
+      ],
+      "extents": [
+        1,
+        8
+      ],
+      "clusters": 94610,
+      "changes": [
+        [
+          233922,
+          12452
+        ],
+        [
+          233929,
+          2339
+        ],
+        [
+          237562,
+          1
+        ],
+        [
+          237563,
+          70794
+        ],
+        [
+          238971,
+          29
+        ],
+        [
+          239070,
+          943
+        ],
+        [
+          333359,
+          77
+        ],
+        [
+          333410,
+          7975
+        ]
+      ]
+    },
+    {
+      "path": "/application/navi/resource.rsc",
+      "first": [
+        164677,
+        498087
+      ],
+      "last": [
+        167015,
+        500425
+      ],
+      "extents": [
+        1,
+        1
+      ],
+      "clusters": 2339,
+      "changes": [
+        [
+          333410,
+          2339
+        ]
+      ]
+    },
+    {
+      "path": "/application/ucomh_new.exe",
+      "first": [
+        242317,
+        91631
+      ],
+      "last": [
+        243283,
+        92597
+      ],
+      "extents": [
+        1,
+        1
+      ],
+      "clusters": 967,
+      "changes": [
+        [
+          -150686,
+          967
+        ]
+      ]
+    }
+  ],
+  "unchanged_outside_rollback": 107,
+  "release": false,
+  "cold_verified": false,
+  "same_fats": false,
+  "file_clusters": 322390,
+  "relocated_allocation_each_way": 79140,
+  "identical_bytes_free_to_file": 105,
+  "identical_bytes_file_to_free": 4,
+  "version": "A011-R13",
+  "unchanged_file_chains": 107,
+  "more_extents": 2,
+  "fewer_extents": 1,
+  "physical": false,
+  "phase": "restore-applied",
+  "receipts": {
+    "cycle1": "19c636bc114259bf0df3d9445469ecc9c76932ca0231c63cb3244fa23477c5d6",
+    "cycle2": "232e4c6dfe32df3d6d3c223977d96a7559ec66ff55043e55d8a3b2a4253cdd7e"
+  },
+  "stock_members": 119,
+  "equal_media_runs": false,
+  "extents": [
+    12,
+    6
+  ],
+  "same_directory_clusters": true,
+  "changed_sectors": 383051,
+  "classes": {
+    "fat_to_fat": 2526,
+    "directory_to_directory": 10,
+    "file_to_free": 79136,
+    "file_to_file": 221375,
+    "free_to_file": 79035,
+    "free_to_free": 969
+  },
+  "entry_fields": {
+    "deleted_creation_time": 2,
+    "active_start_high": 11,
+    "active_start_low": 11,
+    "active_creation_time": 3,
+    "active_write_time": 1,
+    "deleted_start_high": 7,
+    "deleted_start_low": 7,
+    "deleted_write_time": 2
+  }
+}

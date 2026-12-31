@@ -1,0 +1,35 @@
+{
+  "version": "A011-R13",
+  "physical": false,
+  "release": false,
+  "complete": false,
+  "build_record": "bc7e0eac570133f5f74be53aaeaae12621861a34",
+  "scope": "roles 01-07 and label only, 01 and 02 manifest projection, no final archive",
+  "checked_existing_files": 64,
+  "projected_files": 90,
+  "empty_paths": 9,
+  "role_counts": [
+    45,
+    45,
+    45,
+    4,
+    4,
+    8,
+    2,
+    0,
+    0
+  ],
+  "expected_list_sha256": "6c435a633bfd8ad5a704517f035019cfeb2bba9cdd281d367893ea0c4c069045",
+  "fixture": {
+    "files": 12,
+    "directories": 15,
+    "logical": 12,
+    "single_instance": 4,
+    "archive_bytes": 4602,
+    "sha256": "5961cc4161a08160f71943e01557a8d14b1e8f90135e512b8acaa42f16cfb5a2"
+  },
+  "available": 25366151168,
+  "independent_bytes_remaining": 5257229475,
+  "unique_payload_bytes": 2670547718,
+  "margin_before_tests_reports_and_overhead": 258504791
+}

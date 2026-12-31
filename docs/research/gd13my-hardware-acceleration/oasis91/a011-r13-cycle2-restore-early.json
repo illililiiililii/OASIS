@@ -1,0 +1,125 @@
+{
+  "version": "A011-R13",
+  "physical": false,
+  "release": false,
+  "cold_install": "cb87ab439ddb6be14dc1c8af80ff8f32d17ffd7cd0de9060a0ebd797b0ac3d04",
+  "cycle": 2,
+  "first_return": {
+    "receipt": "498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb",
+    "pins": [
+      "de5b583dc2cc1fa6b80f757f3d1adc9c749de30e77ce5fbcadc93246eb588f7a",
+      "94c7b2fc3f5fe4cda20fa3bfdc9c14048433f545258f3c3e15d0b6862d625e46",
+      "b13ba44d1790d50f62e57e59e8da3d1c9da0cab9ad92f2350a1f4bb1254f10fe",
+      "c7ae89c50df85f2365590fce4229be369cb818c0b0e43fbbd4132f0219c933a8",
+      "cc3e111a6983beb8c561a816183d1510247de09ce11927ac9b99620028b15aec",
+      "02107d7fc1863cd40b4f7a21e39eeaafde2a2470daeeaad559470bd857b66062",
+      "a4e38429ec2ea7ee6b5014b1422ed1a0c16bfb54c853a89505af7a434b08b570"
+    ],
+    "media": {
+      "free": 70795,
+      "runs": [
+        [
+          244639,
+          17761
+        ],
+        [
+          264448,
+          51993
+        ],
+        [
+          316448,
+          2339
+        ],
+        [
+          322420,
+          1
+        ],
+        [
+          322422,
+          1501
+        ],
+        [
+          324892,
+          68324
+        ],
+        [
+          394624,
+          27
+        ],
+        [
+          394752,
+          941
+        ],
+        [
+          5,
+          1501
+        ],
+        [
+          11480,
+          1223
+        ],
+        [
+          14408,
+          52
+        ],
+        [
+          14732,
+          7104
+        ]
+      ],
+      "extents": 12
+    }
+  },
+  "applied": "232e4c6dfe32df3d6d3c223977d96a7559ec66ff55043e55d8a3b2a4253cdd7e",
+  "space": {
+    "unit_bytes": 512,
+    "conservative_limit": 327678,
+    "no_release_margin": -1449,
+    "first_complete_return": 115,
+    "before": 320973,
+    "after": 315249,
+    "returned": 5724,
+    "predicted_margin": 4275,
+    "observed_peak": 323389,
+    "observed_margin": 4289
+  },
+  "events": {
+    "/application/navi/i30aa.exe": {
+      "delete": 8,
+      "clusters": 32,
+      "fat1": 11,
+      "fat2": 12
+    },
+    "/application/navi/i30ddraw.dll": {
+      "delete": 13,
+      "clusters": 15,
+      "fat1": 14,
+      "fat2": 15
+    },
+    "/application/navi/i30nav.dll": {
+      "delete": 16,
+      "clusters": 66,
+      "fat1": 17,
+      "fat2": 18
+    },
+    "/application/navi/i30usb.dll": {
+      "delete": 19,
+      "clusters": 498,
+      "fat1": 28,
+      "fat2": 29
+    },
+    "/application/navi/i30sf9.dll": {
+      "delete": 30,
+      "clusters": 3346,
+      "fat1": 83,
+      "fat2": 84
+    },
+    "/application/navi/i30lc50.dll": {
+      "delete": 85,
+      "clusters": 1767,
+      "fat1": 114,
+      "fat2": 115
+    }
+  },
+  "cold_return_checked": false
+}
