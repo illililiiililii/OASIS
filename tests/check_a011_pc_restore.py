@@ -7,7 +7,7 @@ import shutil
 import sys
 
 from check_a011_archive import member,reread
-from check_a011_delivery import (ROOT,ROLES,HOME,R10,R11,CHECKSUMS,APP,record,review,inputs,
+from check_a011_delivery import (ROOT,ROLES,HOME,R10,R11,R12,CHECKSUMS,APP,record,review,inputs,
                                  _local,_regular)
 
 
@@ -99,8 +99,8 @@ def specifications(version=R10):
     if (not __debug__ or os.name!='nt' or
             _local(ROOT)!=Path(__file__).resolve().parents[2]/'Workspace/astra92/PC-Packages'):
         raise ValueError('fixed PC workspace required')
-    if version not in (R10,R11):raise ValueError('pinned lists only')
-    prior=review(r10=version==R10,r11=version==R11)
+    if version not in (R10,R11,R12):raise ValueError('pinned lists only')
+    prior=review(r10=version==R10,r11=version==R11,r12=version==R12)
     assert not prior['release'] and not prior['physical']
     specs={}
     for edition in ('enhanced','base'):
@@ -145,5 +145,6 @@ def run(mode,version=R10):
 
 
 if __name__=='__main__':
-    if sys.argv[1:] not in (['verify'],['prepare'],['verify','--r11']):raise ValueError('PC only')
-    print(json.dumps(run(sys.argv[1],R11 if len(sys.argv)==3 else R10),indent=2,allow_nan=False))
+    allowed={('verify',):R10,('prepare',):R10,('verify','--r11'):R11,('verify','--r12'):R12}
+    if tuple(sys.argv[1:]) not in allowed:raise ValueError('PC only')
+    print(json.dumps(run(sys.argv[1],allowed[tuple(sys.argv[1:])]),indent=2,allow_nan=False))
