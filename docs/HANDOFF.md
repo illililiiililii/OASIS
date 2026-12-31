@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 11시 37분 · [13번 해제와 우선 음향 중 복원 오판 수정](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 선택·순정 위치 조회 ARM 모의 24조건 및 설정·설치·선점 46건 통과. R4 설치 준비 유지.
+
 - 11시 33분 · [R4 정상 설치 후 ARM 설정 23단계 시험 경로 추가](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R4 개선형 install-prepared 실행 중, 병렬 CE 금지.
 
 - 11시 32분 · [R1 개선형 복원 후 검정 19장·3.872528초](research/gd13my-hardware-acceleration/oasis91/CAMERA.md). 23,223픽셀과 지도 복귀 확인, 첫 8쌍 실패. R4 개선형 정상 설치 준비 시작.

@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R4 개선형 준비 PID 41728과 관측 자식, a011-r4-enhanced-prepare.out 및 .err, A011-R4-enhanced-cycle1/install-prepared.json 확인. 실행 중에는 유지. 정상 종료와 Verified 확인 뒤에만 check_a011_cycle enhanced install-applied A011-R4. 다음 USB 없는 install-cold와 check_a011_controls 순서.
+
 - a011-r4-enhanced-prepare PID 41728 확인. 정상 적용과 콜드부팅 후 코어 0~3에서 check_a011_controls 1회. R4 후방과 복원은 별도 순차 실행.
 
 - R4 개선형 install-prepared PID 41728, astra92/a011-r4-enhanced-prepare.out 및 err, astra88/A011-R4-enhanced-cycle1부터 확인. 중복 금지. 성공 시 install-applied와 install-cold 각각 A011-R4 명시.

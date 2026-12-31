@@ -41,8 +41,10 @@ def run():
             stream=','.join('{7,%dU,%d,%d,%d,1}'%((stamp+3*i)&0xffffffff,amp,x,y)
                             for i,(x,y) in enumerate(observed))
             AudioPreemption().run_arm('ce_a011_sleep.c','-DSOUND_SAMPLES='+stream)
+            AudioPreemption().run_arm('ce_a011_sleep_select.c','-DSOUND_SAMPLES='+stream)
             cases.append(dict(amp=amp,wrap=stamp>1000,original=observed[0],readback=observed[3],
-                              blocked=12,bytes=20))
+                              blocked=12,bytes=20,choice_bytes=24,deferred=3,
+                              invalidated=6,blocked_confirmations=6))
     return dict(lib=pin,synthetic_rx=True,physical=False,writes=0,transmissions=0,
                 product_enabled=False,cases=cases)
 

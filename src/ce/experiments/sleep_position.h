@@ -68,6 +68,13 @@ static inline int sleep_observe(SleepWatch *s,const Audio54 *a,O53Input in,
         return SLEEP_IGNORE;
     s->stamp=current.stamp;
     if (current.amp==s->original.amp && current.balance==s->original.balance) {
+        /* A temporary route may happen to report the requested position.
+         * Consume its stamp so a redraw cannot confirm it after return.
+         * Unexpected edits still invalidate the saved position below. */
+        if ((in.call || in.warning || in.reverse) &&
+            (current.fader==s->requested ||
+             (s->phase==SLEEP_WAIT_ORIGINAL && current.fader==s->original.fader)))
+            return SLEEP_IGNORE;
         if (current.fader==s->requested) {
             if (s->phase==SLEEP_WAIT_POSITION) s->phase=SLEEP_OBSERVED;
             return SLEEP_MATCH;
