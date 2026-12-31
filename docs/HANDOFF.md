@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R11 현장 점검 초안 및 PAIRING.json은 astra92/A011-R11-field-PC-HOLD/06-Field-Guide에 분리했다. READY.md 참조. 가상 CE 준비 계속.
+
 - R11 개선형 cycle1 준비가 계속되는 동안 8번 같은 연결의 지연 응답·무효 전원 처리를 수정했다. 독립 ARM 전용이며 설치본 불변. FEATURES.md 참조.
 
 - R10 준비는 time_limit으로 종료, 영수증 없음. R11 개선형 cycle1 install-prepared를 20:49:37에 단독 시작했다. astra92/a011-r11-enhanced-install-prepared.out, .err 및 astra88/A011-R11-enhanced-cycle1부터 확인.
