@@ -67,6 +67,23 @@ int exercise(void)
         if(startup_gain(&s,id,bad,1,100)!=100 || s.armed ||
            startup_gain(&s,id,in,1,100)!=100)return 12+i;
     }
+    /* A guide-only callback can be the sole observation of a route
+     * change between music blocks. Do not revive a retired choice. */
+    for(unsigned limit=0;limit<=40;limit+=40)for(unsigned i=0;i<5;i++){
+        s=(StartupMusic){0};
+        O53Input lost=in;
+        if(i==0)lost.route_known=0;
+        if(i==1)lost.safe_music=0;
+        if(i==2)lost.bt=1;
+        if(i==3)lost.route_known=2;
+        if(i==4)lost.safe_music=2;
+        if(!startup_arm(&s,1,1,1,limit) ||
+           startup_gain(&s,1,lost,0,100)!=100 || s.owner || !s.armed ||
+           startup_gain(&s,1,in,1,100)!=limit || s.owner!=in.owner)return 30+i;
+        if(startup_gain(&s,1,lost,0,100)!=100 || s.armed ||
+           startup_gain(&s,1,in,1,100)!=100 || startup_arm(&s,1,1,1,limit))return 35+i;
+        if(!startup_arm(&s,2,1,1,limit) || startup_gain(&s,2,in,1,100)!=limit)return 40+i;
+    }
     s=(StartupMusic){.ignition=0xfffffffeU};
     if(!startup_arm(&s,1,1,1,0) || startup_arm(&s,0xffffffffU,1,1,80) ||
        startup_gain(&s,1,in,1,100)!=0)return 20;

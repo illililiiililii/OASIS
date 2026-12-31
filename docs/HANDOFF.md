@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 18시 56분 · [음악 소유권과 시동 설정 재적용 결함 수정](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R8 단일 CE와 별도 R9 드래그 모의시험 상태를 확인한다.
+
 - 18시 49분 · [R9 드래그·안내 12조건과 독립 ARM 좌표 시험](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 단일 R8 개선형 install-prepared 계속, 151,755,605틱 28,905쓰기. astra92/a011-r8-enhanced-install-prepared.out·.err과 영수증 먼저 확인. 나머지 ARM 시험 종료.
 
 - 18시 47분 · [8번 이전 소스의 늦은 응답 무시](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). PC R9 빌드 d4500c7c 유지. R8 설치 준비 중.

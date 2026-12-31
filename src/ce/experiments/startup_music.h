@@ -32,7 +32,10 @@ static inline unsigned startup_gain(StartupMusic *s,uint32_t ignition,O53Input i
     if (!s->armed) return existing;
     if (ignition!=s->ignition || in.power!=1 || in.user_volume ||
         (s->owner && s->owner!=in.owner) || media>1 || existing>100 ||
-        (media && (!in.owner || in.safe_music!=1 || in.route_known!=1 || in.bt))) {
+        /* Before the first music block a guide has no music owner.
+         * Once bound, losing that owner's permission during a guide is
+         * still a source boundary, even if music later reports the same ID. */
+        ((media || s->owner) && (!in.owner || in.safe_music!=1 || in.route_known!=1 || in.bt))) {
         s->armed=0;
         return existing;
     }
