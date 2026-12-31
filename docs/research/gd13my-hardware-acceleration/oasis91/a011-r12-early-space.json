@@ -1,0 +1,58 @@
+{
+  "version": "A011-R12",
+  "physical": false,
+  "release": false,
+  "cold_install": "fabdf121534c92b1c6ba6e8e7f88f74b7e1f3205e8e42b9db53651106586e842",
+  "applied": "78b53724503f373681df1df8efcb07b21d46e269f5764fd642efa69cd92cbb5f",
+  "space": {
+    "unit_bytes": 512,
+    "conservative_limit": 327678,
+    "no_release_margin": -1448,
+    "first_complete_return": 115,
+    "before": 320972,
+    "after": 315249,
+    "returned": 5723,
+    "predicted_margin": 4275,
+    "observed_peak": 323389,
+    "observed_margin": 4289
+  },
+  "events": {
+    "/application/navi/i30aa.exe": {
+      "delete": 8,
+      "clusters": 32,
+      "fat1": 9,
+      "fat2": 10
+    },
+    "/application/navi/i30ddraw.dll": {
+      "delete": 11,
+      "clusters": 15,
+      "fat1": 14,
+      "fat2": 15
+    },
+    "/application/navi/i30nav.dll": {
+      "delete": 16,
+      "clusters": 66,
+      "fat1": 17,
+      "fat2": 18
+    },
+    "/application/navi/i30usb.dll": {
+      "delete": 19,
+      "clusters": 497,
+      "fat1": 28,
+      "fat2": 29
+    },
+    "/application/navi/i30sf9.dll": {
+      "delete": 30,
+      "clusters": 3346,
+      "fat1": 83,
+      "fat2": 84
+    },
+    "/application/navi/i30lc50.dll": {
+      "delete": 85,
+      "clusters": 1767,
+      "fat1": 114,
+      "fat2": 115
+    }
+  },
+  "cold_return_checked": false
+}
