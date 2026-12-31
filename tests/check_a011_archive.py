@@ -8,7 +8,7 @@ from pathlib import Path
 import stat
 import sys
 
-from check_a011_readback import R3,R4,R5,record,folder
+from check_a011_readback import R3,R4,R5,R6,record,folder
 from check_a011_pair import HOME
 from oasis61_field import _local,_regular
 from oasis91_archive import ROOT,ROLES,CHECKSUMS
@@ -78,9 +78,9 @@ def compare_sets(items):
 
 
 def review():
-    if not __debug__ or sys.argv[1:] not in ([],['--r4'],['--r5']) or _local(ROOT.parent)!=HOME.parent/'astra92':
+    if not __debug__ or sys.argv[1:] not in ([],['--r4'],['--r5'],['--r6']) or _local(ROOT.parent)!=HOME.parent/'astra92':
         raise ValueError('fixed local inventories only')
-    version={():R3,('--r4',):R4,('--r5',):R5}[tuple(sys.argv[1:])]
+    version={():R3,('--r4',):R4,('--r5',):R5,('--r6',):R6}[tuple(sys.argv[1:])]
     dest=ROOT.parent/(version+'-inventory-PC-HOLD')
     kits={}
     for restore in (False,True):

@@ -43,7 +43,7 @@ def check(exercise=None,*,split=False,idle=False,packet=False,reserve=False,cade
                   (lambda dll: exercise(dll,creds,ctx)) if exercise else None)
 
 
-def a011_receiver():
+def a011_receiver(*,handoff=False):
     """Build against the public A010 binding only. Never package a lab certificate."""
     if not __debug__:
         raise ValueError('all checks required')
@@ -61,12 +61,12 @@ def a011_receiver():
                  if p.name in ('i30usb.dll','i30aa.exe','i30nav.dll')}
         assert len(modules)==3 and all(modules[dll.name].count(v)==1 for v in binding)
         return modules
-    result=_build(public,True,True,True,True,False,collect)
+    result=_build(public,True,True,True,True,False,collect,handoff=handoff)
     result['identity']='A010 public binding'
     return result.pop('session'),result
 
 
-def _build(public,split,idle,packet,reserve,cadence,exercise):
+def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False):
     providers={p.name:p.read_bytes() for p in DYNAMIC if p.name in SYMBOLS}
     deps=ROOT.parent/'Workspace/work/renew-26-rear-nav-check/dependencies'
     rom=Path(os.environ['GD13MY_HOME_EXPORTS'])
@@ -87,7 +87,13 @@ def _build(public,split,idle,packet,reserve,cadence,exercise):
                           media_rejoin=True,ordered_return=True,prompt_gap=True,
                           device_identity=profile,directdraw_output=True,neon_bgra_opt_in=True,
                           a009=True,dev49=True,audio50='focus57',_pc_a010_sw=True,_pc_split190=split,
-                          _pc_idle191=idle,_pc_packet196=packet,_pc_reserve205=reserve,_pc_cadence206=cadence)
+                          _pc_idle191=idle,_pc_packet196=packet,_pc_reserve205=reserve,_pc_cadence206=cadence,
+                          _pc_map_handoff=handoff)
+            nav=meta['i30nav.dll']
+            assert bool(nav.get('pc_map_handoff'))==handoff
+            if handoff:
+                assert nav['pc_map_handoff']==['route62','transition83','present109']
+                assert nav['wait_up_on_reset'] and nav['directdraw_output']
             dll=out/'i30usb.dll'
             assert ('pc_split190' in meta[dll.name])==split
             row=meta[dll.name]

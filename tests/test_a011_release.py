@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from check_a011_cycle import verify_release
+from check_a011_cycle import verify_release,R5,R6
 
 
 class Release(unittest.TestCase):
@@ -24,6 +24,17 @@ class Release(unittest.TestCase):
                 path.write_text(json.dumps(doc,sort_keys=True),encoding='ascii')
             put(good)
             verify_release(path,sample,trace)
+            with self.assertRaisesRegex(ValueError,'incomplete'):
+                verify_release(path,sample,trace,R6)
+            enlarged=deepcopy(good)
+            enlarged['events'][first]['clusters']+=2
+            put(enlarged)
+            revised=dict(enlarged,trace=trace)
+            verify_release(path,revised,trace,R6)
+            for rev in (R5,'unknown'):
+                with self.assertRaisesRegex(ValueError,'incomplete'):
+                    verify_release(path,revised,trace,rev)
+            put(good)
             with self.assertRaisesRegex(ValueError,'trace'):
                 verify_release(path,sample,'0'*64)
             for field in ('fat1','fat2','delete','clusters'):

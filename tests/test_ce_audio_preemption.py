@@ -644,6 +644,18 @@ class AudioPreemption(unittest.TestCase):
     def test_reclaim59_late_driver_completion(self):
         self.run_arm('ce_guidance_wire.c', '-DOASIS_MEDIA_BURST', '-DOASIS_RECLAIM59')
 
+    def test_a011_handoff_and_manual_exit(self):
+        # CHECK79 returns after its 16 switch cycles, so run the first-frame
+        # disconnect cases separately with the very same product flags.
+        flags=('-fno-exceptions','-fno-rtti','-DI30_CE_DDRAW_OUTPUT',
+               '-DOASIS_GRACE19','-DOASIS_OWNER54','-DOASIS_EXIT55',
+               '-DOASIS_RECHECK55','-DOASIS_CLAIM56','-DOASIS_CONTACT_RELEASE')
+        self.run_arm('ce_manual_disconnect.cpp',*flags,'-DCHECK_A011_MISSING_ROUTE')
+        flags+=('-DOASIS_ROUTE62','-DOASIS_TRANSITION83','-DOASIS_PRESENT109')
+        for scenario in ('-DOASIS_CHECK79','-DCHECK_PRESENT109'):
+            with self.subTest(scenario=scenario):
+                self.run_arm('ce_manual_disconnect.cpp',*flags,scenario)
+
     def test_home79_window_route_and_camera(self):
         self.run_arm('ce_manual_disconnect.cpp','-fno-exceptions','-fno-rtti',
                      '-DOASIS_GRACE19','-DOASIS_OWNER54','-DOASIS_EXIT55',

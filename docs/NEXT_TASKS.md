@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R4 설정 시험 2114 PID 10284·36556·셸 24260 및 a011-r4-enhanced-controls 로그 확인. 종료 후 단일 CE에서 check_a011_cycle enhanced install-prepared A011-R6 진행. R5는 같은 전환 누락이 있어 설치 시험 중복 금지.
+
 - R4 설정 2114 결과를 보존한다. 별도 ARM a011-r5-handoff는 종료·기록 완료. 단일 CE 종료 확인 뒤 R5 개선형 정상 메뉴 설치를 시작한다.
 
 - 단일 CE 유지. Workspace/astra92/a011-r4-enhanced-controls.{out,err} 및 셸 PID 24260, 파이썬 10284·36556 확인. mtls89renderFooter174x2114가 있으면 재실행 금지. 완료 후 필요 시 동일 0~3 코어 --audit만. 별도 ARM 모의는 a011-r5-handoff.{out,err} PID 19256·14692. 결과 보존 뒤 최신 R5 개선형 정상 메뉴 check_a011_cycle enhanced install-prepared A011-R5, 이후 적용·부팅·후방·사용·복원 및 기본형과 반복 검증. R4 전용 설정·튜너 경로를 R5로 표시하지 않는다.

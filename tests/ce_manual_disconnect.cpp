@@ -1,5 +1,8 @@
 /* Exercise the production manual-session status callback and map timer on ARM. */
 #include "../src/ce/ce_aa_native_display.cpp"
+#ifdef CHECK_A011_MISSING_ROUTE
+#include "../src/ce/experiments/route62.h"
+#endif
 #ifdef OASIS_CLAIM56
 #include "../src/ce/experiments/return56.h"
 #endif
@@ -104,7 +107,7 @@ int SetBkMode(CE_HANDLE, int) { __builtin_trap(); }
 uint32_t SetTextColor(CE_HANDLE, uint32_t) { __builtin_trap(); }
 CE_HANDLE GetStockObject(int) { __builtin_trap(); }
 int ValidateRect(CE_HANDLE, const CeRect *) { __builtin_trap(); }
-#ifndef I30_DDRAW_RECHECK_TRIAL
+#if !defined(I30_DDRAW_RECHECK_TRIAL) && !defined(I30_CE_DDRAW_OUTPUT)
 CE_HANDLE GetDCEx(CE_HANDLE, CE_HANDLE, uint32_t) { __builtin_trap(); }
 int ReleaseDC(CE_HANDLE, CE_HANDLE) { __builtin_trap(); }
 #endif
@@ -218,7 +221,7 @@ static void start(bool automatic, bool frame)
     refresh(popup, &state);
 }
 
-#ifdef I30_DDRAW_RECHECK_TRIAL
+#if defined(I30_DDRAW_RECHECK_TRIAL) || defined(I30_CE_DDRAW_OUTPUT)
 static unsigned releases;
 static bool clipped;
 static void release(CE_HANDLE w) { releases += w == popup ? 1 : 99; }
@@ -435,6 +438,18 @@ static int retire_budget_at_window_boundaries()
 
 extern "C" int exercise()
 {
+#ifdef CHECK_A011_MISSING_ROUTE
+    // R1-R5 built the map caller but omitted the projection message handler.
+    // A valid request reaches DefWindowProc without parking the picture.
+    start(false,true);
+    window_state=&state;
+    state.picture_ready=1;
+    refresh(popup,&state);
+    tick+=500;
+    if(!visible || window_proc(popup,O62_MESSAGE,O62_KEY,1)!=0 || !visible ||
+       cancelled || state.closing || state.status!=I30_USB_MEDIA)return 119;
+    return 0;
+#endif
 #ifdef OASIS_CHECK79
     // Exercise the real window procedure, including owner and display gates.
     start(false,true);

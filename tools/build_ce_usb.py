@@ -319,7 +319,10 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, pair_multiblock=False, media_burst=False, bounded_exit=False, return_probe=False,
           device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False, music_head=False, drain_trial=False, pcm_span_trial=False, dev47=False, dev48=False, dev49=False, audio50=None, device_route_status=False,
           _pc_a010_sw=False, _pc_split190=False, _pc_idle191=False, _pc_packet196=False,
-          _pc_reserve205=False, _pc_cadence206=False):
+          _pc_reserve205=False, _pc_cadence206=False, _pc_map_handoff=False):
+    if _pc_map_handoff and not (_pc_reserve205 and not _pc_cadence206 and bounded_exit and
+                                contact_release and device_identity is not None and video_decoder == 'h264bsd'):
+        raise ValueError('A011 map handoff requires the bound SW receiver and guarded display')
     if _pc_cadence206 and not (_pc_reserve205 and media_burst):
         raise ValueError('Fragment cadence requires route reserve and burst scheduling')
     if _pc_reserve205 and not (_pc_packet196 and playback_four):
@@ -638,6 +641,10 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                         native_flags.append('-DOASIS_RECHECK55')
                     if audio50 in ('owner54','trace55','resume55','claim56','retire56'):
                         native_flags.append('-DOASIS_OWNER54')
+                    if _pc_map_handoff:
+                        # Match the installed map's same-owner protocol, including
+                        # the last-moment worker check and manual disconnect guard.
+                        native_flags.extend(('-DOASIS_ROUTE62', '-DOASIS_TRANSITION83', '-DOASIS_PRESENT109'))
                     if contact_release:
                         native_flags.append('-DOASIS_CONTACT_RELEASE')
                     if directdraw_output:
@@ -798,6 +805,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                         report[target]['prompt_packet_ms'] = [20, 40, 80]
                     report[target]['playback_slots'] = 4 if playback_four else 3
                     report[target]['usb_guidance'] = 'USB selection only, PCM16 mono 16 kHz, 25% media gain'
+            if _pc_map_handoff and target == NAVIGATION_MODULE:
+                report[target]['pc_map_handoff'] = ['route62', 'transition83', 'present109']
             if contact_release and target == NAVIGATION_MODULE:
                 report[target]['wait_up_on_reset'] = True
             if directdraw_output and target in (DRIVER, NAVIGATION_MODULE):

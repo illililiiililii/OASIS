@@ -69,7 +69,7 @@ MATCH96[LINEAR97]=('normalenhanced','linear','26','path')
 MATCH96['Matched102A010UndoSecond26']=('rollback102','original','26','path')
 # No experimental RAM placement. Bind every tag to its own revision's cold receipt.
 A011_MATCH={'MatchedA011'+rev+label+'26':(prefix+profile,'original','26','path')
-            for rev,prefix in (('R1','a011-'),('R2','a011r2-'),('R3','a011r3-'),('R4','a011r4-'),('R5','a011r5-'))
+            for rev,prefix in (('R1','a011-'),('R2','a011r2-'),('R3','a011r3-'),('R4','a011r4-'),('R5','a011r5-'),('R6','a011r6-'))
             for label,profile in (('Base','base'),('Enhanced','enhanced'),
                                   ('BaseUndo','base-undo'),('EnhancedUndo','enhanced-undo'))}
 MATCH96.update(A011_MATCH)

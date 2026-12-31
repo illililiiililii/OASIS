@@ -2,7 +2,7 @@
 import json
 import sys
 
-from check_a011_pair import folder, HOME, VERSION, R4, R5, PROFILES, selection, OWNED
+from check_a011_pair import folder, HOME, VERSION, R4, R5, R6, PROFILES, selection, OWNED
 from check_a011_readback import record,check,REVISIONS
 from check89_minimal import commands
 from check87_cycle import SEED, setup, observe, lab
@@ -15,7 +15,7 @@ from gates46_resume import read_disk
 from av9_inventory import snapshot
 
 
-def verify_release(path,proof,trace):
+def verify_release(path,proof,trace,version=VERSION):
     """Require the pre-write observer and the independent MMC replay to agree."""
     if not __debug__ or path.resolve(strict=True)!=path or path.name!='release.json':
         raise ValueError('original virtual restore observer receipt required')
@@ -23,7 +23,8 @@ def verify_release(path,proof,trace):
         raise ValueError('wrong restore trace')
     expected={k:proof[k] for k in ('events','until')}
     events=proof['events']
-    if (set(events)!=OWNED or sum(v['clusters'] for v in events.values())!=5716 or
+    if (version not in REVISIONS or set(events)!=OWNED or
+            sum(v['clusters'] for v in events.values())!=(5718 if version==R6 else 5716) or
             proof['until']!=max(max(v['fat1'],v['fat2']) for v in events.values())):
         raise ValueError('incomplete A011 release')
     live=json.loads(path.read_bytes())
@@ -48,7 +49,9 @@ def validate(run,action,js,stock,target,prior):
         got['tail']=analyze(js,trace)
         if side=='restore':
             got['release']=audit_applied(js,target,trace)
-            verify_release(run/action/'release.json',got['release'],trace)
+            version,profile,cycle=run.name.rsplit('-',2)
+            assert profile in PROFILES and cycle in ('cycle1','cycle2')
+            verify_release(run/action/'release.json',got['release'],trace,version)
     return json.loads(json.dumps(got))
 
 
@@ -86,7 +89,7 @@ def run(profile,action,version=VERSION,cycle='cycle1'):
     preflight=action=='preflight' and cycle=='cycle2'
     if (not __debug__ or version not in REVISIONS or profile not in PROFILES or
             cycle not in ('cycle1','cycle2') or (not preflight and
-            (action not in ORDER or (cycle=='cycle2' and version not in (R4,R5))))):
+            (action not in ORDER or (cycle=='cycle2' and version not in (R4,R5,R6))))):
         raise ValueError('one named PC profile and one normal menu step required')
     dest=HOME/f'{version}-{profile}-{cycle}'
     if dest.resolve()!=dest or (not preflight and (

@@ -3,9 +3,9 @@ import json
 from hashlib import sha256
 import sys
 
-from check_a011_pair import (VERSION,R2,R3,R4,R5,PREVIOUS,PROFILES,OWNED,OEM,OFFICIAL,folder,read,hashes,selection,
+from check_a011_pair import (VERSION,R2,R3,R4,R5,R6,PREVIOUS,PROFILES,OWNED,OEM,OFFICIAL,folder,read,hashes,selection,
                              budget,sizes,TARGET,check_ini,digest,NEW,AAC,UI,NAV,
-                             NOTICES,MEDIA95,app_files,PREFIX)
+                             NOTICES,MEDIA95,app_files,PREFIX,verify_handoff,check_delta)
 from check89_factory_cycle import members
 from check88_cycle import lab,verify_inventory
 from oasis88_package import DOC
@@ -14,6 +14,7 @@ PIN='01219ef94503a0dd450f822c4e45809e1e66813d453783af5099fb73a01b12b0'
 
 
 REVISIONS={VERSION:PIN,
+           R6:'4ed09534f61053ec4d508afdee402eff180016f8f131a0403e7c54279726c69a',
            R5:'eeeeb82c17bff2f3849d2197c7b8dd2534356840f384eff9e65a2ad69c094590',
            R4:'7382ff1f17836475285fc54d98bf24d02a0c31b9d65fc03de61988be53bfa634',
            R2:'a79aa6e2e63a00b013cfd7013c3581aea653efd88be89058200a79e67c7d2d44',
@@ -71,8 +72,7 @@ def check(profile,version=VERSION):
         assert prior.resolve(strict=True)==prior and digest(prior)==before['pins'][1]
         old_files=json.loads(prior.read_bytes())
         assert old_files.keys()==final.keys()
-        assert {k for k in final if old_files[k]!=final[k]}=={PREFIX+'i30usb.dll'}
-        assert all(before[k]==item[k] for k in ('owned_clusters','stages','rollback_pins'))
+        check_delta(version,profile,before,item,{k for k in final if old_files[k]!=final[k]})
     model=dest/'USB/GD13MY'
     check_ini(model/'install.ini',False)
     info={n:(model/n).read_bytes() for n in ('install.crc','install.ini')}
@@ -81,6 +81,8 @@ def check(profile,version=VERSION):
     pair=read(model,tuple(item['archive']))
     updates=hashes(pair)
     files={name.casefold():blob for name,blob in app_files(*pair)}
+    if version==R6:
+        verify_handoff(files[PREFIX+'i30nav.dll'])
     verify_route(profile,files[PREFIX+'i30usb.dll'],files[NAV])
     assert updates.keys()==changed|OWNED and final==stock|updates and len(final)==125
     assert all(updates[k]==h for k,h in item['files'].items())
@@ -93,7 +95,7 @@ def check(profile,version=VERSION):
     assert {k:v for k,v in (final|rollback).items() if k not in OWNED}==stock
     old,up=sizes(original),sizes(pair)
     present=old|up
-    assert sum(present[k] for k in OWNED)==item['owned_clusters']==5716
+    assert sum(present[k] for k in OWNED)==item['owned_clusters']==(5718 if version==R6 else 5716)
     reduced={k:v for k,v in present.items() if k not in OWNED}
     assert item['stages']==dict(install=budget(old,up),before_release=budget(present,{}),
         no_release=budget(present,down),conditional_restore=budget(reduced,down))
@@ -102,7 +104,7 @@ def check(profile,version=VERSION):
 
 
 if __name__=='__main__':
-    choices={():VERSION,('--r2',):R2,('--r3',):R3,('--r4',):R4,('--r5',):R5}
+    choices={():VERSION,('--r2',):R2,('--r3',):R3,('--r4',):R4,('--r5',):R5,('--r6',):R6}
     if tuple(sys.argv[1:]) not in choices:raise ValueError('fixed revision only')
     version=choices[tuple(sys.argv[1:])]
     for profile in PROFILES:

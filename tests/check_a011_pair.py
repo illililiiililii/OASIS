@@ -1,4 +1,4 @@
-"""A011-R1 through R5, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
+"""A011-R1 through R6, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -20,7 +20,9 @@ R2='A011-R2'
 R3='A011-R3'
 R4='A011-R4'
 R5='A011-R5'
-PREVIOUS={R2:VERSION,R3:R2,R4:R3,R5:R4}
+R6='A011-R6'
+DISPLAY='3329a4cadbdb54698ef3c7e4a3992ed3acff2d173f3c446b7f96486f2ae75ea3'
+PREVIOUS={R2:VERSION,R3:R2,R4:R3,R5:R4,R6:R5}
 PROJECTION_PIN={
     R5:'989ca09645271748627276b3fedd2bfcfa602f1a9fac450cf398eb38640d4595',
     R4:'a9546157296828db55e29e42e1f05b9f876c64befb2567274b789afd3cc53f5a',
@@ -28,6 +30,7 @@ PROJECTION_PIN={
     R3:'3983938574c4d5953bff143de7120ace5a7dd844add9df4f8961591fd223e2d4',
     R2:'be5e5f516b5470ac644a81c74ad151a4bb876d1dfbd89f36f4c5e472453f7cc6',
 }
+PROJECTION_PIN[R6]=PROJECTION_PIN[R5]
 PREFIX='/application/navi/'
 PROFILES=('base','enhanced')
 
@@ -42,8 +45,32 @@ def checksum(blob):
     return sha256(blob).hexdigest()
 
 
-def integration():
-    shared,checks=a011_receiver()
+def verify_handoff(raw):
+    assert len(raw)==33280 and checksum(raw)==DISPLAY
+    assert all((name+'\r\n\0').encode('utf-16le') in raw for name in ('O62 park','O62 resume'))
+
+
+def check_delta(version,profile,before,after,changed):
+    display=version==R6
+    assert changed=={PREFIX+('i30nav.dll' if display else 'i30usb.dll')}
+    assert all(after[k]==before[k] for k in ('rollback','rollback_pins','changes','retained'))
+    extra=2 if display else 0
+    assert after['owned_clusters']==before['owned_clusters']+extra
+    # In enhanced mode the peak precedes the last owned files. The
+    # conditional rollback no longer contains any of the six owned files.
+    shifts=dict(install=extra if profile=='base' else 0,before_release=extra,
+                no_release=extra,conditional_restore=0)
+    assert before['stages'].keys()==after['stages'].keys()==shifts.keys()
+    for stage,shift in shifts.items():
+        prior=before['stages'][stage]
+        assert after['stages'][stage]==dict(peak=prior['peak']+shift,margin=prior['margin']-shift),stage
+
+
+def integration(version=VERSION):
+    shared,checks=a011_receiver(handoff=version==R6)
+    if version==R6:
+        verify_handoff(shared['i30nav.dll'])
+        checks['display']=['route62','transition83','present109']
     assert not any(checks[k] for k in ('release','physical','installed'))
     assert len(checks['usb_cases'])==26 and checks['controls']==10
     assert set(shared)=={'i30usb.dll','i30aa.exe','i30nav.dll'}
@@ -143,7 +170,7 @@ def build(version=VERSION):
     projection=Path(__file__).resolve().parents[1]/'src/ce/ce_aa_projection.c'
     if checksum(projection.read_bytes().replace(b'\r\n',b'\n'))!=PROJECTION_PIN[version]:
         raise ValueError('projection source does not match requested revision')
-    shared,checks=integration()
+    shared,checks=integration(version)
     print('strict receiver',checks['sizes'],file=sys.stderr,flush=True)
     original=read(OEM/'GD13MY',OFFICIAL)
     jobs={p:assemble(p,original,shared) for p in PROFILES}
@@ -156,9 +183,8 @@ def build(version=VERSION):
             assert prior.resolve(strict=True)==prior and digest(prior)==old['pins'][1]
             previous=json.loads(prior.read_bytes())
             assert previous.keys()==expected.keys()
-            assert {k for k in expected if expected[k]!=previous[k]}=={PREFIX+'i30usb.dll'}
-            assert all(json.loads(json.dumps(meta[k]))==old[k] for k in
-                       ('owned_clusters','rollback','rollback_pins','stages','changes','retained'))
+            check_delta(version,profile,old,json.loads(json.dumps(meta)),
+                        {k for k in expected if expected[k]!=previous[k]})
     source=inventory(OEM)
     profiles={}
     for p,(pair,expected,record) in jobs.items():
@@ -169,7 +195,7 @@ def build(version=VERSION):
 
 
 if __name__=='__main__':
-    choices={'--pc-pair':VERSION,'--pc-r2':R2,'--pc-r3':R3,'--pc-r4':R4,'--pc-r5':R5}
+    choices={'--pc-pair':VERSION,'--pc-r2':R2,'--pc-r3':R3,'--pc-r4':R4,'--pc-r5':R5,'--pc-r6':R6}
     if len(sys.argv)!=2 or sys.argv[1] not in choices:
         raise ValueError('no user specified output or media')
     print(json.dumps(build(choices[sys.argv[1]]),indent=2))
