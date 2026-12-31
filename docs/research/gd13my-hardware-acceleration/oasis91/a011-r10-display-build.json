@@ -1,0 +1,27 @@
+{
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "staged": false,
+  "sizes": {
+    "i30usb.dll": 254464,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 33792
+  },
+  "modules": {
+    "i30aa.exe": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f",
+    "i30nav.dll": "2edcd96d3bb46234aeacf846023075606d335ff72df32e8282827e24c492fd48",
+    "i30usb.dll": "f6fc1919dc32744cbc9c6d589aca42b6128108c6720554cb2b11a2e5dce273df"
+  },
+  "sources": {
+    "ce_aa_projection.c": "c5167f7e1a4c6262db346065fb7c810c1d45050df5a1ad17953da123aba8b20a",
+    "ce_aa_native_display.cpp": "c8e85a4a51f1d686a6ebcd9ee6503f3881a3d6fbcacc37c7561202687d9914d8",
+    "ce_aa_video.c": "a9c58d65ebfbe1e572f646ae6833af6ce02cee33cb4d99417bb3203836ba0279",
+    "experiments/touch_read.inc": "f47863de5c8a27baa699b99bd7df61137b0fbcbd4e41cbf0b1dd8536c5a5f27f",
+    "ce_wave.c": "cf6e34b4d488256e47311be420e0495a61a54d3038f1cff6ab9b9af86b854f27",
+    "experiments/guide_retry.inc": "91761dd70c4bb1b5c4da8a65802a23b8f39578e9201f71f3b87eb702ed5fa1d9",
+    "experiments/touch_swipe.h": "917b6854abe441e89e7e0e9ece66769fc67b15f4630e26eb1162ae154bb6f164"
+  },
+  "controls": 10,
+  "usb": 26
+}

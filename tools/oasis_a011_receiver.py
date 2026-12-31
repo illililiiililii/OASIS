@@ -215,11 +215,27 @@ def guide_retry(output,wave):
     output[UNIT]=raw
 
 
-def prepare(work,*,r8=False,r9=False,swipe=False,retry=False):
+def display_rearm(output):
+    # Keep R10's one-shot policy through the first picture. Once the
+    # input window is active, a real refusal can arm the next poll.
+    projection=output[UNIT]
+    if digest(projection)!='485cf338e6b070e015d3ca16fe80f0f8ae08f5e982a2f72742cb30c60f7a10a6':
+        raise ValueError('complete R10 projection required')
+    old=b'    MMRESULT result = i30_playback_attempt(out, pcm, size, &video->guide_refusal);'
+    if projection.count(old)!=1:raise ValueError('ambiguous output attempt')
+    output[UNIT]=projection.replace(old,b'''    if (video->guide_refusal==2U && video->input_bound && video->input_picture)
+        video->guide_refusal=0;
+'''+old)
+    if digest(output[UNIT])!='c5167f7e1a4c6262db346065fb7c810c1d45050df5a1ad17953da123aba8b20a':
+        raise ValueError('unexpected display retry composition')
+
+
+def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if display_retry and not (retry and swipe):raise ValueError('display retry requires complete R10')
     if retry and not r9:raise ValueError('guide retry requires R9')
     if swipe and not r9:
         raise ValueError('wide input requires R9')
@@ -247,6 +263,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False):
     if swipe:
         wide_moves(output,data[READER])
     if retry:guide_retry(output,data[WAVE])
+    if display_retry:display_rearm(output)
     for name,raw in output.items():
         (dst/name).write_bytes(raw)
         if (dst/name).read_bytes()!=raw:

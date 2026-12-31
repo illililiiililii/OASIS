@@ -119,6 +119,33 @@ class Composition(unittest.TestCase):
         runner.run_arm(test/'ce_manual_disconnect.cpp',*flags,'-DCHECK_A011_WIDE')
         runner.run_arm(test/'ce_manual_disconnect.cpp',*flags)
 
+    def test_display_retry_matches_all_three_arm_trials(self):
+        from check188_worker import _build
+        from check_a011_r10_pressure import reference
+        for swipe,retry in ((False,True),(True,False),(False,False)):
+            work=self.tree()
+            before=self.state(work)
+            options=dict(r8=True,r9=True,swipe=swipe,retry=retry,display_retry=True)
+            with self.assertRaisesRegex(ValueError,'complete R10'):
+                kit.prepare(work,**options)
+            with self.assertRaisesRegex(ValueError,'complete R10'):
+                _build({},True,True,True,True,False,None,handoff=True,r7=True,**options)
+            self.assertEqual(self.state(work),before)
+        for enabled in (False,True):
+            work=self.tree()
+            for name in (*kit.RETRY_PINS,kit.SWIPE):
+                path=work/'src/ce'/name
+                path.parent.mkdir(exist_ok=True,parents=True)
+                shutil.copyfile(kit.ROOT/'src/ce'/name,path)
+            actual=kit.prepare(work,r8=True,r9=True,swipe=True,retry=True,display_retry=enabled)
+            if enabled:
+                for name in ('guide-display','display-wrap','yield-rear'):
+                    self.assertEqual(actual,reference('r10-'+name)['composition'])
+                with self.assertRaises(ValueError):
+                    kit.display_rearm(self.state(work))
+            else:
+                self.assertEqual(actual,reference('r10-sizing')['sources'])
+
     def test_partial_profiles_never_start(self):
         from check188_worker import _build
         with self.assertRaisesRegex(ValueError,"complete"):

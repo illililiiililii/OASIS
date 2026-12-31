@@ -1,0 +1,102 @@
+{
+  "release": false,
+  "physical": false,
+  "installed": false,
+  "identity": "temporary laboratory",
+  "route": "session choice and AA WaveOut lease only",
+  "imports": 54,
+  "sw": {
+    "matched": true,
+    "missing": [],
+    "providers": 2,
+    "required": 9
+  },
+  "sizes": {
+    "i30usb.dll": 254464,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 33792
+  },
+  "controls": 10,
+  "usb_cases": [
+    "adb-first",
+    "audio-only",
+    "extra-endpoints",
+    "malformed-endpoint",
+    "malformed-interface",
+    "missing-bulk",
+    "not-armed",
+    "pid-2d04",
+    "pid-2d05",
+    "read-timeout",
+    "reserved-endpoint",
+    "second-pipe-fails",
+    "storage",
+    "switch",
+    "timeout",
+    "unrelated-vendor",
+    "unsupported",
+    "version",
+    "version-disconnect",
+    "version-old-minor",
+    "version-options",
+    "version-overlength",
+    "version-short",
+    "version-status",
+    "version-unsupported",
+    "wrong-interface"
+  ],
+  "composition": {
+    "ce_aa_projection.c": "c5167f7e1a4c6262db346065fb7c810c1d45050df5a1ad17953da123aba8b20a",
+    "ce_aa_native_display.cpp": "c8e85a4a51f1d686a6ebcd9ee6503f3881a3d6fbcacc37c7561202687d9914d8",
+    "ce_aa_video.c": "a9c58d65ebfbe1e572f646ae6833af6ce02cee33cb4d99417bb3203836ba0279",
+    "experiments/touch_read.inc": "f47863de5c8a27baa699b99bd7df61137b0fbcbd4e41cbf0b1dd8536c5a5f27f",
+    "ce_wave.c": "cf6e34b4d488256e47311be420e0495a61a54d3038f1cff6ab9b9af86b854f27",
+    "experiments/guide_retry.inc": "91761dd70c4bb1b5c4da8a65802a23b8f39578e9201f71f3b87eb702ed5fa1d9",
+    "experiments/touch_swipe.h": "917b6854abe441e89e7e0e9ece66769fc67b15f4630e26eb1162ae154bb6f164"
+  },
+  "session": {
+    "physical": false,
+    "input_hash": "52fc2966dbbf46527e35e8fd4c840752d8db9a807b026a0e089044cc2ad97be5",
+    "cases": [
+      {
+        "after": 1,
+        "credited": 13,
+        "refused": 3,
+        "refused_after_rejoin": 7,
+        "yields": [
+          [
+            3,
+            1,
+            55
+          ]
+        ],
+        "video": 36,
+        "shown": 36,
+        "touch": 32,
+        "resets": 2
+      },
+      {
+        "after": 3,
+        "credited": 13,
+        "refused": 4,
+        "refused_after_rejoin": 6,
+        "yields": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            4,
+            1,
+            56
+          ]
+        ],
+        "video": 36,
+        "shown": 36,
+        "touch": 32,
+        "resets": 2
+      }
+    ]
+  }
+}
