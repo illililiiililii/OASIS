@@ -1,0 +1,67 @@
+[
+  {
+    "version": "A011-R12",
+    "trial": "2194",
+    "receipt": "bba0ca9c7cbda89b271c8414979fd5e12fa4c70d41e50ee167115c7d51a994e0",
+    "resume": {
+      "verified_frames": 12,
+      "grant_to_first_ms": 248.993,
+      "p95_age_ms": 306.732,
+      "max_gap_ms": 307.617,
+      "last_gap_ms": 303.589
+    },
+    "verified_frames": 30,
+    "simulated": true,
+    "whole_session_pass": null,
+    "first_age_ms": 417.664,
+    "p95_age_ms": 641.449,
+    "p95_gap_ms": 643.341,
+    "max_gap_ms": 946.564,
+    "max_ends_at": 2,
+    "last_gap_ms": 362.396,
+    "guide_interval_ends": [
+      2
+    ],
+    "music_send_interval_ends": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "observed_fps": 2.427
+  },
+  {
+    "version": "R12-full-mix-wave-ram",
+    "trial": "2216",
+    "receipt": "1b654cb1e5b23a44eee43b5b72776b0b3ac20062c1842dad7c30de5a5bf27c27",
+    "resume": {
+      "verified_frames": 12,
+      "grant_to_first_ms": 254.364,
+      "p95_age_ms": 308.655,
+      "max_gap_ms": 310.303,
+      "last_gap_ms": 301.422
+    },
+    "verified_frames": 30,
+    "simulated": true,
+    "whole_session_pass": null,
+    "first_age_ms": 417.419,
+    "p95_age_ms": 680.634,
+    "p95_gap_ms": 681.091,
+    "max_gap_ms": 849.945,
+    "max_ends_at": 2,
+    "last_gap_ms": 361.603,
+    "guide_interval_ends": [
+      2,
+      3
+    ],
+    "music_send_interval_ends": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "observed_fps": 2.431
+  }
+]

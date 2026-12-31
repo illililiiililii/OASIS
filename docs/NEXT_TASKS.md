@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 2215 보류. R13은 별도 검증한 Version 이벤트 보호만 적용하고 물리 매체 없이 빌드·검산.
+
 - 2216 복귀 결과와 ACK·PCM 확인. 2회차는 원래 6단계 저널로 재개해 /application 체인과 RBMedia 구간을 대조한다. 다른 대형 CE 동시 실행 금지.
 
 - 기본형 restore-cold Verified 이후 check_a011_restore_receipt base A011-R12 실행. 다른 CE가 없을 때만 2216 check_a011_controls --mix-wave 단독. 2215는 보류.
