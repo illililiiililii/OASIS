@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 미디어·통화 분리 권한이 확인되기 전 전역 B5로 위치를 복원하지 않는다. R10 가상 설치와 고부하 안내 시험 우선.
+
 - astra92/a011-r10-enhanced-install-prepared.out과 cycle1 검산 후 install-applied로 진행. A011-R10의 화면 검사는 --r10, 후방은 MatchedA011R10Enhanced26.
 
 - R10 정상 메뉴 설치 준비 종료와 쓰기 자료 검산 전 동일 시험 또는 다른 CE 중복 금지. 2155의 시각 거부 판정 보존.

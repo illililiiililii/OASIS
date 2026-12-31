@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- SOUND 취침·통화 동시 복귀 ARM 비교 완료. 출력 장치 미연결. R10 가상 설치 준비, 독립 안내 거절 비교는 계속 중.
+
 - R10 ARM 4경로 52시점과 후방 선점의 독립 검산 완료. install-prepared는 별개로 실행 중. 2174·2175는 해당 설치 및 콜드부팅 검증 후에만 사용.
 
 - R8 2156 정상 종료와 독립 검산, DMA 비교 완료. 19:56:44부터 R10 개선형 install-prepared 진행. astra92/a011-r10-enhanced-install-prepared.out, .err 및 cycle1 기록 확인.

@@ -1,0 +1,84 @@
+{
+  "lib": "fab98f28e1852ecd66930951f746075a663aa028c488fd3947ffc802200c9a79",
+  "physical": false,
+  "synthetic": true,
+  "transmissions": 0,
+  "product_enabled": false,
+  "authority_verified": false,
+  "privacy_verified": false,
+  "watch_bytes": 52,
+  "cases": [
+    {
+      "amp": 0,
+      "wrap": false,
+      "media_original": [
+        8,
+        12
+      ],
+      "call_original": [
+        9,
+        12
+      ],
+      "deferred_restore_order": [
+        "hfp",
+        "media"
+      ],
+      "unknown_edit_cancelled": true,
+      "owner_change_cancelled": true
+    },
+    {
+      "amp": 0,
+      "wrap": true,
+      "media_original": [
+        8,
+        12
+      ],
+      "call_original": [
+        9,
+        12
+      ],
+      "deferred_restore_order": [
+        "hfp",
+        "media"
+      ],
+      "unknown_edit_cancelled": true,
+      "owner_change_cancelled": true
+    },
+    {
+      "amp": 1,
+      "wrap": false,
+      "media_original": [
+        8,
+        12
+      ],
+      "call_original": [
+        9,
+        12
+      ],
+      "deferred_restore_order": [
+        "hfp",
+        "media"
+      ],
+      "unknown_edit_cancelled": true,
+      "owner_change_cancelled": true
+    },
+    {
+      "amp": 1,
+      "wrap": true,
+      "media_original": [
+        8,
+        12
+      ],
+      "call_original": [
+        9,
+        12
+      ],
+      "deferred_restore_order": [
+        "hfp",
+        "media"
+      ],
+      "unknown_edit_cancelled": true,
+      "owner_change_cancelled": true
+    }
+  ]
+}

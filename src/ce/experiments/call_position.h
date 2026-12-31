@@ -37,14 +37,11 @@ static inline int call_same_axes(SleepPosition v,unsigned fader,unsigned balance
 /* The session token refers to a provisionally verified HFP endpoint. Its
  * final readback must precede returning that endpoint to ordinary media.
  * Only a new call edge can take the original position. */
-static inline enum CallReview call_position(CallWatch *s,Audio54 *a,
-    O53Input in,int routing,CallCalibration cal,SleepPosition v,uint32_t now,
-    int started,int user_edit,unsigned reduction,unsigned *gain,O53Plan *decision,
-    SleepPosition *pair)
+static inline enum CallReview call_after_plan(CallWatch *s,const Audio54 *a,
+    O53Input in,int known,CallCalibration cal,SleepPosition v,uint32_t now,
+    int started,int user_edit,const O53Plan *decision,SleepPosition *pair)
 {
     *pair=(SleepPosition){0};
-    int known=call_preference(a,routing);
-    *gain=plan54(a,in,reduction,now,decision);
     /* Losing the preference or the exclusive endpoint is not an OFF
      * request. Never offer the old pair to a possibly different owner. */
     /* A new call edge can reuse the same HFP endpoint, e.g. call waiting.
@@ -91,5 +88,15 @@ static inline enum CallReview call_position(CallWatch *s,Audio54 *a,
     *pair=s->original;
     s->phase=CALL_WAIT_RESTORE;
     return CALL_RESTORE;
+}
+
+static inline enum CallReview call_position(CallWatch *s,Audio54 *a,
+    O53Input in,int routing,CallCalibration cal,SleepPosition v,uint32_t now,
+    int started,int user_edit,unsigned reduction,unsigned *gain,O53Plan *decision,
+    SleepPosition *pair)
+{
+    int known=call_preference(a,routing);
+    *gain=plan54(a,in,reduction,now,decision);
+    return call_after_plan(s,a,in,known,cal,v,now,started,user_edit,decision,pair);
 }
 #endif
