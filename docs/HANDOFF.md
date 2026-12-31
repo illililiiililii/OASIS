@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 10시 37분 KST · [R1 개선형 가상 설치 후 후방](research/gd13my-hardware-acceleration/oasis91/CAMERA.md). 첫 8쌍 통과, 2.376343초와 검정 4장, 지도 복귀. R1 정상 복원 준비 진행 중. Workspace/astra92/a011-r1-enhanced-restore-prepare.out 및 .err, astra88/A011-R1-enhanced-cycle1/restore-prepared.json 확인. 중복 기동 금지.
+
 - 10시 34분 KST · [R2 음향 경로와 장치 표시 52개 ARM 판독](research/gd13my-hardware-acceleration/oasis91/FEATURES.md) 통과. 실폰 출력과 구분. R1 후방 수집 종료부터 확인.
 
 - 10시 32분 KST · R1 개선형 후방 진행 중. A011-R2 설치·복원 후방 입력 4종 분리 및 [대조군 정정](research/gd13my-hardware-acceleration/oasis91/CAMERA.md).

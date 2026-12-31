@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R1 개선형 restore-prepared 종료와 정상 영수증을 먼저 확인. 이어 check_a011_cycle enhanced restore-applied A011-R1, 검증 뒤 restore-cold. 복원본의 MatchedA011R1EnhancedUndo26은 별도 단독 CE에서 수행. 최초 설치본 후방 재실행 불필요. R2 및 기본형·조기 후방은 미확인.
+
 - R1 후방 해제·복귀 및 경고 픽셀 확인. R2 실폰 출력과 설치본에서 12번 실제 설정·지도·AA 조작을 연속 검증한다.
 
 - R1 개선형 후방 종료 확인 후 오프라인 감사 및 정상 메뉴 복원 준비. 기존 시험과 독립된 R2는 R1 기록을 사용하지 않는다.
