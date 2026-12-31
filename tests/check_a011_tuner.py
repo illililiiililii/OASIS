@@ -1,4 +1,4 @@
-"""Feature 3. Installed R4, R6, R7 or R8 radio and opaque DMB body, no live RF or phone."""
+"""Feature 3. Installed R4 or R6 through R9 radio and opaque DMB body, no live RF or phone."""
 import json
 import sys
 

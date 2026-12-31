@@ -43,7 +43,7 @@ def match_trace(folder,proof):
     if slim:
         from check89_slim import UP,COMPACT
         root=UP
-    if meta['profile'] in ('a011-enhanced','a011r2-enhanced','a011r3-enhanced','a011r4-enhanced','a011r5-enhanced','a011r6-enhanced','a011r7-enhanced','a011r8-enhanced'):
+    if meta['profile'] in ('a011-enhanced','a011r2-enhanced','a011r3-enhanced','a011r4-enhanced','a011r5-enhanced','a011r6-enhanced','a011r7-enhanced','a011r8-enhanced','a011r9-enhanced'):
         from check_a011_camera import enhanced_media,revision
         assert meta['mode']=='original' and meta['layout_proof'] is None
         body=enhanced_media(revision(meta['profile']))

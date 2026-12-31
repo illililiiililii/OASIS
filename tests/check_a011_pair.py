@@ -1,4 +1,4 @@
-"""A011-R1 through R8, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
+"""A011-R1 through R9, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -23,6 +23,8 @@ R5='A011-R5'
 R6='A011-R6'
 R7='A011-R7'
 R8='A011-R8'
+R9='A011-R9'
+INPUT9='d64c3250f02267236420da2299c07398baa709bbb0c8f30e09ebc19631c551fe'
 BT='/application/bt/bthabigp.exe'
 BT7='d154dc50d506e6ecbdef039a07a1ef77f1aa0a8ae57ecd90a034662da85a1202'
 BT8='975a836d3f0b9eb9d638bf403292c014a6b0ec2c615364eec6eae27b9b6df941'
@@ -31,7 +33,7 @@ DISPLAY7='fb9b5fc7c1ae5cd306b79e9f13634c75ab46cd9fa1310273ed79baac9f6b2560'
 INPUT8='b8158d74ed8cb2cc7d4782a762c91090ce632441e742b41bdfe495b6ca05d7b9'
 GROWTH7=1
 DISPLAY='3329a4cadbdb54698ef3c7e4a3992ed3acff2d173f3c446b7f96486f2ae75ea3'
-PREVIOUS={R2:VERSION,R3:R2,R4:R3,R5:R4,R6:R5,R7:R6,R8:R7}
+PREVIOUS={R2:VERSION,R3:R2,R4:R3,R5:R4,R6:R5,R7:R6,R8:R7,R9:R8}
 PROJECTION_PIN={
     R5:'989ca09645271748627276b3fedd2bfcfa602f1a9fac450cf398eb38640d4595',
     R4:'a9546157296828db55e29e42e1f05b9f876c64befb2567274b789afd3cc53f5a',
@@ -40,7 +42,7 @@ PROJECTION_PIN={
     R2:'be5e5f516b5470ac644a81c74ad151a4bb876d1dfbd89f36f4c5e472453f7cc6',
 }
 PROJECTION_PIN[R6]=PROJECTION_PIN[R5]
-PROJECTION_PIN[R8]=PROJECTION_PIN[R7]=PROJECTION_PIN[R6]  # input to the pinned private composition
+PROJECTION_PIN[R9]=PROJECTION_PIN[R8]=PROJECTION_PIN[R7]=PROJECTION_PIN[R6]  # input to the pinned private composition
 PREFIX='/application/navi/'
 PROFILES=('base','enhanced')
 
@@ -56,16 +58,23 @@ def checksum(blob):
 
 
 def verify_handoff(raw,version=R6):
-    if version not in (R6,R7,R8):
+    if version not in (R6,R7,R8,R9):
         raise ValueError('matched handoff release required')
-    size,pin=(33280,DISPLAY7) if version in (R7,R8) else (33280,DISPLAY)
+    size,pin=(33280,DISPLAY7) if version in (R7,R8,R9) else (33280,DISPLAY)
     assert len(raw)==size and checksum(raw)==pin
     assert all((name+'\r\n\0').encode('utf-16le') in raw for name in ('O62 park','O62 resume'))
 
 
 def check_delta(version,profile,before,after,changed):
     display=version==R6
-    if version==R8:
+    if version==R9:
+        assert profile in PROFILES
+        driver=PREFIX+'i30usb.dll'
+        assert changed=={driver} and before['files'][driver]==INPUT8
+        assert after['files']==before['files']|{driver:INPUT9}
+        assert after['files'][PREFIX+'i30nav.dll']==DISPLAY7
+        if profile=='enhanced':assert after['files'][BT]==BT8
+    elif version==R8:
         assert profile in PROFILES
         enhanced=profile=='enhanced'
         driver=PREFIX+'i30usb.dll'
@@ -93,10 +102,13 @@ def check_delta(version,profile,before,after,changed):
 
 
 def integration(version=VERSION):
-    shared,checks=a011_receiver(handoff=version in (R6,R7,R8),r7=version in (R7,R8),r8=version==R8)
-    if version in (R7,R8):
-        assert checksum(shared['i30usb.dll'])==(INPUT8 if version==R8 else INPUT7) and checks['composition']
-    if version in (R6,R7,R8):
+    shared,checks=a011_receiver(handoff=version in (R6,R7,R8,R9),r7=version in (R7,R8,R9),
+                               r8=version in (R8,R9),r9=version==R9)
+    if version==R9:
+        assert checks['composition']['ce_aa_projection.c']=='b6e1bf7a4aa724e02be0eeefa84f658504bab178164cd3076f889fe1470e1a77'
+    if version in (R7,R8,R9):
+        assert checksum(shared['i30usb.dll'])==(INPUT9 if version==R9 else INPUT8 if version==R8 else INPUT7) and checks['composition']
+    if version in (R6,R7,R8,R9):
         verify_handoff(shared['i30nav.dll'],version)
         checks['display']=['route62','transition83','present109']
     assert not any(checks[k] for k in ('release','physical','installed'))
@@ -129,7 +141,7 @@ def assemble(profile,original,shared,version=VERSION):
     assert stock|hashes(base)==source and hashes(base).keys()==changed|OWNED
     patches=shared.copy()
     if enhanced:
-        if version==R8:
+        if version in (R8,R9):
             from check_a011_bt_owner import blobs
             previous,patched=blobs()
             assert checksum(previous)==source[BT]==BT7 and checksum(patched)==BT8
@@ -210,7 +222,7 @@ def build(version=VERSION):
     jobs={p:assemble(p,original,shared,version) for p in PROFILES}
     if version in PREVIOUS:
         from check_a011_readback import record as prior_record
-        assert checks['sizes']['i30usb.dll']==(253440 if version==R8 else 252928 if version==R7 else 252416)
+        assert checks['sizes']['i30usb.dll']==(253440 if version in (R8,R9) else 252928 if version==R7 else 252416)
         for profile,(_,expected,meta) in jobs.items():
             old=prior_record(profile,PREVIOUS[version])
             prior=folder(profile,PREVIOUS[version])/'installed.json'
@@ -229,7 +241,7 @@ def build(version=VERSION):
 
 
 if __name__=='__main__':
-    choices={'--pc-pair':VERSION,'--pc-r2':R2,'--pc-r3':R3,'--pc-r4':R4,'--pc-r5':R5,'--pc-r6':R6,'--pc-r7':R7,'--pc-r8':R8}
+    choices={'--pc-pair':VERSION,'--pc-r2':R2,'--pc-r3':R3,'--pc-r4':R4,'--pc-r5':R5,'--pc-r6':R6,'--pc-r7':R7,'--pc-r8':R8,'--pc-r9':R9}
     if len(sys.argv)!=2 or sys.argv[1] not in choices:
         raise ValueError('no user specified output or media')
     print(json.dumps(build(choices[sys.argv[1]]),indent=2))

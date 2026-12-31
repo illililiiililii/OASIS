@@ -1,0 +1,49 @@
+{
+  "physical": false,
+  "release": false,
+  "version": "A011-R9",
+  "prior": "A011-R8",
+  "changed": {
+    "01-Enhanced": [
+      "gd13my/app.hdr",
+      "gd13my/app.spd.000",
+      "gd13my/install.crc",
+      "i30_2013.ver"
+    ],
+    "02-Base-PC-only": [
+      "gd13my/app.hdr",
+      "gd13my/app.spd.000",
+      "gd13my/install.crc",
+      "i30_2013.ver"
+    ],
+    "03-Restore/enhanced": [],
+    "03-Restore/base": []
+  },
+  "existing_pc_kits": {
+    "physical": false,
+    "scope": "diagnostics and benchmarks only",
+    "checked": {
+      "04-Gate0": {
+        "files": 3,
+        "bytes": 71249,
+        "manifest_sha256": "68cc988359f76091c788225ac5085190febd19d431aa61319df1daadce0d8ad9"
+      },
+      "05-SW-AAC": {
+        "files": 7,
+        "bytes": 3915081,
+        "manifest_sha256": "fc60d90d2dc676b78659485c39a23fd9121825447001379379db28111621c262"
+      }
+    },
+    "present_unchecked": [],
+    "absent": [
+      "01-Enhanced",
+      "02-Base-PC-only",
+      "03-Restore",
+      "06-Field-Guide"
+    ]
+  },
+  "independent_payload_bytes": 10518741536,
+  "list_bytes": 15172,
+  "free_before": 27294822400,
+  "remaining_before_guide_and_allocation": 16776065692
+}

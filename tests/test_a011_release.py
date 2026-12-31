@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from check_a011_cycle import verify_release,R5,R6,R7,R8
+from check_a011_cycle import verify_release,R5,R6,R7,R8,R9
 
 
 class Release(unittest.TestCase):
@@ -44,10 +44,11 @@ class Release(unittest.TestCase):
             newest['events']['/application/navi/i30usb.dll']['clusters']+=1
             put(newest)
             verify_release(path,dict(newest,trace=trace),trace,R8)
+            verify_release(path,dict(newest,trace=trace),trace,R9)
             with self.assertRaisesRegex(ValueError,'incomplete'):
                 verify_release(path,dict(newest,trace=trace),trace,R7)
             put(enlarged)
-            for rev in (R5,R7,R8,'unknown'):
+            for rev in (R5,R7,R8,R9,'unknown'):
                 with self.assertRaisesRegex(ValueError,'incomplete'):
                     verify_release(path,revised,trace,rev)
             swapped=deepcopy(enlarged)

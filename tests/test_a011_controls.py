@@ -19,6 +19,12 @@ class Menu(unittest.TestCase):
     def test_r8_routes_require_r8_receipt(self):
         self.route(panel.R8,'--r8',('a011r8-enhanced','2154','2155'))
 
+    def test_r9_routes_require_r9_receipt(self):
+        self.route(panel.R9,'--r9',('a011r9-enhanced','2164','2165'))
+
+    def test_r9_cannot_borrow_r8_receiver_or_journal(self):
+        self.lineage(panel.R8,panel.R9)
+
     def route(self,version,option,expected):
         from check178_dmb import Notice,TAG
         profile,controls,tuner=panel.TRIALS[version]
@@ -55,7 +61,10 @@ class Menu(unittest.TestCase):
             return {k:bytes.fromhex(h) for k,h in json.loads(raw).items()}
         a,b=files(old),files(new)
         display=panel.PREFIX+'i30nav.dll'
-        if new==panel.R8:
+        if new==panel.R9:
+            self.assertEqual(a[display],b[display])
+            self.assertEqual(a[panel.BT],b[panel.BT])
+        elif new==panel.R8:
             self.assertEqual(a[display],b[display])
             self.assertNotEqual(a[panel.BT],b[panel.BT])
         else:
@@ -66,11 +75,11 @@ class Menu(unittest.TestCase):
             proof[step]=dict(pin=str(i))
             js.append((panel.HOME/(new+'-enhanced-cycle1')/step/'writes.bin',str(i)))
         panel.guard(b,js,proof)
-        if new in (panel.R7,panel.R8):
+        if new in (panel.R7,panel.R8,panel.R9):
             self.assertNotEqual(a[panel.DRIVER],b[panel.DRIVER])
             with self.assertRaises(AssertionError):
                 panel.guard(b|{panel.DRIVER:a[panel.DRIVER]},js,proof)
-        copied=panel.BT if new==panel.R8 else display
+        copied=panel.DRIVER if new==panel.R9 else panel.BT if new==panel.R8 else display
         with self.assertRaises(AssertionError):
             panel.guard(b|{copied:a[copied]},js,proof)
         with self.assertRaises(AssertionError):

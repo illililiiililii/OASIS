@@ -36,7 +36,7 @@ class CameraInputs(unittest.TestCase):
         import json
         from check96_acquisition import DOC
         expected={f'MatchedA011R{rev}{profile}{suffix}26'
-                  for rev in range(1,9) for profile in ('Base','Enhanced') for suffix in ('','Undo')}
+                  for rev in range(1,10) for profile in ('Base','Enhanced') for suffix in ('','Undo')}
         self.assertEqual(set(r1.A011_MATCH),expected)
         for key,(name,*_) in r1.A011_MATCH.items():
             with self.subTest(key=key):

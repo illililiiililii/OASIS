@@ -3,7 +3,7 @@ import json
 from hashlib import sha256
 import sys
 
-from check_a011_pair import (VERSION,R2,R3,R4,R5,R6,R7,R8,PREVIOUS,PROFILES,OWNED,OEM,OFFICIAL,folder,read,hashes,selection,
+from check_a011_pair import (VERSION,R2,R3,R4,R5,R6,R7,R8,R9,PREVIOUS,PROFILES,OWNED,OEM,OFFICIAL,folder,read,hashes,selection,
                              budget,sizes,TARGET,check_ini,digest,NEW,AAC,UI,NAV,
                              NOTICES,MEDIA95,app_files,PREFIX,verify_handoff,check_delta)
 from check89_factory_cycle import members
@@ -14,6 +14,7 @@ PIN='01219ef94503a0dd450f822c4e45809e1e66813d453783af5099fb73a01b12b0'
 
 
 REVISIONS={VERSION:PIN,
+           R9:'c8920cbf822d48f4cb4a64e18f7fbe7d104b2e49dd1f322d26bc107e8883ae29',
            R8:'51951ebbaa2bc748e8e6ef7af39ed60a8075177fff607c71ab3ec90770a9c8fa',
            R7:'8c6bb20f321f6cfb9c84b236c68752ad7c57aed2bbf8c361d499aebf6e3b0a81',
            R6:'4ed09534f61053ec4d508afdee402eff180016f8f131a0403e7c54279726c69a',
@@ -83,7 +84,7 @@ def check(profile,version=VERSION):
     pair=read(model,tuple(item['archive']))
     updates=hashes(pair)
     files={name.casefold():blob for name,blob in app_files(*pair)}
-    if version in (R6,R7,R8):
+    if version in (R6,R7,R8,R9):
         verify_handoff(files[PREFIX+'i30nav.dll'],version)
     verify_route(profile,files[PREFIX+'i30usb.dll'],files[NAV])
     assert updates.keys()==changed|OWNED and final==stock|updates and len(final)==125
@@ -97,7 +98,7 @@ def check(profile,version=VERSION):
     assert {k:v for k,v in (final|rollback).items() if k not in OWNED}==stock
     old,up=sizes(original),sizes(pair)
     present=old|up
-    assert sum(present[k] for k in OWNED)==item['owned_clusters']==(5720 if version==R8 else 5719 if version==R7 else 5718 if version==R6 else 5716)
+    assert sum(present[k] for k in OWNED)==item['owned_clusters']==(5720 if version in (R8,R9) else 5719 if version==R7 else 5718 if version==R6 else 5716)
     from oasis_a011_release import expected_chains
     assert {k:present[k] for k in OWNED}==expected_chains(version)
     reduced={k:v for k,v in present.items() if k not in OWNED}
@@ -108,7 +109,7 @@ def check(profile,version=VERSION):
 
 
 if __name__=='__main__':
-    choices={():VERSION,('--r2',):R2,('--r3',):R3,('--r4',):R4,('--r5',):R5,('--r6',):R6,('--r7',):R7,('--r8',):R8}
+    choices={():VERSION,('--r2',):R2,('--r3',):R3,('--r4',):R4,('--r5',):R5,('--r6',):R6,('--r7',):R7,('--r8',):R8,('--r9',):R9}
     if tuple(sys.argv[1:]) not in choices:raise ValueError('fixed revision only')
     version=choices[tuple(sys.argv[1:])]
     for profile in PROFILES:
