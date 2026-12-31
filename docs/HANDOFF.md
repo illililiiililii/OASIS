@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 15시 27분 · 이동 후 기존 30분 예약 활성 재조회. [HG 연구 대조와 AA 표시권 회귀](research/gd13my-hardware-acceleration/oasis91/VIDEO.md). R6 개선형 준비는 astra92/a011-r6-enhanced-prepare-resumed 로그, 별도 단일 가상 CE 진행 중.
+
 - 12시 38분 · [15번 후진 음악 설정과 PCM 처리 ARM 비교](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). [R6 개선형 메뉴 준비 중](research/gd13my-hardware-acceleration/oasis91/READY.md).
 
 - [16번 통화 선호 읽기 전용 ARM 검증](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 통화 독립 출력과 안전음 분리 증거 전 실제 제어 보류. 설치 준비는 별도 진행 중.

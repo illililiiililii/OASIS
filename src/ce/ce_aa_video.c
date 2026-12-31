@@ -337,6 +337,13 @@ static int paint_from_yuv565(I30Video *video, const I30VideoTarget *target,
 #ifdef I30_VIRTUAL_LCD_BENCH
     OutputDebugStringW(L"i30 LCD blit end\r\n");
 #endif
+#ifdef OASIS_RECHECK_565
+    /* A stock takeover can invalidate a DC during the blit. That failure
+     * says nothing about format support. Keep the negotiated format and
+     * skip this picture instead of converting it again under a new owner. */
+    if (painted <= 0 && target->valid && !target->valid(target->context))
+        return 0;
+#endif
     return painted > 0 ? 1 : RGB565_BLIT_REJECTED;
 }
 #endif
