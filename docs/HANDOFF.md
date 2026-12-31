@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 개선형 2회차 설치 준비 중. 복원된 이전 관리자 배치상 표식 이후 19명령 예측. READY.md에 적용 전 근거 기록. 두 번째 후방 검사는 실제 복원 체인 변경 시로 제한했다.
+
 - R13 START 전 만료 후보를 ARM 대기 함수와 대조했다. 다음 시도와 알림이 겹치면 MEDIA 뒤에 이전 VERSION_FAILED가 전달되는 모의 반례가 있어 통합 보류. 기존 양형 파일 유지.
 
 - R13 cycle2 install-prepared 계속 진행 중. astra92/a011-r13-enhanced-cycle2-install-prepared.out·err 및 astra88/A011-R13-enhanced-cycle2/install-prepared/progress.jsonl 확인. 기존 시험 52개 로그 압축 검산 완료.

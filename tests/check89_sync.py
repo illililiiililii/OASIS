@@ -72,6 +72,8 @@ A011_MATCH={'MatchedA011'+rev+label+'26':(prefix+profile,'original','26','path')
             for rev,prefix in A011_SCENARIOS
             for label,profile in (('Base','base'),('Enhanced','enhanced'),
                                   ('BaseUndo','base-undo'),('EnhancedUndo','enhanced-undo'))}
+A011_REPEAT_REAR='MatchedA011R13EnhancedUndoRepeat26'
+A011_MATCH[A011_REPEAT_REAR]=('a011r13-enhanced-repeat-undo','original','26','path')
 MATCH96.update(A011_MATCH)
 PROFILES.update(MATCH96)
 

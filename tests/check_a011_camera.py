@@ -4,7 +4,7 @@ from hashlib import sha256
 import json
 import sys
 
-from check89_sync import A011_MATCH
+from check89_sync import A011_MATCH,A011_REPEAT_REAR
 from check_a011_pair import folder,read,app_files,TARGET,MEDIA95,NOTICES,R2,R3,R4,R5,R6,R7,R8,R9,R10,R11,R12,R13
 from check_a011_cycle import (HOME,VERSION,ORDER,SEED,check,record,validate,observe,lab,
                               commands,selection)
@@ -46,12 +46,34 @@ def enhanced_media(version=VERSION):
     return data
 
 
+def changed_return(first,cold):
+    from check_a011_lineage import R13_RETURN
+    if (not __debug__ or first['receipt']!=R13_RETURN or
+            cold['app_count']!=119 or cold['raw']['differing'] or
+            cold['marker'] is not None or not cold['cold_menu'] or
+            cold['overlay_sectors'][:2]!=[0,0]):
+        raise ValueError('verified restored R13 APP and map required')
+    if cold['media']['runs']==first['media']['runs']:
+        raise ValueError('same RBMedia chain, no new placement hypothesis')
+
+
+def repeat_ready():
+    """Refuse a duplicate layout or incomplete cycle before making the trial folder."""
+    from check_a011_lineage import read_receipt,verify_origin,audit_start
+    dest,_,proof,_=audit_start('enhanced',R13,'cycle2')
+    row,_=read_receipt(dest,'restore-cold','enhanced',R13)
+    verify_origin(row,proof)
+    changed_return(proof,row['restore-cold'])
+
+
 def installed(name):
     version=revision(name)
     profile=name.split('-')[1]
     restored=name.endswith('-undo')
     end='restore-cold' if restored else 'install-cold'
-    dest=HOME/f'{version}-{profile}-cycle1'
+    repeat=name==A011_MATCH[A011_REPEAT_REAR][0]
+    cycle='cycle2' if repeat else 'cycle1'
+    dest=HOME/f'{version}-{profile}-{cycle}'
     receipt=dest/(end+'.json')
     if not receipt.is_file() or receipt.resolve(strict=True)!=receipt:
         raise ValueError('normal menu cold phase is not verified')
@@ -71,6 +93,13 @@ def installed(name):
     assert seed['settings']==18 and seed['marker'] is None
     report=dict(version=version,profile=profile,physical=False,seed=seed,
                 pins=item['pins'],rollback_pins=item['rollback_pins'])
+    if repeat:
+        from check_a011_cycle import first_return
+        from check_a011_lineage import R13_RETURN
+        assert version==R13 and profile=='enhanced' and restored
+        report['first_return']=first_return(HOME/f'{version}-{profile}-cycle1',
+            json.loads(replay.read_bytes()),journals,report.copy(),stock,target,prior)
+        assert report['first_return']['receipt']==R13_RETURN
     for phase in ORDER[:ORDER.index(end)+1]:
         path=dest/phase/'writes.bin'
         saved=dest/(phase+'.json')
@@ -83,6 +112,9 @@ def installed(name):
     assert cold['cold_menu'] and cold['marker'] is None and cold['overlay_sectors'][0]==0
     assert cold['app_count']==len(actual) and cold['raw']==applied['raw']
     assert cold['media']['runs']==applied['media']['runs']
+    if repeat:
+        assert len(journals)==13
+        changed_return(report['first_return'],cold)
     return journals,actual
 
 

@@ -59,6 +59,7 @@ class CameraInputs(unittest.TestCase):
         from check96_acquisition import DOC
         expected={f'MatchedA011R{rev}{profile}{suffix}26'
                   for rev in range(1,14) for profile in ('Base','Enhanced') for suffix in ('','Undo')}
+        expected.add('MatchedA011R13EnhancedUndoRepeat26')
         self.assertEqual(set(r1.A011_MATCH),expected)
         for key,(name,*_) in r1.A011_MATCH.items():
             with self.subTest(key=key):
@@ -89,6 +90,28 @@ class CameraInputs(unittest.TestCase):
         for name in (None,'a011r9-enhanced','a011r11-base','a011r11-enhanced-undo','a011r12-base','a011r12-enhanced-undo','a011r13-base','a011r13-enhanced-undo'):
             with self.assertRaises(ValueError):
                 pin(new,name)
+
+    def test_repeat_only_uses_changed_restored_chain(self):
+        from check_a011_lineage import R13_RETURN
+        p='a011r13-enhanced-repeat-undo'
+        self.assertEqual(r1.A011_MATCH[r1.A011_REPEAT_REAR],(p,'original','26','path'))
+        with TemporaryDirectory() as tmp,patch.object(r1,'HOME',Path(tmp)):
+            first=Path(tmp)/'A011-R13-enhanced-cycle1'
+            first.mkdir()
+            (first/'restore-cold.json').write_text('{}')
+            with self.assertRaisesRegex(ValueError,'cold phase'):
+                chain(p)
+        proof=dict(receipt=R13_RETURN,media=dict(runs=[[1,2],[4,3]]))
+        cold=dict(app_count=119,raw=dict(differing=0),marker=None,cold_menu=True,
+                  overlay_sectors=[0,0,1],media=dict(runs=[[4,3],[1,2]]))
+        r1.changed_return(proof,cold)
+        for change in (dict(media=proof['media']),dict(marker='01'),dict(app_count=125),
+                       dict(raw=dict(differing=1)),dict(cold_menu=False),
+                       dict(overlay_sectors=[]),dict(overlay_sectors=[1,0]),dict(overlay_sectors=[0,1])):
+            with self.assertRaises(ValueError):
+                r1.changed_return(proof,cold|change)
+        with self.assertRaises(ValueError):
+            r1.changed_return(dict(proof,receipt='0'*64),cold)
 
     def test_two_digit_revision_does_not_match_r1(self):
         from check89_live import A011_ENHANCED

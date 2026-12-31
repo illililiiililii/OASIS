@@ -28,6 +28,9 @@ def boot(key):
     dest=Path(__file__).resolve().parents[2]/'Workspace/astra92'/('rear96'+key)
     if dest.resolve()!=dest or dest.exists():
         raise ValueError('fresh folder required')
+    if key==scenarios.A011_REPEAT_REAR:
+        from check_a011_camera import repeat_ready
+        repeat_ready()
     dest.mkdir()
     frames=[]
     edges=[]
