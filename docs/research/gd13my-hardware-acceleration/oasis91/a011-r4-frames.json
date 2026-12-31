@@ -1,0 +1,191 @@
+{
+  "versions": [
+    "A011-R3",
+    "A011-R4"
+  ],
+  "source": [
+    "422cf4ee8ff16e1779b58dac86cc76e0f4ed1bf089867665ee7a1775258b6d43",
+    "d84b8d1fb109697ffd135f1dc0935ffd6ec27e2701f57600c85832916773fbbf",
+    "22a89884d940967fcec4b32163944d8c6223610dd06cae027dd726a105290994",
+    "d1c89e5e3c8e381adf824097d6405e9a3a9855aee6b7d5a2033b076a38b1d29a",
+    "6ca6728462aeb4816a3037398a3c0b01713c7ce4634747eceef34e49518d80f9",
+    "184f7c46561790744265d0aa7aa4c955df26b712cf51b015798046072f4c63ba",
+    "98c8a0c79b5d4c877a786a9d8780975faad0a61c1046d74022288baaa95618dd",
+    "589a71c7f1dc0723793729c290213ad5b41a6b2446f166603793e752919f402d",
+    "eeefc422f659df6ead72abb3ba38f284fcc815b564554408aa9e054226805451",
+    "427d62b52d744d0fba3c33db8c78a0d4dc91d5157c1b25d8c9f8314a2c3911df",
+    "56bc6c33904725c1b59769e3637daa4f9c482e2acf98eaa26a52fef8cfa15a97",
+    "8433db7e64fe73865575054966ac72c87f377098237db560239e8b4bd5ce7fc8"
+  ],
+  "identical": true,
+  "release": false,
+  "physical": false,
+  "installed": false,
+  "identity": "temporary laboratory",
+  "route": "session choice and AA WaveOut lease only",
+  "imports": 54,
+  "sw": {
+    "matched": true,
+    "missing": [],
+    "providers": 2,
+    "required": 9
+  },
+  "sizes": {
+    "i30usb.dll": 252416,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 32256
+  },
+  "controls": 10,
+  "usb_cases": [
+    "adb-first",
+    "audio-only",
+    "extra-endpoints",
+    "malformed-endpoint",
+    "malformed-interface",
+    "missing-bulk",
+    "not-armed",
+    "pid-2d04",
+    "pid-2d05",
+    "read-timeout",
+    "reserved-endpoint",
+    "second-pipe-fails",
+    "storage",
+    "switch",
+    "timeout",
+    "unrelated-vendor",
+    "unsupported",
+    "version",
+    "version-disconnect",
+    "version-old-minor",
+    "version-options",
+    "version-overlength",
+    "version-short",
+    "version-status",
+    "version-unsupported",
+    "wrong-interface"
+  ],
+  "session": {
+    "same_decoder": {
+      "reference": "05aeb401263fac2bb639cd1502ceccf2bcc1b2fc199de7b12d9c18396f0365c9",
+      "decoder": "d4f1b7dd2a3da3f1e7dcb0ccc51f31702c356ea75e6ea1fa4785978a17754483",
+      "match": true,
+      "paths": {
+        "guide_restart": {
+          "video": 12,
+          "acks": 12,
+          "worker_closed": true,
+          "outcome": "mixed, carry, restart: three exact blocks",
+          "route": [
+            "OASIS.61.Service",
+            "OASIS.96.MusicUSB",
+            "OASIS.77.Monitor",
+            "OASIS.77.Wave",
+            "OASIS.61.SW"
+          ],
+          "different_frames": 12,
+          "accepted": 3,
+          "pcm_sha256": [
+            "f77032ebdd9743c80cd0a97828bf35c04115dde3699672968cc786353e1e3bd4",
+            "fa8eb75c8218fffab66c3626052370ccdf2175842b0213440db88be918c37b80",
+            "f6c9f5c683fb0edb9f5bd4aa98a9c66c51fd54c52f26ce70779a2ed55a747e13"
+          ],
+          "frames_sha256": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad"
+        },
+        "late": {
+          "video": 12,
+          "acks": 12,
+          "worker_closed": true,
+          "outcome": "overload, no early credits, video and shutdown intact",
+          "route": [
+            "OASIS.61.Service",
+            "OASIS.96.MusicUSB",
+            "OASIS.77.Monitor",
+            "OASIS.77.Wave",
+            "OASIS.61.SW"
+          ],
+          "different_frames": 12,
+          "accepted": 3,
+          "pcm_sha256": [
+            "f77032ebdd9743c80cd0a97828bf35c04115dde3699672968cc786353e1e3bd4",
+            "fa8eb75c8218fffab66c3626052370ccdf2175842b0213440db88be918c37b80",
+            "f6c9f5c683fb0edb9f5bd4aa98a9c66c51fd54c52f26ce70779a2ed55a747e13"
+          ],
+          "frames_sha256": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad"
+        },
+        "resume": {
+          "video": 12,
+          "acks": 12,
+          "worker_closed": true,
+          "outcome": "same session recovered, stale echo ignored, fresh PCM",
+          "route": [
+            "OASIS.61.Service",
+            "OASIS.96.MusicUSB",
+            "OASIS.77.Monitor",
+            "OASIS.77.Wave",
+            "OASIS.61.SW",
+            "OASIS.77.Wave"
+          ],
+          "different_frames": 12,
+          "accepted": 4,
+          "pcm_sha256": [
+            "f77032ebdd9743c80cd0a97828bf35c04115dde3699672968cc786353e1e3bd4",
+            "fa8eb75c8218fffab66c3626052370ccdf2175842b0213440db88be918c37b80",
+            "f6c9f5c683fb0edb9f5bd4aa98a9c66c51fd54c52f26ce70779a2ed55a747e13",
+            "f6c9f5c683fb0edb9f5bd4aa98a9c66c51fd54c52f26ce70779a2ed55a747e13"
+          ],
+          "frames_sha256": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad"
+        }
+      },
+      "resources": [
+        [
+          {
+            "image": 883200,
+            "static": 897024,
+            "high": 786432
+          },
+          {
+            "image": 883200,
+            "static": 897024,
+            "high": 786432
+          },
+          {
+            "image": 883200,
+            "static": 897024,
+            "high": 786432
+          }
+        ],
+        [
+          {
+            "image": 904704,
+            "static": 917504,
+            "high": 786432
+          },
+          {
+            "image": 904704,
+            "static": 917504,
+            "high": 786432
+          },
+          {
+            "image": 904704,
+            "static": 917504,
+            "high": 786432
+          }
+        ]
+      ]
+    },
+    "screen": [
+      "c74e97d309485716b3cf9398492affb3bcd3e26d03364676eec08bb95682677b",
+      "87ffdc159dcabf6b4d8a33c26c8d98d2cddde8b0b64713da059dc1c516a1993c",
+      "ef2cdc2f104d6f7bf1c63d464681ff93cf3a336eda4589115f8203aab26e84a5",
+      "b994848b3557d5fc1aa2902e1a33a0fb089fda72a500f0750d37cc58b47d05ad",
+      "ecbfa1d23d64327a493d3ee7aa53e855607b594c87296554e179a25a4459a8c8",
+      "2deba885bc2dcfb28d575303a3906784121739be0095debfb69ffc06f42d0226",
+      "7ba95e2c13d028ec8339961bf26c4c4550b40d9af17805568885a45d5a9083ec",
+      "0bb601aa1461f07bbabdf3ef2e711db46c68324164c9ba28b70631aafa68671c",
+      "1383250b63627568c2ef0043041ed837a06721977c07ec50b59c3c89b4a486c5",
+      "ef43ede8dc7d005c22c037d9c7a53e18871b6002c58295ba451300991d6ba370",
+      "e68ad4be0ab0e23e3af1035b2fb940ce8eda938ab6822f4d37582d620e5354b3",
+      "82224510ca4f132b79f049ed3ce5833ac153de436886570c4814a0829b931029"
+    ]
+  }
+}

@@ -1,5 +1,7 @@
 # 다음 작업
 
+- a011-r1-enhanced-undo-rear-audit.out에서 첫 8쌍과 전경 시간 판독. 후방 시험 자체는 종료. R4 개선형을 정상 메뉴로 설치해 settings 23단계 확인 예정.
+
 - R1 복원 후방 종료·검산 뒤 다음 대상은 check_a011_cycle enhanced install-prepared A011-R4. R3 통합본을 대신하며 기존 R1~R3 자료는 보존한다.
 
 - R4 빌드 a011-r4-pair 및 회귀 a011-r4-handoff1, R1 복원 후방 a011-r1-enhanced-undo-rear의 종료와 증거 확인 후 다음 가상 CE 진행. 실물 작업 없음.

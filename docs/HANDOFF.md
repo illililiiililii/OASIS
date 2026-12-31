@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R3 및 R4의 같은 H.264 입력 비교에서 ARM RGB565 전체 144회 일치. [AUDIO.md](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 이전 서로 다른 실행의 CRC열 차이도 보존했다.
+
 - 11시 23분 · [A011-R4 양형 빌드와 네 패키지 재검산](research/gd13my-hardware-acceleration/oasis91/READY.md). 12번 상태 50시점 검사. R1 복원 후방 관측 중.
 
 - 11시 19분 · [포커스 재승인 전 USB 안내로 인한 연결 종료 수정](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). ARM 모의 상대에서 영상 ACK 4→12. 실제 안내 자체는 폐기하며 새 권한·시작이 필요하다.
