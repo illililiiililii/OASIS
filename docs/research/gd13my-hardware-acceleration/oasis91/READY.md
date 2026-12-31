@@ -352,3 +352,10 @@ A011-R1-enhanced-cycle1/restore-prepared.json SHA256 99b2a3ff07454a30c55ad575dbe
 ### 19시 00분 · R8 개선형 정상 메뉴 설치 준비 완료
 
 - install-prepared 영수증과 A011-R8 양쪽 목록, 쓰기 파일 5,179,608바이트의 SHA256을 독립 검산했다. 1f552c7cfb5f80cdcb084492ccfbfb295f1e0666b54766861f6fe165ac0bec27. APP 119개, 표식 01, 설정 18개 중 GPS 로그만 변경. 19시 00분 13초 같은 이력에서 check_a011_cycle enhanced install-applied A011-R8 cycle1 시작. astra92/a011-r8-enhanced-install-applied.out 및 .err, astra88/A011-R8-enhanced-cycle1/install-applied.json 대조 필수. R9 판정으로 옮기지 않는다.
+
+### 19시 16분 · R8 개선형 정상 메뉴 적용 및 콜드부팅 확인
+
+- [R8 cycle1 설치 검산](a011-r8-enhanced-install.json). 동일 이력의 준비·적용·콜드 3단계 영수증, 설치·복원 핀, 독립 쓰기 파일의 SHA256과 파일 단일 연결을 대조했다. APP 119→125→125개. 세 단계에서 설정 18개 중 변경은 /drfish/ergpsres.log만 확인했다.
+- 10,123번째 쓰기에서 설치 표식이 삭제된 뒤 10,144번째까지 21개 요청이 뒤따랐다. 이전 관리 프로그램과 백업 체인이 같았다. 표식 소멸만으로 쓰기가 끝났다고 판단하지 않는다. 적용 후와 콜드부팅의 실제 파일·FAT 비교 결과 일치, RBMedia 5구간, 여유 72,247클러스터. 콜드부팅에서 APP 추가 쓰기 0섹터, 별도 영역 879섹터.
+- 가상 CE 800×480 메뉴에서 내비설정·시스템정보·Android Auto 항목을 육안 확인했다. 로컬 astra88/A011-R8-enhanced-cycle1/install-cold/oem.png. 이 화면으로 실폰 연결이나 첫 홈 완성을 판정하지 않는다. 복원 전이며 R9 통과 근거로 쓰지 않는다.
+- 19시 16분 53초 0~3번 CPU에서 check_a011_controls --r8, 2154 단독 시험 시작. astra92/a011-r8-enhanced-controls-2154.out 및 .err, mtls89renderFooter174x2154 확인. 시험 종료·증거 검산 후 동일 코어 check_a011_tuner --r8 2155. 중복 시험 금지. 다음으로 개선형 후방·정상 복원·복원 후 후방, 최신 양형과 별도로 관리한다.
