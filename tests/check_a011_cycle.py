@@ -2,7 +2,7 @@
 import json
 import sys
 
-from check_a011_pair import folder, HOME, VERSION, PROFILES, selection
+from check_a011_pair import folder, HOME, VERSION, PROFILES, selection, OWNED
 from check_a011_readback import record,check,REVISIONS
 from check89_minimal import commands
 from check87_cycle import SEED, setup, observe, lab
@@ -13,6 +13,22 @@ from check89_early import audit_applied
 from gates46_return import ROOT as EXISTING
 from gates46_resume import read_disk
 from av9_inventory import snapshot
+
+
+def verify_release(path,proof,trace):
+    """Require the pre-write observer and the independent MMC replay to agree."""
+    if not __debug__ or path.resolve(strict=True)!=path or path.name!='release.json':
+        raise ValueError('original virtual restore observer receipt required')
+    if proof.get('trace')!=trace or set(proof)!={'trace','events','until'}:
+        raise ValueError('wrong restore trace')
+    expected={k:proof[k] for k in ('events','until')}
+    events=proof['events']
+    if (set(events)!=OWNED or sum(v['clusters'] for v in events.values())!=5716 or
+            proof['until']!=max(max(v['fat1'],v['fat2']) for v in events.values())):
+        raise ValueError('incomplete A011 release')
+    live=json.loads(path.read_bytes())
+    if json.dumps(live,sort_keys=True)!=json.dumps(expected,sort_keys=True):
+        raise ValueError('live release disagrees with independent replay')
 
 
 def validate(run,action,js,stock,target,prior):
@@ -31,6 +47,7 @@ def validate(run,action,js,stock,target,prior):
         got['tail']=analyze(js,trace)
         if side=='restore':
             got['release']=audit_applied(js,target,trace)
+            verify_release(run/action/'release.json',got['release'],trace)
     return json.loads(json.dumps(got))
 
 

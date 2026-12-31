@@ -1,0 +1,44 @@
+"""No media. A recorded event sequence is used only for test data shape."""
+from copy import deepcopy
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from check_a011_cycle import verify_release
+
+
+class Release(unittest.TestCase):
+    def test_only_matching_complete_receipt(self):
+        src=Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-acceleration'
+        sample=json.loads((src/'oasis89/release-enhanced.json').read_bytes())
+        trace=sample['trace']
+        # Synthetic counts. No claim that these are actual A011 writes.
+        events=sample['events']
+        first=next(iter(events))
+        events[first]['clusters']+=5716-sum(x['clusters'] for x in events.values())
+        good=dict(until=sample['until'],events=events)
+        with TemporaryDirectory() as root:
+            path=Path(root).resolve()/'release.json'
+            def put(doc):
+                path.write_text(json.dumps(doc,sort_keys=True),encoding='ascii')
+            put(good)
+            verify_release(path,sample,trace)
+            with self.assertRaisesRegex(ValueError,'trace'):
+                verify_release(path,sample,'0'*64)
+            for field in ('fat1','fat2','delete','clusters'):
+                bad=deepcopy(good)
+                bad['events'][first][field]+=1
+                put(bad)
+                with self.subTest(field=field),self.assertRaisesRegex(ValueError,'disagrees'):
+                    verify_release(path,sample,trace)
+            for bad in (dict(good,until=good['until']-1),dict(good,events={})):
+                put(bad)
+                with self.assertRaisesRegex(ValueError,'incomplete'):
+                    verify_release(path,dict(bad,trace=trace),trace)
+            with self.assertRaises(FileNotFoundError):
+                verify_release(path.parent/'missing.json',sample,trace)
+
+
+if __name__=='__main__':
+    unittest.main()
