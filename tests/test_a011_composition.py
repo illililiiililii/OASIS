@@ -39,8 +39,21 @@ class Composition(unittest.TestCase):
             kit.prepare(work)
         self.assertEqual(self.state(work),self.state(control))
 
+    def test_exact_last_window_composition(self):
+        from check_a011_late_touch import place_pump
+        work=self.tree()
+        control=self.tree()
+        with patch.object(ce,'ROOT',control):
+            select(place_pump(guard(lambda:None),before=True,limited=True,last_window=True))()
+        kit.prepare(work,r8=True)
+        self.assertEqual(self.state(work),self.state(control))
+        with self.assertRaises(ValueError):
+            kit.last_window(self.state(work)[kit.UNIT])
+
     def test_partial_profiles_never_start(self):
         from check188_worker import _build
+        with self.assertRaisesRegex(ValueError,"complete"):
+            _build({},True,True,True,True,False,None,handoff=True,r8=True)
         for index in range(6):
             options=[True,True,True,True,False,True]
             options[index]=not options[index]

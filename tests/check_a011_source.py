@@ -54,28 +54,39 @@ def installed_r4(profile):
 
 
 def installed_r7(profile,*,exercise=None):
-    """Isolated RAM receiver only. The actual display must match the R7 installation."""
+    from check_a011_pair import R7
+    return _installed(profile,R7,exercise)
+
+
+def installed_r8(profile,*,exercise=None):
+    from check_a011_pair import R8
+    return _installed(profile,R8,exercise)
+
+
+def _installed(profile,version,exercise):
+    """Isolated RAM receiver. Match the actual composition and display to this revision."""
     from check194_extent import checked_receiver,checked_image
     from check188_worker import _build,certificates
-    from check_a011_pair import verify_handoff,R7
+    from check_a011_pair import verify_handoff,R7,R8
     from check_a011_readback import record,REVISIONS,DOC
     import json
-    if not __debug__ or profile!='Route205Packet':
-        raise ValueError('R7 split receiver only')
+    if not __debug__ or profile!='Route205Packet' or version not in (R7,R8):
+        raise ValueError('R7 or R8 split receiver only')
     def build(callback):
-        record('enhanced',R7)
-        source=(DOC/'oasis91'/(R7+'.json')).read_bytes().replace(b'\r\n',b'\n')
-        assert sha256(source).hexdigest()==REVISIONS[R7]
+        record('enhanced',version)
+        source=(DOC/'oasis91'/(version+'.json')).read_bytes().replace(b'\r\n',b'\n')
+        assert sha256(source).hexdigest()==REVISIONS[version]
         fixed=json.loads(source)['receiver']
         public,ctx,files=certificates()
         def inspect(path):
-            verify_handoff((path.parent/'i30nav.dll').read_bytes(),R7)
+            verify_handoff((path.parent/'i30nav.dll').read_bytes(),version)
             session=callback(path,files,ctx)
             if exercise is not None:
                 exercise(path,files,ctx)
             return session
-        test=_build(public,True,True,True,True,False,inspect,handoff=True,r7=True)
+        test=_build(public,True,True,True,True,False,inspect,handoff=True,r7=True,r8=version==R8)
         for key in ('composition','sizes','usb_cases','controls','sw','imports','route'):
             assert test[key]==fixed[key],key
         return test
-    return checked_receiver(build,lambda raw:checked_image(raw,252928,208384))
+    geometry=(253440,208896) if version==R8 else (252928,208384)
+    return checked_receiver(build,lambda raw:checked_image(raw,*geometry))

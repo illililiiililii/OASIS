@@ -1,8 +1,8 @@
-"""Exercise the R7 laboratory counterpart before starting the installed CE tests."""
+"""Exercise the R7 or R8 laboratory counterpart before starting the installed CE tests."""
 import json
 import sys
 from unittest.mock import patch
-from check_a011_source import installed_r7
+from check_a011_source import installed_r7,installed_r8
 from check_a011_handoff import reference
 from check_a011_lease import suite
 from check_a011_preempt import exercise
@@ -10,7 +10,7 @@ from check205_arm import checked
 from check188_worker import emu
 
 
-def review():
+def review(*,r8=False):
     if not __debug__:raise ValueError('enabled checks required')
     observed={}
     timed=emu.NativeUsbStress.SendMessageTimeout
@@ -29,13 +29,14 @@ def review():
                         route_frames=sum(x['video_ack'] for x in routes['paths']),
                         display_frames=sum(x['acks'] for x in display['cases'].values()),
                         bytes_during_rear=display['cases']['rear-reject']['bytes_during_rear'])
-    with installed_r7('Route205Packet',exercise=probe) as (_,files,raw):
-        assert len(raw)==252928 and observed['samples']==52
+    selected=installed_r8 if r8 else installed_r7
+    with selected('Route205Packet',exercise=probe) as (_,files,raw):
+        assert len(raw)==(253440 if r8 else 252928) and observed['samples']==52
     assert not files
     return dict(**observed,physical=False,installed=False,speaker_verified=False,
                 window='legacy scalar',checks=['USB 26','preferences 10','display match','route readback'])
 
 
 if __name__=='__main__':
-    if sys.argv[1:]:raise ValueError('no hardware arguments')
-    print(json.dumps(review(),indent=2))
+    if sys.argv[1:] not in ([],['--r8']):raise ValueError('no hardware arguments')
+    print(json.dumps(review(r8=bool(sys.argv[1:])),indent=2))

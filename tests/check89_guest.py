@@ -409,12 +409,12 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     tuner_a011=False
     if menu_a011:
         from check111_controls import Controls,TAGS
-        from check_a011_controls import TRIALS,R4,R7,receipts,overlay as installed_overlay
+        from check_a011_controls import TRIALS,R4,R7,R8,receipts,overlay as installed_overlay
         from check178_dmb import Notice,TAG as tuner_prefix
         versions=[v for v,(_,panel,tuner) in TRIALS.items()
                   if tag in (TAGS[64]+panel,tuner_prefix+tuner)]
         if len(versions)!=1:
-            raise ValueError('isolated R4, R6 or R7 menu trial required')
+            raise ValueError('isolated R4, R6, R7 or R8 menu trial required')
         version,=versions
         PROFILE,NUMBER,TUNER=TRIALS[version]
         tuner_a011=tag==tuner_prefix+TUNER and guest is Notice
@@ -423,13 +423,13 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                 preferences166 is not None or not (tuner_a011 or panel_a011) or
                 renderer!=64 or not route170 or rotations172 or copy173 or
                 kind!='retire' or sample!='stages' or not home or art is not None):
-            raise ValueError('isolated R4, R6 or R7 enhanced controls only')
+            raise ValueError('isolated R4, R6, R7 or R8 enhanced controls only')
         receipts(version)
     elif tag.startswith(('mtls89renderTuner137','mtls89renderFooter174x')):
         from check_a011_controls import PANELS,TUNERS
         if (tag.removeprefix('mtls89renderTuner137') in TUNERS or
                 tag.removeprefix('mtls89renderFooter174x') in PANELS):
-            raise ValueError('reserved R4, R6 or R7 installed trial tag')
+            raise ValueError('reserved R4, R6, R7 or R8 installed trial tag')
     if voice199 is not None:
         from check199_profile import ExternalHome,Prompt,tag_for,confirm as confirm199
         if (guest is not ExternalHome or worker194 or not route170 or renderer!=64 or
@@ -615,6 +615,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     if menu_a011 and version==R4:
         from check_a011_source import installed_r4
         selected=installed_r4
+    elif menu_a011 and version==R8:
+        from check_a011_source import installed_r8
+        selected=installed_r8
     elif menu_a011 and version==R7:
         from check_a011_source import installed_r7
         selected=installed_r7

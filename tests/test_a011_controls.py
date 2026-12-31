@@ -16,6 +16,9 @@ class Menu(unittest.TestCase):
     def test_r7_routes_require_r7_receipt(self):
         self.route(panel.R7,'--r7',('a011r7-enhanced','2144','2145'))
 
+    def test_r8_routes_require_r8_receipt(self):
+        self.route(panel.R8,'--r8',('a011r8-enhanced','2154','2155'))
+
     def route(self,version,option,expected):
         from check178_dmb import Notice,TAG
         profile,controls,tuner=panel.TRIALS[version]
@@ -43,25 +46,33 @@ class Menu(unittest.TestCase):
     def test_r7_cannot_borrow_r6_display_receiver_or_journal(self):
         self.lineage(panel.R6,panel.R7)
 
+    def test_r8_cannot_borrow_r7_bt_receiver_or_journal(self):
+        self.lineage(panel.R7,panel.R8)
+
     def lineage(self,old,new):
         def files(v):
             raw=(panel.folder('enhanced',v)/'installed.json').read_bytes()
             return {k:bytes.fromhex(h) for k,h in json.loads(raw).items()}
         a,b=files(old),files(new)
         display=panel.PREFIX+'i30nav.dll'
-        self.assertNotEqual(a[display],b[display])
+        if new==panel.R8:
+            self.assertEqual(a[display],b[display])
+            self.assertNotEqual(a[panel.BT],b[panel.BT])
+        else:
+            self.assertNotEqual(a[display],b[display])
         proof=dict(version=new,seed=dict(pin='seed'),pins=panel.record('enhanced',new)['pins'])
         js=[(None,'seed')]
         for i,step in enumerate(('install-prepared','install-applied','install-cold')):
             proof[step]=dict(pin=str(i))
             js.append((panel.HOME/(new+'-enhanced-cycle1')/step/'writes.bin',str(i)))
         panel.guard(b,js,proof)
-        if new==panel.R7:
+        if new in (panel.R7,panel.R8):
             self.assertNotEqual(a[panel.DRIVER],b[panel.DRIVER])
             with self.assertRaises(AssertionError):
                 panel.guard(b|{panel.DRIVER:a[panel.DRIVER]},js,proof)
+        copied=panel.BT if new==panel.R8 else display
         with self.assertRaises(AssertionError):
-            panel.guard(b|{display:a[display]},js,proof)
+            panel.guard(b|{copied:a[copied]},js,proof)
         with self.assertRaises(AssertionError):
             panel.guard(b,js[:1]+[(Path(str(p).replace(new,old)),h) for p,h in js[1:]],proof)
         with self.assertRaises(AssertionError):

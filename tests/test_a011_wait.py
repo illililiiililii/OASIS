@@ -16,7 +16,8 @@ class Comparison(TestCase):
         raw=(wait.DOC/'a011-r6-camera.json').read_bytes()
         with TemporaryDirectory() as folder,patch.object(wait,'DOC',Path(folder)), \
              patch.object(wait,'inspect',side_effect=AssertionError('too early')) as check:
-            for name,rev,undo in (('a011-r7-camera','r7',False),('a011-r7-undo-camera','r7',True),
+            for name,rev,undo in (('a011-r8-camera','r8',False),('a011-r8-undo-camera','r8',True),
+                                  ('a011-r7-camera','r7',False),('a011-r7-undo-camera','r7',True),
                                   ('a011-r6-undo-camera','r6',True)):
                 path=Path(folder)/(name+'.json')
                 with self.assertRaises(FileNotFoundError):

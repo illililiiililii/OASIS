@@ -1,0 +1,72 @@
+{
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "profiles": {
+    "base": {
+      "owned_clusters": 5720,
+      "stages": {
+        "install": {
+          "peak": 326402,
+          "margin": 1276
+        },
+        "before_release": {
+          "peak": 326392,
+          "margin": 1286
+        },
+        "no_release": {
+          "peak": 329117,
+          "margin": -1439
+        },
+        "conditional_restore": {
+          "peak": 323397,
+          "margin": 4281
+        }
+      },
+      "bytes": [
+        2408,
+        7475510
+      ]
+    },
+    "enhanced": {
+      "owned_clusters": 5720,
+      "stages": {
+        "install": {
+          "peak": 323427,
+          "margin": 4251
+        },
+        "before_release": {
+          "peak": 321939,
+          "margin": 5739
+        },
+        "no_release": {
+          "peak": 329123,
+          "margin": -1445
+        },
+        "conditional_restore": {
+          "peak": 323403,
+          "margin": 4275
+        }
+      },
+      "bytes": [
+        2920,
+        14313941
+      ]
+    }
+  },
+  "sources": {
+    "ce_aa_projection.c": "103f277fbc09375b3d748da22f7241aa1506f61a1b64959cafc0abfb8d47c411",
+    "ce_aa_native_display.cpp": "aed6af38df9d95bfeb214b424e85a2552c9245f032c9a1674c86b55bffe4db59",
+    "ce_aa_video.c": "a9c58d65ebfbe1e572f646ae6833af6ce02cee33cb4d99417bb3203836ba0279"
+  },
+  "sizes": {
+    "i30usb.dll": 253440,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 33280
+  },
+  "modules": {
+    "i30aa.exe": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f",
+    "i30nav.dll": "fb9b5fc7c1ae5cd306b79e9f13634c75ab46cd9fa1310273ed79baac9f6b2560",
+    "i30usb.dll": "b8158d74ed8cb2cc7d4782a762c91090ce632441e742b41bdfe495b6ca05d7b9"
+  }
+}
