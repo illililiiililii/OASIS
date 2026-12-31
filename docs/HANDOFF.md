@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 10시 54분 KST · [13번 후석 취침 원위치 보존 ARM 검사](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 차량 신호 송신 없음. R3는 기존 설정 화면만 유지. R1 개선형 복원 준비 계속.
+
 - 10시 51분 KST · [A011-R3 양형 PC 통합 및 대응 복원본 검산](research/gd13my-hardware-acceleration/oasis91/READY.md). R1 가상 복원 준비 유지.
 
 - 10시 48분 KST · [안내 CLOSE 후 음악 재요청 시 불필요한 장치 재점유 수정](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R1 가상 복원 준비를 유지하고 R3 양형 빌드 작업 진행.

@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R1 restore-prepared 진행 및 영수증부터 확인. 12·3번은 R3 설치 후 실제 조작과 실폰 출력 확인 필요. 13번은 미디어 전용 분리와 방향 및 경고음 보존 실증 전까지 출력 제어 금지.
+
 - R1 개선형 복원 준비 영수증과 정상 종료를 확인한 뒤 restore-applied, restore-cold 및 MatchedA011R1EnhancedUndo26으로 진행. 이후 통합 시험은 R3 양형으로 직행. R3는 check_a011_cycle enhanced install-prepared A011-R3 등 버전 필수.
 
 - astra92/a011-r3-pair 출력과 R3 양형 패키지부터 확인해 재검산하고 R1 복원 준비 프로세스와 영수증 확인. 복원 준비 중복 실행 금지.
