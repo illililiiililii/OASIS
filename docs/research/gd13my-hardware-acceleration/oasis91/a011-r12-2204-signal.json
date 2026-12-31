@@ -1,0 +1,107 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "speaker_verified": false,
+  "ticks_per_second": 32768,
+  "cases": [
+    {
+      "trial": "2194",
+      "receipt": "bba0ca9c7cbda89b271c8414979fd5e12fa4c70d41e50ee167115c7d51a994e0",
+      "decode_tick": 1733,
+      "first_active_write": 4284,
+      "driver_signal": {
+        "first_offset": 68608,
+        "matched": [
+          [
+            2,
+            0.954,
+            null
+          ],
+          [
+            237,
+            0.9936,
+            null
+          ],
+          [
+            472,
+            0.8821,
+            null
+          ],
+          [
+            707,
+            0.6851,
+            null
+          ]
+        ],
+        "zeros_before": 0,
+        "zeros_inside": 0,
+        "zeros_boundary": 0,
+        "zeros_after": 5
+      },
+      "first_mix": 5771,
+      "uncovered_frames": 4096,
+      "transfer_tick": 8792,
+      "offset_in_transfer": 2019,
+      "stop_ticks": [
+        2285
+      ],
+      "zero_frames_per_period": [
+        2121,
+        8259
+      ],
+      "waveout_begin": 2495,
+      "waveout_end": 2534,
+      "writes": 2,
+      "refusals": 0,
+      "first_submission_sha256": "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce"
+    },
+    {
+      "trial": "2204",
+      "receipt": "53adedfdf74823e91d6590b78938a4dba55aba2f7b9ac54e0bb1b1475bbee803",
+      "decode_tick": 1709,
+      "first_active_write": 3008,
+      "driver_signal": {
+        "first_offset": 67584,
+        "matched": [
+          [
+            2,
+            0.954,
+            null
+          ],
+          [
+            237,
+            0.9936,
+            null
+          ],
+          [
+            472,
+            0.8821,
+            null
+          ],
+          [
+            707,
+            0.6851,
+            null
+          ]
+        ],
+        "zeros_before": 0,
+        "zeros_inside": 4,
+        "zeros_boundary": 0,
+        "zeros_after": 0
+      },
+      "first_mix": 4497,
+      "uncovered_frames": 3040,
+      "transfer_tick": 7517,
+      "offset_in_transfer": 2019,
+      "stop_ticks": [],
+      "zero_frames_per_period": [
+        8300
+      ],
+      "waveout_begin": 1800,
+      "waveout_end": 1810,
+      "writes": 2,
+      "refusals": 0,
+      "first_submission_sha256": "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce"
+    }
+  ]
+}

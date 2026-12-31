@@ -1,0 +1,121 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "release": false,
+  "ticks_per_second": 32768,
+  "cases": [
+    {
+      "observed": {
+        "trial": "2194",
+        "closed": "bba0ca9c7cbda89b271c8414979fd5e12fa4c70d41e50ee167115c7d51a994e0",
+        "dma_count": 65,
+        "bytes": 540800,
+        "split": {
+          "peer_send_ms": 0.153,
+          "send_to_ce_ms": 131.592,
+          "ce_to_verified_scan_ms": 814.819,
+          "aac_blocks": 15,
+          "aac_reported_ms": 79,
+          "guide4_to_music_ack_marker_ms": 200.531,
+          "wave_buffers_in_interval": 8
+        },
+        "signal": {
+          "pcm_sha256": "8fc17cc0f4cea8393f68f3e59d03a2b8caac07e1a7a3673f257a48fd61b3d394",
+          "frames": 147155,
+          "peak": 3491,
+          "blocks20": 153,
+          "music": 84,
+          "guide": 8,
+          "coincident": 3,
+          "first": 15,
+          "last": 146,
+          "max_unmarked_ms": 260
+        },
+        "music_ends": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "guide_ends": [
+          2,
+          3
+        ],
+        "simultaneous_ends": [
+          2
+        ],
+        "max_gap_ends": 2,
+        "max_gap_ms": 946.564,
+        "guide_after_stop": 2,
+        "guide_straddles_stop": 1
+      },
+      "guide4_ticks": {
+        "gap": 6571,
+        "until_first_write": 5635,
+        "inside_writes": 2,
+        "submissions": 1,
+        "failures": 0,
+        "dma_events": 4,
+        "to_credit": 934
+      }
+    },
+    {
+      "observed": {
+        "trial": "2204",
+        "closed": "53adedfdf74823e91d6590b78938a4dba55aba2f7b9ac54e0bb1b1475bbee803",
+        "dma_count": 64,
+        "bytes": 532480,
+        "split": {
+          "peer_send_ms": 0.366,
+          "send_to_ce_ms": 131.226,
+          "ce_to_verified_scan_ms": 758.881,
+          "aac_blocks": 13,
+          "aac_reported_ms": 74,
+          "guide4_to_music_ack_marker_ms": 209.503,
+          "wave_buffers_in_interval": 8
+        },
+        "signal": {
+          "pcm_sha256": "51c56ea6c91404c1484ef9a1790938b1f7631eaec9eb7c5b5d45819d942b2bcb",
+          "frames": 144891,
+          "peak": 3484,
+          "blocks20": 150,
+          "music": 87,
+          "guide": 10,
+          "coincident": 4,
+          "first": 15,
+          "last": 143,
+          "max_unmarked_ms": 220
+        },
+        "music_ends": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "guide_ends": [
+          2,
+          3
+        ],
+        "simultaneous_ends": [
+          2,
+          3
+        ],
+        "max_gap_ends": 2,
+        "max_gap_ms": 890.472,
+        "guide_after_stop": 4,
+        "guide_straddles_stop": 0
+      },
+      "guide4_ticks": {
+        "gap": 6865,
+        "until_first_write": 6610,
+        "inside_writes": 5,
+        "submissions": 1,
+        "failures": 0,
+        "dma_events": 4,
+        "to_credit": 250
+      }
+    }
+  ]
+}

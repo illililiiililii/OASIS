@@ -5,21 +5,24 @@ import sys
 from PIL import Image
 
 from check174_route import audit,compare,changes,EXPECTED
-from check_a011_motion import ROOT,TAGS,frames,inspect,R8,R11,R12,TRIALS
+from check_a011_motion import ROOT,TAGS,frames,inspect,R8,R11,R12,DRAINED,TRIALS
 from check_a011_handoff import reference
 
 
 def report():
-    if not __debug__ or sys.argv[1:] not in ([],['--r12']):raise ValueError('fixed menu recordings only')
-    version=R12 if sys.argv[1:] else R11
+    if not __debug__ or sys.argv[1:] not in ([],['--r12'],['--media-head']):raise ValueError('fixed menu recordings only')
+    version={():R11,('--r12',):R12,('--media-head',):DRAINED}[tuple(sys.argv[1:])]
     prior=reference('r8-2154-compare')
     trial=TRIALS[version][1]
     installed,old,control=[ROOT/(TAGS[64]+n) for n in (trial,'2154','1742')]
     original=json.loads((control/'footer174.json').read_bytes())['checked']
     reference_frames=list(frames())
     assert len(reference_frames)==42 and inspect(R8,reference_frames)==prior['motion']
-    if version==R12:
+    if version in (R12,DRAINED):
         assert inspect(R11,reference_frames)==reference('r11-2184-compare')['motion']
+    if version==DRAINED:
+        baseline=reference('r12-2194-compare')
+        assert inspect(R12,reference_frames)==baseline['motion']
     current=inspect(version,reference_frames)
     result=audit(trial,64)
     footer=compare(64,trial)
@@ -36,6 +39,8 @@ def report():
                                                       'output_errors','dropped_source_frames'))
     assert len(result['rgb'])==30
     assert result['rgb'].keys()==original['rgb'].keys()==prior['checks']['rgb'].keys()
+    if version==DRAINED:
+        assert result['rgb']==baseline['checks']['rgb']
     actual={}
     changed={}
     for name,pin in result['rgb'].items():

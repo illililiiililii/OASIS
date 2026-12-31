@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 기본형 install-prepared 정상 종료 후 install-applied → install-cold. 재시작과 별도로 최초 안내 구간에서 WaveOut 호출 전 대기를 조사. ARM 조회 사이 영상 작업 확인은 5조건 무효여서 중단.
+
 - 기본형 cycle1 시작 전 단독 2205 종료 및 자원 확인. 복원 리소스 분할과 첫 읽기 전 FAT 재요청을 순정과 대조한다.
 
 - 후방 전체 감사 정상 종료 시 a011-r12-undo-camera.json 저장. R6 undo는 진단 전용이라 표준 결과 없음. 2204 완료 후 check_a011_head_signal --paired, check_a011_motion --media-head를 4코어로 확인. 이후 2205 단독.
