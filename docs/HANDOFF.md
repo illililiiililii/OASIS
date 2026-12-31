@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 10시 51분 KST · [A011-R3 양형 PC 통합 및 대응 복원본 검산](research/gd13my-hardware-acceleration/oasis91/READY.md). R1 가상 복원 준비 유지.
+
 - 10시 48분 KST · [안내 CLOSE 후 음악 재요청 시 불필요한 장치 재점유 수정](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R1 가상 복원 준비를 유지하고 R3 양형 빌드 작업 진행.
 
 - 10시 37분 KST · [R1 개선형 가상 설치 후 후방](research/gd13my-hardware-acceleration/oasis91/CAMERA.md). 첫 8쌍 통과, 2.376343초와 검정 4장, 지도 복귀. R1 정상 복원 준비 진행 중. Workspace/astra92/a011-r1-enhanced-restore-prepare.out 및 .err, astra88/A011-R1-enhanced-cycle1/restore-prepared.json 확인. 중복 기동 금지.

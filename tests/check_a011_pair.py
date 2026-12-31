@@ -1,4 +1,4 @@
-"""A011-R1/R2, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
+"""A011-R1/R2/R3, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -17,8 +17,11 @@ from oasis91_runtime import interface, SYMBOLS, DYNAMIC, require_sw
 
 VERSION='A011-R1'
 R2='A011-R2'
+R3='A011-R3'
+PREVIOUS={R2:VERSION,R3:R2}
 PROJECTION_PIN={
     VERSION:'0a28809e821c6f72bb8b108573912901f522b2f4831cba107bdc4badcf67a2de',
+    R3:'3983938574c4d5953bff143de7120ace5a7dd844add9df4f8961591fd223e2d4',
     R2:'be5e5f516b5470ac644a81c74ad151a4bb876d1dfbd89f36f4c5e472453f7cc6',
 }
 PREFIX='/application/navi/'
@@ -140,12 +143,12 @@ def build(version=VERSION):
     print('strict receiver',checks['sizes'],file=sys.stderr,flush=True)
     original=read(OEM/'GD13MY',OFFICIAL)
     jobs={p:assemble(p,original,shared) for p in PROFILES}
-    if version==R2:
+    if version in PREVIOUS:
         from check_a011_readback import record as prior_record
         assert checks['sizes']['i30usb.dll']==252416
         for profile,(_,expected,meta) in jobs.items():
-            old=prior_record(profile)
-            prior=folder(profile)/'installed.json'
+            old=prior_record(profile,PREVIOUS[version])
+            prior=folder(profile,PREVIOUS[version])/'installed.json'
             assert prior.resolve(strict=True)==prior and digest(prior)==old['pins'][1]
             previous=json.loads(prior.read_bytes())
             assert previous.keys()==expected.keys()
@@ -162,6 +165,7 @@ def build(version=VERSION):
 
 
 if __name__=='__main__':
-    if sys.argv[1:] not in (['--pc-pair'],['--pc-r2']):
+    choices={'--pc-pair':VERSION,'--pc-r2':R2,'--pc-r3':R3}
+    if len(sys.argv)!=2 or sys.argv[1] not in choices:
         raise ValueError('no user specified output or media')
-    print(json.dumps(build(R2 if sys.argv[1]=='--pc-r2' else VERSION),indent=2))
+    print(json.dumps(build(choices[sys.argv[1]]),indent=2))

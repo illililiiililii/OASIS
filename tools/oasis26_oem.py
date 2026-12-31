@@ -110,7 +110,7 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
              WORK/'astra88/enhanced89firstW':(1988,128,1048576),
              WORK/'astra88/enhanced89slimW':(1760,127,245760)}.get(RUN)
     runs={WORK/f'astra88/{v}-{p}-cycle1':(v,p)
-          for v in ('A011-R1','A011-R2') for p in ('base','enhanced')}
+          for v in ('A011-R1','A011-R2','A011-R3') for p in ('base','enhanced')}
     a011=RUN in runs
     if RUN.name.startswith('A011-') and not a011:
         raise ValueError('unrecognized virtual A011 destination')

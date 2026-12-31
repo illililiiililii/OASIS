@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R1 개선형 복원 준비 영수증과 정상 종료를 확인한 뒤 restore-applied, restore-cold 및 MatchedA011R1EnhancedUndo26으로 진행. 이후 통합 시험은 R3 양형으로 직행. R3는 check_a011_cycle enhanced install-prepared A011-R3 등 버전 필수.
+
 - astra92/a011-r3-pair 출력과 R3 양형 패키지부터 확인해 재검산하고 R1 복원 준비 프로세스와 영수증 확인. 복원 준비 중복 실행 금지.
 
 - R1 개선형 restore-prepared 종료와 정상 영수증을 먼저 확인. 이어 check_a011_cycle enhanced restore-applied A011-R1, 검증 뒤 restore-cold. 복원본의 MatchedA011R1EnhancedUndo26은 별도 단독 CE에서 수행. 최초 설치본 후방 재실행 불필요. R2 및 기본형·조기 후방은 미확인.

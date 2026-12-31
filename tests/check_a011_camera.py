@@ -5,7 +5,7 @@ import json
 import sys
 
 from check89_sync import A011_MATCH
-from check_a011_pair import folder,read,app_files,TARGET,MEDIA95,NOTICES,R2
+from check_a011_pair import folder,read,app_files,TARGET,MEDIA95,NOTICES,R2,R3
 from check_a011_cycle import (HOME,VERSION,ORDER,SEED,check,record,validate,observe,lab,
                               commands,selection)
 
@@ -13,7 +13,7 @@ from check_a011_cycle import (HOME,VERSION,ORDER,SEED,check,record,validate,obse
 def revision(name):
     if not __debug__ or name not in {v[0] for v in A011_MATCH.values()}:
         raise ValueError('checked A011 receipt required')
-    return R2 if name.startswith('a011r2-') else VERSION
+    return {'a011':VERSION,'a011r2':R2,'a011r3':R3}[name.split('-',1)[0]]
 
 
 def enhanced_media(version=VERSION):
