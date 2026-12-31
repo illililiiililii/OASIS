@@ -219,6 +219,9 @@ typedef struct Projection {
     int external91;
 #ifdef OASIS_PC_IDLE191
     int guide_stopped191;
+#ifdef OASIS_PC_RESERVE205
+    int released_idle_guide;
+#endif
 #endif
 #endif
 #ifdef OASIS_EXTERNAL91
@@ -1733,6 +1736,9 @@ static void check_music_start(Projection *video)
 
 static void release_audio(Projection *video)
 {
+#ifdef OASIS_PC_RESERVE205
+    video->released_idle_guide = 0;
+#endif
 #ifdef I30_SHARED_AUDIO
     if (video->usb_audio) {
         /* A phone can already have serialized several music packets
@@ -1874,8 +1880,8 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
      * that idle device. A subsequent guide START opens it under the
      * original foreground and ownership checks. Never synthesize PLAY. */
     const I30TrialChannels *prior=video->shared_audio;
-    const int retained200 = present==1 && request==1U && video->external91 && video->usb_audio &&
-        video->playback && video->audio_focused && !video->audio_output &&
+    const int idle_split = present==1 && video->external91 && video->usb_audio &&
+        video->playback && !video->audio_output &&
         !video->guide_stopped191 && !video->output_preempted &&
         !video->close_pending && !video->goodbye_sent && !video->busy_deadline &&
         video->guidance_state==CONFIGURED && video->audio_state!=STREAMING &&
@@ -1887,6 +1893,19 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
         !prior->audio.output_in_progress && !prior->audio.output_blocked &&
         !prior->audio.queue.active && !prior->audio.queue.used[0] && !prior->audio.queue.used[1] &&
         video->window;
+#ifdef OASIS_PC_RESERVE205
+    /* A phone may explicitly release focus between guide STOP and BT
+     * music. Remember only a clean, already returned guide device. This
+     * is not a grant. Consume the hint on the very next request, and
+     * require a new foreground check both here and at guide START. */
+    const int idle_release = idle_split && request==4U && video->audio_focused &&
+        !video->revoked_inflight && i30_projection_surface()==video->window;
+    const int retained200 = idle_split && request==1U && (video->audio_focused ||
+        (video->released_idle_guide && !video->revoked_inflight));
+    video->released_idle_guide = 0;
+#else
+    const int retained200 = idle_split && request==1U && video->audio_focused;
+#endif
 #else
     const int retained200 = 0;
 #endif
@@ -1920,6 +1939,9 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
             return 0;
 #else
         release_audio(video);
+#endif
+#ifdef OASIS_PC_RESERVE205
+        video->released_idle_guide = idle_release;
 #endif
     }
 #if defined(OASIS_DRAIN_TRIAL) || defined(OASIS_PEER70)
@@ -3670,6 +3692,10 @@ static int guidance_message(Projection *video, unsigned flags, unsigned code,
     uint32_t one = 0, two = 0;
     int present;
     if (length < 2U) return 0;
+#ifdef OASIS_PC_RESERVE205
+    /* A new channel operation invalidates a previous idle hand-off. */
+    video->released_idle_guide = 0;
+#endif
     if ((flags == CONTROL && code == CLOSE) || (!flags && code == STOP)) {
         video->revoked_inflight &= ~2U;
 #ifdef OASIS_PC_IDLE191

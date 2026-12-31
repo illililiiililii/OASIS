@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R1 개선형 콜드부팅 검증과 R2 양형 빌드 분리. 후방은 정상 부팅과 저널을 먼저 확인. 이전 결과 재실행 금지.
+
 - 설치 준비 영수증과 프로세스 종료 확인 후 적용, 콜드부팅, MatchedA011R1Enhanced26 순서. A011 후방 시험 시 기존 check96_rear의 전용 코어 검사 유지.
 
 - 첫 설치 준비 중복 실행 금지. Workspace/astra92/a011-r1-enhanced-prepare.out 및 .err, Workspace/astra88/A011-R1-enhanced-cycle1/install-prepared.json 및 진행 프로세스 확인 후 다음 단계. 최종 설치 가능 판정 전 실물 USB 변경 금지.

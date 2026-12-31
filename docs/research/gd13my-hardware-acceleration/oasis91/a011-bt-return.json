@@ -1,0 +1,520 @@
+{
+  "release": false,
+  "physical": false,
+  "installed": false,
+  "identity": "temporary laboratory",
+  "route": "session choice and AA WaveOut lease only",
+  "imports": 54,
+  "sw": {
+    "matched": true,
+    "missing": [],
+    "providers": 2,
+    "required": 9
+  },
+  "sizes": {
+    "i30usb.dll": 252416,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 32256
+  },
+  "controls": 10,
+  "usb_cases": [
+    "adb-first",
+    "audio-only",
+    "extra-endpoints",
+    "malformed-endpoint",
+    "malformed-interface",
+    "missing-bulk",
+    "not-armed",
+    "pid-2d04",
+    "pid-2d05",
+    "read-timeout",
+    "reserved-endpoint",
+    "second-pipe-fails",
+    "storage",
+    "switch",
+    "timeout",
+    "unrelated-vendor",
+    "unsupported",
+    "version",
+    "version-disconnect",
+    "version-old-minor",
+    "version-options",
+    "version-overlength",
+    "version-short",
+    "version-status",
+    "version-unsupported",
+    "wrong-interface"
+  ],
+  "r1": [
+    {
+      "next_guide": false,
+      "released": true,
+      "granted": true,
+      "observation": [
+        [
+          5,
+          true,
+          16
+        ],
+        [
+          6,
+          true,
+          16
+        ],
+        [
+          7,
+          true,
+          16
+        ],
+        [
+          8,
+          true,
+          16
+        ],
+        [
+          10,
+          true,
+          16
+        ],
+        [
+          11,
+          true,
+          16
+        ]
+      ],
+      "opens": 2,
+      "acks": 1,
+      "exact_pcm_bytes": 3840,
+      "video": 12,
+      "video_ack": 12
+    },
+    {
+      "next_guide": true,
+      "released": true,
+      "granted": true,
+      "observation": [
+        [
+          5,
+          true,
+          16
+        ],
+        [
+          6,
+          true,
+          16
+        ],
+        [
+          7,
+          true,
+          16
+        ],
+        [
+          8,
+          true,
+          16
+        ],
+        [
+          10,
+          false,
+          0
+        ],
+        [
+          11,
+          false,
+          0
+        ]
+      ],
+      "opens": 2,
+      "acks": 2,
+      "exact_pcm_bytes": 7680,
+      "video": 12,
+      "video_ack": 12
+    }
+  ],
+  "r2": {
+    "paths": [
+      {
+        "next_guide": false,
+        "error": null,
+        "loss": 0,
+        "released": true,
+        "granted": true,
+        "observation": [
+          [
+            5,
+            false,
+            0
+          ],
+          [
+            6,
+            false,
+            0
+          ],
+          [
+            7,
+            false,
+            0
+          ],
+          [
+            8,
+            false,
+            0
+          ],
+          [
+            10,
+            false,
+            0
+          ],
+          [
+            11,
+            false,
+            0
+          ]
+        ],
+        "opens": 1,
+        "acks": 1,
+        "exact_pcm_bytes": 3840,
+        "video": 12,
+        "video_ack": 12
+      },
+      {
+        "next_guide": true,
+        "error": null,
+        "loss": 0,
+        "released": true,
+        "granted": true,
+        "observation": [
+          [
+            5,
+            false,
+            0
+          ],
+          [
+            6,
+            false,
+            0
+          ],
+          [
+            7,
+            false,
+            0
+          ],
+          [
+            8,
+            false,
+            0
+          ],
+          [
+            10,
+            false,
+            0
+          ],
+          [
+            11,
+            false,
+            0
+          ]
+        ],
+        "opens": 2,
+        "acks": 2,
+        "exact_pcm_bytes": 7680,
+        "video": 12,
+        "video_ack": 12
+      },
+      {
+        "next_guide": true,
+        "error": "deny",
+        "loss": 1,
+        "released": true,
+        "granted": true,
+        "observation": [
+          [
+            5,
+            false,
+            0
+          ],
+          [
+            6,
+            false,
+            0
+          ],
+          [
+            7,
+            false,
+            0
+          ],
+          [
+            8,
+            false,
+            0
+          ],
+          [
+            10,
+            false,
+            0
+          ],
+          [
+            11,
+            false,
+            0
+          ]
+        ],
+        "opens": 1,
+        "acks": 1,
+        "exact_pcm_bytes": 3840,
+        "video": 12,
+        "video_ack": 12
+      },
+      {
+        "next_guide": true,
+        "error": "rear",
+        "loss": 1,
+        "released": true,
+        "granted": true,
+        "observation": [
+          [
+            5,
+            false,
+            0
+          ],
+          [
+            6,
+            false,
+            0
+          ],
+          [
+            7,
+            false,
+            0
+          ],
+          [
+            8,
+            false,
+            0
+          ],
+          [
+            10,
+            false,
+            0
+          ],
+          [
+            11,
+            false,
+            0
+          ]
+        ],
+        "opens": 2,
+        "acks": 1,
+        "exact_pcm_bytes": 3840,
+        "video": 12,
+        "video_ack": 12
+      }
+    ],
+    "pressure": [
+      {
+        "denied": 0,
+        "losses": [],
+        "accepted": [
+          12,
+          0,
+          7900
+        ],
+        "resets": 1,
+        "refused_by_video_120": 0,
+        "accepted_by_video_120": true,
+        "rejected_acks": 0,
+        "worker_closed": true,
+        "resources_released": true,
+        "video": 180,
+        "video_acks": 180,
+        "guide_acks": 1
+      },
+      {
+        "denied": 99,
+        "losses": [
+          [
+            12,
+            1,
+            0,
+            8900
+          ],
+          [
+            13,
+            9,
+            8,
+            9392
+          ],
+          [
+            14,
+            17,
+            18,
+            9726
+          ],
+          [
+            15,
+            25,
+            28,
+            10059
+          ],
+          [
+            16,
+            33,
+            38,
+            10392
+          ],
+          [
+            17,
+            41,
+            48,
+            10726
+          ],
+          [
+            18,
+            49,
+            58,
+            11059
+          ],
+          [
+            19,
+            57,
+            68,
+            11392
+          ],
+          [
+            20,
+            65,
+            78,
+            11726
+          ],
+          [
+            21,
+            73,
+            88,
+            12059
+          ],
+          [
+            22,
+            81,
+            98,
+            12392
+          ],
+          [
+            23,
+            89,
+            108,
+            12726
+          ],
+          [
+            24,
+            97,
+            118,
+            13059
+          ]
+        ],
+        "accepted": [
+          25,
+          122,
+          13192
+        ],
+        "resets": 14,
+        "refused_by_video_120": 97,
+        "accepted_by_video_120": false,
+        "rejected_acks": 0,
+        "worker_closed": true,
+        "resources_released": true,
+        "video": 180,
+        "video_acks": 180,
+        "guide_acks": 1
+      }
+    ],
+    "regression205": {
+      "allocations": [
+        [
+          4,
+          15972
+        ],
+        [
+          16,
+          62052
+        ]
+      ],
+      "follow200": true,
+      "ownership": {
+        "headers": 16,
+        "playback_bytes": 62052,
+        "wrap": {
+          "size": 2048,
+          "count": 12,
+          "denied_once": false,
+          "all_ack_after_output": true,
+          "video": 42,
+          "bytes": 147456,
+          "blocks": 48,
+          "sha256": "958bce9888b117d3995d602d0e37f57b07cd2f741f79e6a0c2b60d836a10baf6",
+          "last_credit": [
+            23,
+            9892,
+            48
+          ],
+          "last_held": 24,
+          "ownership": [
+            [
+              8,
+              19,
+              19
+            ],
+            [
+              9,
+              19,
+              2
+            ]
+          ]
+        },
+        "tail": {
+          "size": 2048,
+          "count": 12,
+          "denied_once": false,
+          "all_ack_after_output": true,
+          "video": 42,
+          "bytes": 147456,
+          "blocks": 48,
+          "sha256": "958bce9888b117d3995d602d0e37f57b07cd2f741f79e6a0c2b60d836a10baf6",
+          "last_credit": [
+            21,
+            9826,
+            48
+          ],
+          "last_held": 23,
+          "ownership": [
+            [
+              22,
+              48,
+              19
+            ],
+            [
+              23,
+              48,
+              2
+            ]
+          ]
+        },
+        "refuse": {
+          "size": 2048,
+          "count": 12,
+          "denied_once": true,
+          "all_ack_after_output": true,
+          "video": 42,
+          "bytes": 147456,
+          "blocks": 48,
+          "sha256": "958bce9888b117d3995d602d0e37f57b07cd2f741f79e6a0c2b60d836a10baf6",
+          "last_credit": [
+            22,
+            9859,
+            48
+          ],
+          "last_held": 23
+        }
+      }
+    }
+  }
+}
