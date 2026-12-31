@@ -438,6 +438,42 @@ static int retire_budget_at_window_boundaries()
 
 extern "C" int exercise()
 {
+#ifdef CHECK_A011_BURST
+    // Same eight drags as check_a011_burst. Exercise the real producer and
+    // reader independently of the synthetic receiver's IPC timing model.
+    start(false,true);
+    window_state=&state;
+    state.picture_ready=1;
+    refresh(popup,&state);
+    auto read=[](){return uint32_t(window_proc(popup,I30_TOUCH_MESSAGE,I30_TOUCH_READ,0));};
+    if(!window_proc(popup,I30_TOUCH_MESSAGE,I30_TOUCH_ENABLE,0) ||
+       read()!=I30_TOUCH_RESET || read()!=I30_TOUCH_EMPTY)return 151;
+    const unsigned messages[]={wm_lbuttondown,wm_mousemove,wm_mousemove,wm_lbuttonup};
+    const unsigned actions[]={I30_TOUCH_DOWN,I30_TOUCH_MOVE,I30_TOUCH_MOVE,I30_TOUCH_UP};
+    const unsigned dx[]={0,20,45,45};
+    for(unsigned i=0;i<8;++i)for(unsigned j=0;j<4;++j){
+        const unsigned x=40+85*i+dx[j],y=70+40*i;
+        window_proc(popup,messages[j],0,(y<<16)|x);
+    }
+    if(state.touch_count!=32 || state.touch_pressed || state.touch_reset)return 152;
+    for(unsigned i=0;i<8;++i)for(unsigned j=0;j<4;++j){
+        const unsigned value=read();
+        if(I30_TOUCH_ACTION(value)!=actions[j] || I30_TOUCH_X(value)!=40+85*i+dx[j] ||
+           I30_TOUCH_Y(value)!=70+40*i)return 153;
+    }
+    if(read()!=I30_TOUCH_EMPTY || state.touch_count)return 154;
+    // A handoff while pressed must not leak a prior contact to a resumed session.
+    window_proc(popup,wm_lbuttondown,0,(70<<16)|40);
+    if(state.touch_count!=1 || !state.touch_pressed)return 155;
+    if(window_proc(popup,O62_MESSAGE,O62_KEY,1)!=O62_HANDLED || !state.parked62 ||
+       state.touch_count || !state.touch_await_up || read()!=I30_TOUCH_RESET)return 156;
+    if(window_proc(popup,O62_MESSAGE,O62_RESUME,1)!=O62_HANDLED)return 157;
+    if(!window_proc(popup,I30_FIRST_PICTURE_MESSAGE,0,0) || !visible)return 158;
+    window_proc(popup,wm_mousemove,0,(80<<16)|80);
+    window_proc(popup,wm_lbuttonup,0,(80<<16)|80);
+    if(state.touch_count || state.touch_await_up || state.touch_pressed)return 159;
+    return 0;
+#endif
 #ifdef CHECK_A011_MISSING_ROUTE
     // R1-R5 built the map caller but omitted the projection message handler.
     // A valid request reaches DefWindowProc without parking the picture.

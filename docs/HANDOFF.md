@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- [R4·R6 터치 32개와 안내 부하 비교](research/gd13my-hardware-acceleration/oasis91/AUDIO.md) 완료. 전환 중 이전 접촉 반환 차단도 ARM에서 확인.
+
 - [R6 설치 후 검증용 설정 2134·튜너 2135](research/gd13my-hardware-acceleration/oasis91/FEATURES.md) 준비. 기존 R4 및 단독 자료와 구분했다.
 
 - 12시 20분 · [A011-R6 양형 통합](research/gd13my-hardware-acceleration/oasis91/READY.md). R4 설치본에서 발견한 AA → 지도 전환 처리 누락을 빌드에서 수정. R4 시험 2114의 기존 종료 한도 유지.

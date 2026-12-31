@@ -652,7 +652,7 @@ class AudioPreemption(unittest.TestCase):
                '-DOASIS_RECHECK55','-DOASIS_CLAIM56','-DOASIS_CONTACT_RELEASE')
         self.run_arm('ce_manual_disconnect.cpp',*flags,'-DCHECK_A011_MISSING_ROUTE')
         flags+=('-DOASIS_ROUTE62','-DOASIS_TRANSITION83','-DOASIS_PRESENT109')
-        for scenario in ('-DOASIS_CHECK79','-DCHECK_PRESENT109'):
+        for scenario in ('-DOASIS_CHECK79','-DCHECK_PRESENT109','-DCHECK_A011_BURST'):
             with self.subTest(scenario=scenario):
                 self.run_arm('ce_manual_disconnect.cpp',*flags,scenario)
 

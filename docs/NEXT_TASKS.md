@@ -1,5 +1,7 @@
 # 다음 작업
 
+- ARM a011-r4-burst·a011-r6-burst 종료. R4 설정 2114 종료와 실패 자료 보존 확인 뒤 R6 개선형 메뉴로 진행. 별도 R4·R6 동일 영상 AAC 시험 준비 중.
+
 - R4 종료 후 R6 개선형 메뉴 검증. R6 콜드부팅 확인 전 check_a011_controls --r6 및 check_a011_tuner --r6 실행 금지. 별도 ARM 모의 a011-r6-burst 확인.
 
 - R4 설정 시험 2114 PID 10284·36556·셸 24260 및 a011-r4-enhanced-controls 로그 확인. 종료 후 단일 CE에서 check_a011_cycle enhanced install-prepared A011-R6 진행. R5는 같은 전환 누락이 있어 설치 시험 중복 금지.
