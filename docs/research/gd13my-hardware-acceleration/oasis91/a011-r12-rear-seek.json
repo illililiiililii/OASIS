@@ -1,0 +1,130 @@
+{
+  "physical": false,
+  "modified": false,
+  "release": false,
+  "hz": 32768,
+  "recordings": [
+    {
+      "key": "Matched96Stock26",
+      "mmc": "47ed4c0d8b3c3c39ebee7e68ba25f09bf08e11923b3d5ba1e62c01e73684693d",
+      "first8": "FAIL missing acquisition evidence",
+      "last_media": [
+        16350,
+        27222
+      ],
+      "first_touch": [],
+      "prior_touch": [],
+      "pre_art_gap": 778,
+      "first_fat": null,
+      "first_prior_touch": null,
+      "art": 17128,
+      "full": 81278
+    },
+    {
+      "key": "MatchedA011R1EnhancedUndo26",
+      "mmc": "f1b77fe1db39e486e20b3905196f9e27b19c35b6122ff512c042273cf80bc8e7",
+      "first8": "FAIL missing acquisition evidence",
+      "last_media": [
+        18531,
+        27222
+      ],
+      "first_touch": [
+        [
+          3083,
+          9
+        ]
+      ],
+      "prior_touch": [
+        [
+          0,
+          12
+        ],
+        [
+          89,
+          11
+        ],
+        [
+          112,
+          1
+        ],
+        [
+          115,
+          56
+        ]
+      ],
+      "pre_art_gap": 66890,
+      "first_fat": 19471,
+      "first_prior_touch": 23331,
+      "art": 85421,
+      "full": 126895
+    },
+    {
+      "key": "MatchedA011R12EnhancedUndo26",
+      "mmc": "57cb45ee6876ec94112285c8bed9ad40ff169d3741edaa23d8ceeb5ed40e28e5",
+      "first8": "FAIL missing acquisition evidence",
+      "last_media": [
+        18295,
+        27222
+      ],
+      "first_touch": [
+        [
+          3083,
+          9
+        ]
+      ],
+      "prior_touch": [
+        [
+          0,
+          12
+        ],
+        [
+          89,
+          11
+        ],
+        [
+          112,
+          1
+        ],
+        [
+          115,
+          56
+        ]
+      ],
+      "pre_art_gap": 66792,
+      "first_fat": 19254,
+      "first_prior_touch": 23110,
+      "art": 85087,
+      "full": 125585
+    },
+    {
+      "key": "Matched97A010UndoLinear26",
+      "mmc": "951a4e055e3c697db8398bfb0cc28c7534d02614cc37e350e371e4420851651f",
+      "first8": "FAIL missing acquisition evidence",
+      "last_media": [
+        17869,
+        27222
+      ],
+      "first_touch": [],
+      "prior_touch": [],
+      "pre_art_gap": 822,
+      "first_fat": null,
+      "first_prior_touch": null,
+      "art": 18691,
+      "full": 82590
+    }
+  ],
+  "fixed_pool": {
+    "feasible": {
+      "orders": 2304,
+      "without_backwards_step": 0,
+      "avoiding_3083_3091": 576
+    },
+    "preserve_extents_and_margin": {
+      "orders": 96,
+      "without_backwards_step": 0,
+      "avoiding_3083_3091": 0
+    }
+  },
+  "extra_gap": 66014,
+  "extra_full": 44307
+}

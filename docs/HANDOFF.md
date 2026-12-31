@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 개선형 restore-prepared 단일 CE 계속 실행. astra92/a011-r13-enhanced-restore-prepared.out 끝 Verified enhanced restore-prepared + 64자리 해시와 빈 .err, astra88/A011-R13-enhanced-cycle1/restore-prepared.json 및 종료를 모두 확인한다. 03~07 PC 보관. 01·02·08·09 미완료.
+
 - R13 개선형 복원 정상 메뉴 준비 중. PC 03 44개 전부 재읽기 완료. 03~07 보관, 01·02 및 08·09와 압축본은 판정 대기. 03은 check_a011_hold_kits verify-restore만 사용.
 
 - R13 양쪽 패키지의 USB 재진입 ARM 시험 완료. 정상 메뉴 restore-prepared 진행 중. PC와 실폰의 실제 연결·종료와 구별한다.

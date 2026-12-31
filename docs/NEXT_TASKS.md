@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 준비가 정상 종료되면 check_a011_cycle enhanced restore-applied A011-R13 cycle1 → check_a011_early_space A011-R13 → check_a011_cycle enhanced restore-cold A011-R13 cycle1 → check_a011_restore_receipt enhanced A011-R13 및 check_a011_completion A011-R13 restore. 완료 전에 다음 CE나 압축 금지. 후방 및 독립 UTC 2226 후속.
+
 - restore-prepared 실제 완료·프로세스 종료 후 동일 cycle1 restore-applied, restore-cold. 최종 설치 판본 변경 시 보관용 R13 판본 검사 코드와 현장 점검표 혼용 금지.
 
 - 대형 시험 중복 금지. 정상 복원 준비 완료 후 적용→선반환 확인→콜드부팅 및 119개 체인 검사. 별도 CE 2226은 다른 부하가 끝난 뒤 한 번만.
