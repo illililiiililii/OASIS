@@ -51,6 +51,7 @@ class BluetoothArm(unittest.TestCase):
         self.front = home.PANEL
         self.camera = False
         self.invalidate_track_at_foreground = False
+        self.replace_at_foreground = None
         c.hook_add(UC_HOOK_CODE,self.step)
         self.poll()
 
@@ -84,6 +85,10 @@ class BluetoothArm(unittest.TestCase):
         elif name=='WaitForSingleObject':
             val = 258 if x==51 and not self.camera else 0
         elif name=='GetForegroundWindow':
+            if self.replace_at_foreground:
+                off,value=self.replace_at_foreground
+                self.replace_at_foreground=None
+                c.mem_write(SHARED+off,pack('<I',value))
             if self.invalidate_track_at_foreground:
                 c.mem_write(M+0x2a49, b'\0')
                 self.invalidate_track_at_foreground = False
@@ -235,6 +240,26 @@ class BluetoothArm(unittest.TestCase):
         self.poll()
         self.assertFalse(self.invalidate_track_at_foreground)
         self.assertFalse(self.keys)
+
+    def test_home_intent_survives_only_while_source_and_owner_are_current(self):
+        # AV and Home can update the shared view while BT waits in GWES.
+        # Keep the local peer and transport state intact throughout.
+        for cmd in (4,1,2):
+            for field,value in ((4,0x224),(8,0)):
+                with self.subTest(command=cmd,offset=field):
+                    self.setUp()
+                    self.command(cmd)
+                    self.replace_at_foreground=field,value
+                    self.poll()
+                    self.assertIsNone(self.replace_at_foreground)
+                    self.assertEqual(self.keys,[])
+                    self.assertEqual(home.word(self.a.cpu,home.STACK+164),0)
+                    self.a.cpu.mem_write(home.STACK+8,pack('<I',home.PANEL))
+                    self.poll()
+                    self.assertEqual(self.keys,[])
+                    self.command(4)
+                    self.poll()
+                    self.assertEqual(self.keys,[(6,1),(6,0)])
 
     def test_expired_snapshot_and_metadata_boundaries(self):
         self.metadata(1,'a'*62+'🚗')

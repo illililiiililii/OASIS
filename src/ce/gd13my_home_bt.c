@@ -89,6 +89,17 @@ static unsigned playback(volatile uint8_t *m)
     return state == 1 ? HOME_AV_PLAYING : state == 2 ? HOME_AV_PAUSED : 0;
 }
 
+/* AV and Home own these fields. A blocking window query can span a
+ * source switch or panel teardown while the phone keeps playing. */
+static int same_home_media(volatile HomeRadioState *v, unsigned owner, unsigned epoch, unsigned state)
+{
+    unsigned controls = v->controls;
+    return v->window == owner &&
+           (controls & (HOME_AV_SOURCE_MASK | HOME_AV_STATUS_MASK)) ==
+               (HOME_AV_BT | HOME_AV_MEDIA_READY | state) &&
+           (controls >> 22) == (epoch & 1023);
+}
+
 void oasis_bt_poll(void)
 {
     BtOwner *b = &bt_owner;
@@ -137,14 +148,14 @@ void oasis_bt_poll(void)
     unsigned expected = v->bt_requested, owner = v->bt_owner, tick = v->bt_deadline_start;
     unsigned front = v->bt_dispatch_front;
     int cmd = InterlockedExchange(&v->bt_command,0);
-    if (!cmd || !state || !owner || expected != epoch || owner != v->window ||
-        (v->controls & HOME_AV_SOURCE_MASK) != HOME_AV_BT ||
-        !(v->controls & state) || (v->controls >> 22) != (epoch & 1023) ||
+    if (!cmd || !state || !owner || expected != epoch ||
+        !same_home_media(v,owner,epoch,state) ||
         (uintptr_t)FindWindowW(I30_HOME_PANEL_CLASS,0) != owner ||
         !front || (uintptr_t)GetForegroundWindow() != front || FindWindowW(I30_HOME_PROJECTION_CLASS,0) ||
         !i30_stock_display_safe() || GetTickCount()-tick > 750 ||
         bt_singleton != m || m[0xbb4] != peer || playback(m) != state || b->changed ||
-        (caption_present && m[0x2a49] != 1))
+        (caption_present && m[0x2a49] != 1) ||
+        !same_home_media(v,owner,epoch,state) || v->bt_sequence != (int32_t)(seq+1U))
         return;
     unsigned action = cmd == HOME_AV_PREVIOUS ? 5 : cmd == HOME_AV_NEXT ? 4 :
         cmd == HOME_AV_PLAY_PAUSE ? (state == HOME_AV_PLAYING ? 2 : 1) : 0;

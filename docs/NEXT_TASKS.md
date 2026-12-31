@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 17시 30분 · R7에 남은 BT 소유권 수정은 다음 개선형에만 통합. 기본형 보존. R6 복원 적용 확인 후 같은 쓰기 이력으로 콜드부팅한다.
+
 - R6 준비 중 astra92/a011-r6-enhanced-restore-prepared PID 26132/44012, CE 23128/30764. 종료·Verified와 astra88/A011-R6-enhanced-cycle1/restore-prepared.json 확인 후 같은 이력의 restore-applied → restore-cold → MatchedA011R6EnhancedUndo26 → R7 개선형 신규 설치. R7 설정 2144·튜너 2145는 콜드부팅 검증 후만 허용.
 
 - R6 개선형 정상 메뉴 복원 준비는 16시42분50초부터 단독 CE 실행 중. 종료·Verified·restore-prepared.json 모두 확인해야 다음 단계 진행. 최종 보관 시 최소 9.80GiB 추가 필요.

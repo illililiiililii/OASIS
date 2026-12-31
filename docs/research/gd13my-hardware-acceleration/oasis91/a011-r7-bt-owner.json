@@ -1,0 +1,95 @@
+{
+  "physical": false,
+  "installed": false,
+  "peer": "AV fixture",
+  "source": "A011-R7",
+  "scenarios": [
+    "play-pause",
+    "previous",
+    "next"
+  ],
+  "changes": [
+    "USB",
+    "owner gone"
+  ],
+  "before": {
+    "sha256": "d154dc50d506e6ecbdef039a07a1ef77f1aa0a8ae57ecd90a034662da85a1202",
+    "size": 646656,
+    "stale": [
+      [
+        [
+          6,
+          1
+        ],
+        [
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          6,
+          1
+        ],
+        [
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      [
+        [
+          8,
+          1
+        ],
+        [
+          8,
+          0
+        ]
+      ],
+      [
+        [
+          8,
+          1
+        ],
+        [
+          8,
+          0
+        ]
+      ]
+    ],
+    "fresh": 6
+  },
+  "after": {
+    "sha256": "975a836d3f0b9eb9d638bf403292c014a6b0ec2c615364eec6eae27b9b6df941",
+    "size": 646656,
+    "stale": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "fresh": 6
+  }
+}
