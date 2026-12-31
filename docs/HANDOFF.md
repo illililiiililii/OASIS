@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 개선형 첫 설치 콜드까지 Verified. 02:38:52 KST 2224 check_a011_controls --r13 시작. astra92/a011-r13-enhanced-menu.out 및 .err 확인. 별도 유한 시간 출력 거절 시험도 진행 중.
+
 - R13 개선형 install-prepared 검산 후 02:29:37 KST install-applied 시작. astra92/a011-r13-enhanced-install-applied.out의 Verified와 정상 종료 확인 후 install-cold.
 
 - R13 개선형 준비 완료 여부부터 확인. 별도 START 수정 후보 부하 및 패키지 공간 검산 완료, 패키지 교체 없음.
