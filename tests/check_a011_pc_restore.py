@@ -48,18 +48,22 @@ def verify(folder,specs):
     if {p.name for p in folder.iterdir()}!=set(specs):
         raise ValueError('unexpected restore roles')
     report={}
-    for edition,(_,files,listing,_) in specs.items():
-        item=_local(folder/edition)
-        if {p.name for p in item.iterdir()}!={'USB',CHECKSUMS}:
-            raise ValueError('unexpected archive member')
-        inventory=item/CHECKSUMS
-        if _regular(inventory).st_size!=len(listing) or inventory.read_bytes()!=listing:
-            raise ValueError('wrong edition list')
-        if reread(item/'USB',files)!=listing:
-            raise ValueError('role payload mismatch')
-        report[edition]=dict(files=len(files),bytes=sum(x['bytes'] for x in files.values()),
-                            list_sha256=sha256(listing).hexdigest())
+    for edition,spec in specs.items():
+        report[edition]=verify_role(_local(folder/edition),spec)
     return report
+
+
+def verify_role(item,spec):
+    _,files,listing,_=spec
+    if {p.name for p in item.iterdir()}!={'USB',CHECKSUMS}:
+        raise ValueError('unexpected archive member')
+    inventory=item/CHECKSUMS
+    if _regular(inventory).st_size!=len(listing) or inventory.read_bytes()!=listing:
+        raise ValueError('wrong edition list')
+    if reread(item/'USB',files)!=listing:
+        raise ValueError('role payload mismatch')
+    return dict(files=len(files),bytes=sum(x['bytes'] for x in files.values()),
+                        list_sha256=sha256(listing).hexdigest())
 
 
 def build(folder,specs):

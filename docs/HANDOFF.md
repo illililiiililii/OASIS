@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 개선형 복원 정상 메뉴 준비 중. PC 03 44개 전부 재읽기 완료. 03~07 보관, 01·02 및 08·09와 압축본은 판정 대기. 03은 check_a011_hold_kits verify-restore만 사용.
+
 - R13 양쪽 패키지의 USB 재진입 ARM 시험 완료. 정상 메뉴 restore-prepared 진행 중. PC와 실폰의 실제 연결·종료와 구별한다.
 
 - R13 개선형 정상 복원 준비 진행 중. astra92/a011-r13-enhanced-restore-prepared.out 검증 완료와 종료 확인 전 동일 CE 재실행 금지. 현장 점검표 07 보관.

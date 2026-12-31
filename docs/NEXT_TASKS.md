@@ -1,5 +1,7 @@
 # 다음 작업
 
+- restore-prepared 실제 완료·프로세스 종료 후 동일 cycle1 restore-applied, restore-cold. 최종 설치 판본 변경 시 보관용 R13 판본 검사 코드와 현장 점검표 혼용 금지.
+
 - 대형 시험 중복 금지. 정상 복원 준비 완료 후 적용→선반환 확인→콜드부팅 및 119개 체인 검사. 별도 CE 2226은 다른 부하가 끝난 뒤 한 번만.
 
 - R13 준비가 Verified이고 오류·다른 가상 CE가 없으면 check_a011_cycle enhanced restore-applied A011-R13 cycle1. 완료 후 check_a011_early_space A011-R13 및 restore-cold. 정상 부팅과 119개, 설정, 후방은 별도 판정.
