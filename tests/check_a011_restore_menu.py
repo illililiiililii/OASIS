@@ -1,5 +1,6 @@
 """Read only the menu transition from the three returned APP boots."""
 from hashlib import sha256
+import sys
 import json
 from PIL import Image,ImageChops
 from check_a011_cycle import HOME,lab
@@ -17,13 +18,14 @@ def sequence(data):
     return sorted(items,key=lambda name:data.index(items[name]))
 
 
-def run():
+def run(*,r13=False):
     if not __debug__:raise ValueError('checks required')
     prior=json.loads((DOC/'oasis46/restore.json').read_bytes())['phases']['cold']
     assert prior['menu'] and prior['stock_matches']==119 and not prior['usb']
     screens=[]
     cases=[]
-    for version in ('A011-R1','A011-R6','A011-R12'):
+    versions=('A011-R1','A011-R6','A011-R12')
+    for version in (versions+('A011-R13',) if r13 else versions):
         root=HOME/(version+'-enhanced-cycle1')
         record,pin=read_receipt(root,'restore-cold','enhanced',version)
         row=record['restore-cold']
@@ -50,10 +52,21 @@ def run():
         cases.append(dict(version=version,receipt=pin,serial=sha256(raw).hexdigest(),
                           order=sequence(raw),screen=sha256(png).hexdigest(),legacy_signatures=sig))
     assert cases[0]['screen']==cases[1]['screen']!=cases[2]['screen']==prior['screen']
+    if r13:
+        old=json.loads((DOC/'oasis91/a011-r12-restore-menu.json').read_bytes())
+        assert old['cases']==cases[:3]
+        diff=ImageChops.difference(screens[2],screens[3])
+        equal=cases[3]['screen']==prior['screen']
+        if equal:assert diff.getbbox() is None
+        return dict(physical=False,release=False,reference=cases[2],current=cases[3],
+                    exact_r6_match=cases[3]['screen']==cases[1]['screen'],exact_46_match=equal,
+                    pixels=sum(rgb!=(0,0,0) for rgb in diff.get_flattened_data()),box=diff.getbbox(),
+                    actual_volume_confirmed=False)
     diff=ImageChops.difference(screens[1],screens[2])
     return dict(physical=False,release=False,cases=cases,exact_r6_match=False,exact_46_match=True,
                 pixels=sum(rgb!=(0,0,0) for rgb in diff.get_flattened_data()),box=diff.getbbox())
 
 
 if __name__=='__main__':
-    print(json.dumps(run(),indent=2))
+    if sys.argv[1:] not in ([],['--r13']):raise ValueError('fixed PC menus only')
+    print(json.dumps(run(r13=bool(sys.argv[1:])),indent=2))

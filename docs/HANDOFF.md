@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 개선형 정상 메뉴 복원 및 콜드 1회 완료. 04:37:42 KST check96_rear MatchedA011R13Enhanced26 실행 시작. astra92/a011-r13-enhanced-rear.out 및 .err와 프로세스 먼저 확인.
+
 - R13 enhanced cycle1 restore-applied 검증 후 restore-cold 실행 중. 신규 시험 금지. astra92/a011-r13-enhanced-restore-cold.out 끝 Verified 및 빈 .err와 프로세스 종료 확인.
 
 - R13 개선형 설치 준비·적용·콜드 시점까지 지도 변경 0섹터, 설정 사슬 520개 정상. R12 복원 대조도 일치. R13 restore-prepared 진행 중으로 아직 복원 완료 전.

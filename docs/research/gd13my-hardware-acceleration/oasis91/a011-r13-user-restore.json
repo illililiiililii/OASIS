@@ -1,0 +1,70 @@
+{
+  "version": "A011-R13",
+  "side": "restore",
+  "physical": false,
+  "release": false,
+  "receipt": "498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb",
+  "map_partition_sha256": "fbb98060ee11ca485e1b3277454acda19627f50758f56f31ff012c35b4d77750",
+  "map_files": 914,
+  "map_bytes": 3346862982,
+  "map_sectors": 7340032,
+  "profile_retained": true,
+  "history": {
+    "seed": {
+      "user_overlay": 3067,
+      "owned": 520,
+      "files": 18,
+      "different": 0,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "install-prepared": {
+      "user_overlay": 10037,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "install-applied": {
+      "user_overlay": 0,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "install-cold": {
+      "user_overlay": 870,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "restore-prepared": {
+      "user_overlay": 10215,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "restore-applied": {
+      "user_overlay": 0,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "restore-cold": {
+      "user_overlay": 907,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "physical": false,
+  "release": false,
+  "reference": {
+    "version": "A011-R12",
+    "receipt": "21d56970bf5bb673325e1e3405ca784e81328c24adb411a61a78b6683d13ba26",
+    "serial": "bab324c2835a6899c1cfbeb4ca5ba64e5f73abce4be20839a7f6ac94984ea98b",
+    "order": [
+      "set",
+      "received",
+      "processed",
+      "menu"
+    ],
+    "screen": "da7348cf93aecd4637896f42d363f485560d547babb8a51a5fb60002425d72d4",
+    "legacy_signatures": [
+      1,
+      1,
+      1
+    ]
+  },
+  "current": {
+    "version": "A011-R13",
+    "receipt": "498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb",
+    "serial": "d6cfc056f58c06548f8ceda708baa8ed775ba288eaa13fc56060ec4232745717",
+    "order": [
+      "set",
+      "menu",
+      "received",
+      "processed"
+    ],
+    "screen": "a7cd15b0f14d9fa1c4ba6eea5ed686904217410b7b6e090a37bbac3c871d488c",
+    "legacy_signatures": [
+      1,
+      1,
+      1
+    ]
+  },
+  "exact_r6_match": true,
+  "exact_46_match": false,
+  "pixels": 12000,
+  "box": [
+    614,
+    5,
+    793,
+    74
+  ],
+  "actual_volume_confirmed": false
+}

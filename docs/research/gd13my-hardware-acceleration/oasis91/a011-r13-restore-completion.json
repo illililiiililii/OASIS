@@ -1,0 +1,236 @@
+{
+  "version": "A011-R13",
+  "side": "restore",
+  "physical": false,
+  "cycle": 1,
+  "cold_receipt": "498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb",
+  "trace": "60e61d72a51bdfc2fc14ee9d41226b856fd7b28abc707dce6049e6cff5dcc71c",
+  "members": 119,
+  "volume": "2bba0b53625f8cbad0fbecd215412fcdc68d193b8b84c826567a122f623e6000",
+  "marker_return_to_installer_return_ticks": 247537,
+  "observations": [
+    {
+      "cmd": 10141,
+      "fats_equal": true,
+      "outstanding": [
+        970,
+        970
+      ],
+      "backup_present": true,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10142,
+      "fats_equal": false,
+      "outstanding": [
+        969,
+        970
+      ],
+      "backup_present": true,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10143,
+      "fats_equal": true,
+      "outstanding": [
+        969,
+        969
+      ],
+      "backup_present": true,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10144,
+      "fats_equal": true,
+      "outstanding": [
+        969,
+        969
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10145,
+      "fats_equal": false,
+      "outstanding": [
+        924,
+        969
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10146,
+      "fats_equal": true,
+      "outstanding": [
+        924,
+        924
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10147,
+      "fats_equal": false,
+      "outstanding": [
+        796,
+        924
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10148,
+      "fats_equal": true,
+      "outstanding": [
+        796,
+        796
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10149,
+      "fats_equal": false,
+      "outstanding": [
+        668,
+        796
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10150,
+      "fats_equal": true,
+      "outstanding": [
+        668,
+        668
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10151,
+      "fats_equal": false,
+      "outstanding": [
+        540,
+        668
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10152,
+      "fats_equal": true,
+      "outstanding": [
+        540,
+        540
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10153,
+      "fats_equal": false,
+      "outstanding": [
+        412,
+        540
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10154,
+      "fats_equal": true,
+      "outstanding": [
+        412,
+        412
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10155,
+      "fats_equal": false,
+      "outstanding": [
+        284,
+        412
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10156,
+      "fats_equal": true,
+      "outstanding": [
+        284,
+        284
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10157,
+      "fats_equal": false,
+      "outstanding": [
+        156,
+        284
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10158,
+      "fats_equal": true,
+      "outstanding": [
+        156,
+        156
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10159,
+      "fats_equal": false,
+      "outstanding": [
+        28,
+        156
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10160,
+      "fats_equal": true,
+      "outstanding": [
+        28,
+        28
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10161,
+      "fats_equal": false,
+      "outstanding": [
+        0,
+        28
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10162,
+      "fats_equal": true,
+      "outstanding": [
+        0,
+        0
+      ],
+      "backup_present": false,
+      "tail_closed": true
+    }
+  ],
+  "equal_but_incomplete": 11,
+  "virtual_completion": true,
+  "physical_power_cut_verified": false
+}

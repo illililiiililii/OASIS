@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 진행 중인 R13 후방 종료 확인 → check_a011_camera MatchedA011R13Enhanced26 → 별도 MatchedA011R13EnhancedUndo26 및 대조. UTC 2226은 완전히 유휴 상태에서만.
+
 - 콜드 후 check_a011_restore_receipt enhanced A011-R13, check_a011_completion A011-R13 restore, check_a011_user_data A011-R13 restore, check_a011_restore_menu --r13. 이후 실제 후방 및 UTC 확인.
 
 - R13 개선형 정상 메뉴 준비→적용→선반환 검증→콜드 이후 check_a011_user_data A011-R13 restore도 실행. 119개·표식·후방·UTC 분리 판정 유지.
