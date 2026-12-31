@@ -146,6 +146,28 @@ class Composition(unittest.TestCase):
             else:
                 self.assertEqual(actual,reference('r10-sizing')['sources'])
 
+    def test_recovery_read_requires_tested_display_and_output(self):
+        from check188_worker import _build
+        from check_a011_r10_pressure import reference
+        work=self.tree()
+        before=self.state(work)
+        selected=dict(r8=True,r9=True,swipe=True,retry=True,retry_read=True)
+        with self.assertRaisesRegex(ValueError,'display retry'):
+            kit.prepare(work,**selected)
+        with self.assertRaisesRegex(ValueError,'display retry'):
+            _build({},True,True,True,True,False,None,handoff=True,r7=True,**selected)
+        self.assertEqual(self.state(work),before)
+        with self.assertRaises(ValueError):
+            kit.recovery_read(before)
+        for name in (*kit.RETRY_PINS,kit.SWIPE):
+            path=work/'src/ce'/name
+            path.parent.mkdir(exist_ok=True,parents=True)
+            shutil.copyfile(kit.ROOT/'src/ce'/name,path)
+        actual=kit.prepare(work,display_retry=True,**selected)
+        self.assertEqual(actual,reference('r10-retry-input')['composition'])
+        with self.assertRaises(ValueError):
+            kit.recovery_read(self.state(work))
+
     def test_partial_profiles_never_start(self):
         from check188_worker import _build
         with self.assertRaisesRegex(ValueError,"complete"):

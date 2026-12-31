@@ -230,11 +230,47 @@ def display_rearm(output):
         raise ValueError('unexpected display retry composition')
 
 
-def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False):
+def recovery_read(output):
+    """Defer additional IPC if the first read after a guide retry timed out."""
+    raw=output[UNIT]
+    if digest(raw)!='c5167f7e1a4c6262db346065fb7c810c1d45050df5a1ad17953da123aba8b20a':
+        raise ValueError('display retry required')
+    for before,after in (
+        (b'    unsigned guide_refusal;',b'    unsigned guide_refusal, guide_read;'),
+        (b'    if (video->guide_refusal==2U && video->input_bound && video->input_picture)',
+         b'''    const int retry_read=video->guide_refusal==2U && video->input_bound &&
+        video->input_picture && video->external91 && video->busy_deadline;
+    if (video->guide_refusal==2U && video->input_bound && video->input_picture)'''),
+        (b'    MMRESULT result = i30_playback_attempt(out, pcm, size, &video->guide_refusal);',
+         b'''    MMRESULT result = i30_playback_attempt(out, pcm, size, &video->guide_refusal);
+    if (retry_read && result==MMSYSERR_NOERROR) video->guide_read=1;'''),
+        (b'        video->touch_timeouts = 0;\n        if (sample == I30_TOUCH_EMPTY)',
+         b'''        /* A successful retry may have cleared busy_deadline just before
+         * the timeout. Take the complete reply, including its paired MOVE.
+         * Leave any further reads in the owner's queue for the next poll. */
+        if (video->guide_read && video->touch_timeouts) limited=1;
+        video->guide_read=0;
+        video->touch_timeouts = 0;
+        if (sample == I30_TOUCH_EMPTY)'''),
+        (b'    video->touch_timeouts = 0;\n#ifdef OASIS_DEV48',
+         b'    video->guide_read = 0;\n    video->touch_timeouts = 0;\n#ifdef OASIS_DEV48'),
+        (b'            video->busy_deadline = 0;\n            video->guide_refusal = 0;',
+         b'            video->busy_deadline = 0;\n            video->guide_read = video->guide_refusal = 0;'),
+        (b'        video->audio_output = 0;\n        video->guide_refusal = 0;',
+         b'        video->audio_output = 0;\n        video->guide_read = video->guide_refusal = 0;')):
+        if raw.count(before)!=1:raise ValueError('ambiguous retry read site')
+        raw=raw.replace(before,after)
+    if digest(raw)!='cec42b6b829d1500dc91daccef93a6b2fe96fda4818414ae5ab55d041af05448':
+        raise ValueError('unexpected recovery read composition')
+    output[UNIT]=raw
+
+
+def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if retry_read and not display_retry:raise ValueError('retry read requires display retry')
     if display_retry and not (retry and swipe):raise ValueError('display retry requires complete R10')
     if retry and not r9:raise ValueError('guide retry requires R9')
     if swipe and not r9:
@@ -264,6 +300,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
         wide_moves(output,data[READER])
     if retry:guide_retry(output,data[WAVE])
     if display_retry:display_rearm(output)
+    if retry_read:recovery_read(output)
     for name,raw in output.items():
         (dst/name).write_bytes(raw)
         if (dst/name).read_bytes()!=raw:

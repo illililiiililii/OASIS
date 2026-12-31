@@ -9,13 +9,14 @@ from check_a011_wrap_pressure import audit
 from check_a011_readback import DOC
 
 
-def verify(exercise,*,swipe=False):
+def verify(exercise,*,swipe=False,display_retry=False,retry_read=False):
     public,ctx,files=certificates()
     try:
         def run(path):
             assert ctx.verify_mode==ssl.CERT_REQUIRED
             return exercise(path,files,ctx)
-        return _build(public,True,True,True,True,False,run,handoff=True,r7=True,r8=True,r9=True,retry=True,swipe=swipe)
+        return _build(public,True,True,True,True,False,run,handoff=True,r7=True,r8=True,r9=True,retry=True,swipe=swipe,
+                      display_retry=display_retry,retry_read=retry_read)
     finally:
         files.clear()
 

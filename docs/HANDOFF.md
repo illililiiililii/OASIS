@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 재시도 뒤 첫 터치 조회가 시간 초과되면 다음 첫 응답의 좌표까지 처리하고 추가 조회를 다음 poll로 넘긴다. 3+4 표시 나이 p95 185→143ms, 원음 19/21 유지. AUDIO.md. R10 개선형 install-prepared 계속.
+
 - R10 대응 PC-Packages/03-Restore/enhanced 및 base 두 폴더, 서로 독립인 88개 파일을 각각 두 차례 재읽어 일치 확인. check_a011_pc_restore verify로만 재검사. 현재 install-prepared와 구분.
 
 - R10 개선형 install-prepared 20:19 KST 70,756,278틱, 13,829쓰기 진행. 중복 부팅 금지. 별도 display_retry ARM 원음 19/21, 공개 빌드와 모의 소스 일치. AUDIO.md 참조.
