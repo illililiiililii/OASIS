@@ -1,0 +1,62 @@
+{
+  "version": "A011-R11",
+  "profile": "enhanced",
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "staged": false,
+  "candidate": "b1328138fc584763ee75df6163a069c45a6f5ecb7ed2df2c05960c556a68a6ad",
+  "original_bytes": [
+    2920,
+    14314955
+  ],
+  "bytes": [
+    2920,
+    14315206
+  ],
+  "header_payload_sha256": [
+    "7cbfcc4b154d0115098f0cf2a9d3c53b2061ac66ee60fd21f9f6284164172e67",
+    "63527c052b2848d127f6d12e0febbf82590f1e1691f76a721e4f2e72bcd2fea3"
+  ],
+  "original_stages": {
+    "install": {
+      "peak": 323428,
+      "margin": 4250
+    },
+    "before_release": {
+      "peak": 321943,
+      "margin": 5735
+    },
+    "no_release": {
+      "peak": 329126,
+      "margin": -1448
+    },
+    "conditional_restore": {
+      "peak": 323403,
+      "margin": 4275
+    }
+  },
+  "stages": {
+    "install": {
+      "peak": 323429,
+      "margin": 4249
+    },
+    "before_release": {
+      "peak": 321944,
+      "margin": 5734
+    },
+    "no_release": {
+      "peak": 329126,
+      "margin": -1448
+    },
+    "conditional_restore": {
+      "peak": 323403,
+      "margin": 4275
+    }
+  },
+  "owned": 5723,
+  "changed": [
+    "/application/av/gddmedia.exe"
+  ],
+  "expected_restored": 119
+}
