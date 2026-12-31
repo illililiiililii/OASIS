@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- A011-R9 개선형 3번 FM 대역·패널·저장 주파수 전환 직후 잘못된 탐색/프리셋을 막는 radio91 ARM 후보. 144회 홈 터치로 잘못된 호출 17→0, 새 입력 36/36 유지. MEDIA.md.
+
 - A011-R9 안내 16슬롯 재사용 경계 7건 중 원 안내 6건 완주. 3번 헤더 67 ms 점유 후 5회 거절은 중단. 같은 연결에서 새 안내만 복구. AUDIO.md 참조.
 
 - 19시 05분 · [음향 권한이 불명확한 값의 승인 차단](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 단일 CE R8 개선형 적용 중. R9 ARM wrap-recovery 별도 확인.

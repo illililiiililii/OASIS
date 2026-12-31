@@ -227,6 +227,33 @@ static int valid_frequency(unsigned band, unsigned frequency)
            ((band == 0x81 || band == 0x82) && frequency >= 8750 && frequency <= 10800);
 }
 
+#ifdef OASIS_RADIO91
+/* Source 1 survives an FM bank change. The stock preset table is mutable,
+ * so compare the requested station, not the address of the table. */
+static int current_radio(AvBridge *bridge, unsigned source, unsigned sample, unsigned controls,
+                         int32_t command, const unsigned *stations, uint32_t owner, uint32_t tick)
+{
+    const unsigned slot = (unsigned)command - HOME_AV_PRESET_FIRST;
+    if (!sample || (command != HOME_AV_PREVIOUS && command != HOME_AV_NEXT &&
+                    slot >= HOME_AV_PRESET_COUNT))
+        return 1;
+    if (!bridge->drive || bridge->drive() || bridge->source() != source)
+        return 0;
+    if (slot < HOME_AV_PRESET_COUNT) {
+        if (!(controls & (1U << (HOME_AV_PRESET_SHIFT + slot))) || !bridge->presets)
+            return 0;
+        const unsigned *fresh = bridge->presets();
+        if (!fresh || fresh[slot] != stations[slot])
+            return 0;
+    }
+    return bridge->band() == ((sample >> 16) & 255U) &&
+           !FindWindowW(I30_HOME_PROJECTION_CLASS,0) &&
+           (uint32_t)(uintptr_t)FindWindowW(I30_HOME_PANEL_CLASS,0) == owner &&
+           i30_stock_display_safe() && GetTickCount() - tick <= 1500 &&
+           bridge->snapshot->window == owner && !bridge->snapshot->command;
+}
+#endif
+
 void i30_home_publish_radio(void)
 {
     AvBridge *bridge = &av_bridge;
@@ -308,6 +335,9 @@ void i30_home_publish_radio(void)
         bridge->usb_load_sample = 0;
     unsigned sample = 0;
     unsigned available_presets = 0;
+#ifdef OASIS_RADIO91
+    unsigned stations[HOME_AV_PRESET_COUNT];
+#endif
     if (source == 1 || source == 0x71 || source == 0x81 || source == 0x82) {
         const unsigned band = bridge->band();
         const unsigned *status = bridge->status();
@@ -316,6 +346,9 @@ void i30_home_publish_radio(void)
             sample = (band << 16) | frequency;
             const unsigned *presets = bridge->presets ? bridge->presets() : 0;
             for (unsigned i = 0; presets && i < HOME_AV_PRESET_COUNT; ++i) {
+#ifdef OASIS_RADIO91
+                stations[i] = presets[i];
+#endif
                 if (valid_frequency(band, presets[i]))
                     available_presets |= 1U << (HOME_AV_PRESET_SHIFT + i);
                 if (presets[i] == frequency)
@@ -476,7 +509,11 @@ void i30_home_publish_radio(void)
             if (command && panel && owner == (uint32_t)(uintptr_t)panel &&
                 context == (home_source_context(sample, controls) |
                     (command == HOME_AV_MUTE ? (controls & HOME_AV_MUTED) : 0)) &&
-                GetTickCount() - tick <= 1500 && i30_stock_display_safe()) {
+                GetTickCount() - tick <= 1500 && i30_stock_display_safe()
+#ifdef OASIS_RADIO91
+                && current_radio(bridge,source,sample,controls,command,stations,owner,tick)
+#endif
+                ) {
 #ifdef OASIS_BT_LAB
                 if (source_flags == HOME_AV_BT && command != HOME_AV_OPEN) {
                     if (bt_ready && (controls & HOME_AV_CAN_PLAY_PAUSE) &&

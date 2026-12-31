@@ -1,0 +1,137 @@
+{
+  "physical": false,
+  "installed": false,
+  "nav": "a89b543d6bd077a197dfa5cb1d70494de752076f1950e40b960b516ff93bb058",
+  "bt": "975a836d3f0b9eb9d638bf403292c014a6b0ec2c615364eec6eae27b9b6df941",
+  "radio_taps": 144,
+  "R9": {
+    "sha256": "3401f40158a9af2e9b9091646a721104e477cd5bf20f806a859fdb95e81a8097",
+    "size": 635392,
+    "calls": {
+      "1:stable": 1,
+      "1:source": 0,
+      "1:band": 1,
+      "1:drive": 0,
+      "1:owner": 1,
+      "1:projection": 1,
+      "1:camera": 0,
+      "1:expired": 0,
+      "1:edge": 1,
+      "1:superseded": 1,
+      "1:wrap": 1,
+      "2:stable": 1,
+      "2:source": 0,
+      "2:band": 1,
+      "2:drive": 0,
+      "2:owner": 1,
+      "2:projection": 1,
+      "2:camera": 0,
+      "2:expired": 0,
+      "2:edge": 1,
+      "2:superseded": 1,
+      "2:wrap": 1,
+      "6:stable": 1,
+      "6:source": 1,
+      "6:band": 1,
+      "6:drive": 1,
+      "6:owner": 1,
+      "6:projection": 1,
+      "6:camera": 0,
+      "6:expired": 0,
+      "6:edge": 1,
+      "6:superseded": 1,
+      "6:wrap": 1,
+      "6:removed": 1,
+      "6:retuned": 1,
+      "6:missing": 1
+    },
+    "fresh": 36
+  },
+  "candidate": {
+    "sha256": "3621f8d558d21290362164a16250803040d3490307566bed498cbf2b2df725e8",
+    "size": 635904,
+    "calls": {
+      "1:stable": 1,
+      "1:source": 0,
+      "1:band": 0,
+      "1:drive": 0,
+      "1:owner": 0,
+      "1:projection": 0,
+      "1:camera": 0,
+      "1:expired": 0,
+      "1:edge": 1,
+      "1:superseded": 0,
+      "1:wrap": 1,
+      "2:stable": 1,
+      "2:source": 0,
+      "2:band": 0,
+      "2:drive": 0,
+      "2:owner": 0,
+      "2:projection": 0,
+      "2:camera": 0,
+      "2:expired": 0,
+      "2:edge": 1,
+      "2:superseded": 0,
+      "2:wrap": 1,
+      "6:stable": 1,
+      "6:source": 0,
+      "6:band": 0,
+      "6:drive": 0,
+      "6:owner": 0,
+      "6:projection": 0,
+      "6:camera": 0,
+      "6:expired": 0,
+      "6:edge": 1,
+      "6:superseded": 0,
+      "6:wrap": 1,
+      "6:removed": 0,
+      "6:retuned": 0,
+      "6:missing": 0
+    },
+    "fresh": 36
+  },
+  "candidate_media": [
+    {
+      "checks": [
+        "test_av_switch_while_bt_is_querying_foreground",
+        "test_transport",
+        "test_home_intent_survives_only_while_source_and_owner_are_current",
+        "test_unknown_playback_or_profile_disables_controls",
+        "test_metadata",
+        "test_invalidation",
+        "test_expired_snapshot_and_metadata_boundaries",
+        "test_track_invalidation_cancels_queued_toggle_without_blocking_fresh_input",
+        "test_track_is_rechecked_after_publishing_the_bluetooth_snapshot"
+      ],
+      "input": "AV listener commands in RAM",
+      "output": "intercepted before Bluetooth I/O"
+    },
+    {
+      "checks": [
+        "test_packaged_media_touch"
+      ],
+      "handoffs": [
+        {
+          "x": 470,
+          "stale": 0,
+          "fresh_usb": 1,
+          "fresh_bt": 1
+        },
+        {
+          "x": 600,
+          "stale": 0,
+          "fresh_usb": 1,
+          "fresh_bt": 1
+        },
+        {
+          "x": 740,
+          "stale": 0,
+          "fresh_usb": 1,
+          "fresh_bt": 1
+        }
+      ],
+      "input": "active Home down/up in RAM",
+      "output": "intercepted before Bluetooth I/O"
+    }
+  ]
+}

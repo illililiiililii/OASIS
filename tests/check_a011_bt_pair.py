@@ -32,6 +32,13 @@ def pair(*,touch=False):
     pins={k:sha256(b).hexdigest() for k,b in modules.items()}
     assert pins=={k:full[k] for k in modules} and all(full[k]==v for k,v in actual.items())
 
+    return dict(physical=False,installed=False,profile=R8,hashes=pins,**exercise(modules,touch))
+
+
+def exercise(modules,touch):
+    """Use the supplied in-memory binaries without claiming any package identity."""
+    av=home.AV_EXE.casefold()
+    nav=home.NAVI_EXE.casefold()
     changes=[]
     class Actual(BluetoothArm):
         swap_usb=False
@@ -161,7 +168,7 @@ def pair(*,touch=False):
     result=unittest.TextTestRunner(stream=sys.stderr,verbosity=2,failfast=True).run(suite)
     assert result.wasSuccessful() and result.testsRun==len(names) and not result.skipped
     assert len(changes)==(3 if touch else 0)
-    return dict(physical=False,installed=False,profile=R8,hashes=pins,checks=names,
+    return dict(checks=names,
                 **({'handoffs':changes} if touch else {}),
                 input='active Home down/up in RAM' if touch else 'AV listener commands in RAM',output='intercepted before Bluetooth I/O')
 
