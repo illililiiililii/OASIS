@@ -204,6 +204,31 @@ class Composition(unittest.TestCase):
             with self.assertRaises(ValueError):
                 kit.observe_acquire(raw)
 
+    def test_usb_return_guard_is_bound_to_the_tested_receiver(self):
+        from check188_worker import _build
+        from check_a011_handoff import reference
+        selected=dict(r8=True,r9=True,swipe=True,retry=True,display_retry=True,retry_read=True)
+        work=self.tree()
+        for name in (*kit.RETRY_PINS,kit.SWIPE,kit.ACQUIRE,kit.CLIENT):
+            path=work/'src/ce'/name
+            path.parent.mkdir(exist_ok=True,parents=True)
+            shutil.copyfile(kit.ROOT/'src/ce'/name,path)
+        before=self.state(work)
+        with self.assertRaisesRegex(ValueError,'observed opens'):
+            kit.prepare(work,version_return=True,**selected)
+        with self.assertRaisesRegex(ValueError,'observed opens'):
+            _build({},True,True,True,True,False,None,handoff=True,r7=True,version_return=True,**selected)
+        client=work/'src/ce'/kit.CLIENT
+        raw=client.read_bytes()
+        client.write_bytes(raw+b' ')
+        with self.assertRaisesRegex(ValueError,'modified CE source'):
+            kit.prepare(work,wave_open=True,version_return=True,**selected)
+        self.assertEqual(self.state(work),before)
+        client.write_bytes(raw)
+        actual=kit.prepare(work,wave_open=True,version_return=True,**selected)
+        self.assertEqual(actual,reference('r11-usb-limit')['sources'])
+        self.assertEqual(client.read_bytes(),b'#define OASIS_VERSION_RETURN 1\n'+raw)
+
     def test_partial_profiles_never_start(self):
         from check188_worker import _build
         with self.assertRaisesRegex(ValueError,"complete"):

@@ -265,6 +265,8 @@ def recovery_read(output):
     output[UNIT]=raw
 
 
+CLIENT='ce_aa_usb_client.c'
+CLIENT_PIN='63323a632d63a3fa8442828adb661918eb0972a39d3650831c2bfe8df3e5f9b7'
 ACQUIRE='experiments/route_acquire.h'
 ACQUIRE_PIN='2c0da1bc18be212bbcc931d9970d4842c940c5f88304120e55abbf0da9461f3b'
 
@@ -298,11 +300,12 @@ def observe_acquire(raw):
     return raw
 
 
-def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False):
+def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if version_return and not wave_open:raise ValueError('version return requires observed opens')
     if wave_open and not retry_read:raise ValueError('open observation requires R11')
     if retry_read and not display_retry:raise ValueError('retry read requires display retry')
     if display_retry and not (retry and swipe):raise ValueError('display retry requires complete R10')
@@ -317,6 +320,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     pins=PINS|{SWIPE:SWIPE_PIN} if swipe else PINS
     if retry:pins=pins|RETRY_PINS
     if wave_open:pins=pins|{ACQUIRE:ACQUIRE_PIN}
+    if version_return:pins=pins|{CLIENT:CLIENT_PIN}
     for name,pin in pins.items():
         path=dst/name
         if (path.resolve(strict=True)!=path or path.stat().st_nlink!=1 or
@@ -337,6 +341,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if display_retry:display_rearm(output)
     if retry_read:recovery_read(output)
     if wave_open:output[UNIT]=observe_acquire(output[UNIT])
+    if version_return:output[CLIENT]=b'#define OASIS_VERSION_RETURN 1\n'+data[CLIENT]
     for name,raw in output.items():
         (dst/name).write_bytes(raw)
         if (dst/name).read_bytes()!=raw:

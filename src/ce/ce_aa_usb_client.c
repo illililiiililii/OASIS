@@ -533,7 +533,15 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
 #endif
     /* Startup must not proceed after a stop signaled inside a driver call.
      * Do not add another event lookup to the resident video transfer path. */
+#ifdef OASIS_VERSION_RETURN
+    /* A completed version transfer can still block in status or close.
+     * Check its original budget before handing bytes to the next phase.
+     * Keep the AOA switch separate: its command may already have taken effect. */
+    if (result >= 0 && link->stage == USB_STAGE_VERSION &&
+        !(kind == USB_TRANSFER_CONTROL ? running(link->stop) : transfer_allowed(link))) {
+#else
     if (result >= 0 && link->stage == USB_STAGE_VERSION && !running(link->stop)) {
+#endif
         result = -1;
         report_deadline(link, kind);
     } else if (!completed && !interrupted) {

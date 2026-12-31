@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R11 이후 USB 버전 기한 수정 21d93b8c… 별도 ARM 대조 통과. 22:08 KST R11 개선형 가상 CE 2184 시작. astra92/a011-r11-enhanced-controls-2184.out·err 및 astra62/mtls89renderFooter174x2184 확인. 중복 부팅 금지.
+
 - R11 개선형 설치 후 지도 26M 후방 2.2723초, 검정 4회, 첫 8쌍·23,223픽셀·복귀 통과. CAMERA.md 참조. USB 버전 응답 반환 기한 비교는 astra92/a011-r11-usb-limit.out·err.
 
 - 유선 AA 및 순정 기능 공존 최우선. 신규 편의 기능 보류. 예약 원문 갱신·재조회 일치. R11 후방 첫 실행은 새 AV 파일 판독 전 중지. astra92/a011-r11-enhanced-rear-pinned.out·err에서 수정 후 재개 결과 확인.
