@@ -100,18 +100,23 @@ def phase(name, journals, stage, root, *, ordered=False, restore=None):
             print(name,result[1],flush=True)
 
 
+def a011_runs():
+    first=('A011-R1','A011-R2','A011-R3','A011-R4','A011-R5','A011-R6')
+    repeat=('A011-R4','A011-R5','A011-R6')
+    return {WORK/f'astra88/{version}-{edition}-{cycle}':(version,edition)
+            for cycle,versions in (('cycle1',first),('cycle2',repeat))
+            for version in versions for edition in ('base','enhanced')}
+
+
 def _run_phase(name,journals,stage,root,*,ordered,restore):
     if restore is None:
         restore=root==BACK
     folder=RUN/name
-    folder.mkdir()
     command=[sys.executable]
     profile={WORK/'astra88/enhanced89selectW':(1988,128,1048576),
              WORK/'astra88/enhanced89firstW':(1988,128,1048576),
              WORK/'astra88/enhanced89slimW':(1760,127,245760)}.get(RUN)
-    runs={WORK/f'astra88/{v}-{p}-cycle1':(v,p)
-          for v in ('A011-R1','A011-R2','A011-R3','A011-R4','A011-R5') for p in ('base','enhanced')}
-    runs.update({WORK/f'astra88/{v}-{p}-cycle2':(v,p) for v in ('A011-R4','A011-R5') for p in ('base','enhanced')})
+    runs=a011_runs()
     a011=RUN in runs
     if RUN.name.startswith('A011-') and not a011:
         raise ValueError('unrecognized virtual A011 destination')
@@ -125,6 +130,7 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
         if RUN.name.endswith('-cycle2'):
             from check_a011_lineage import check_inputs
             check_inputs(RUN,edition,revision,name,journals)
+    folder.mkdir()
     if stage:
         if a011 and (stage=='prepared' or restore):
             assert ordered==(stage=='applied')
@@ -190,7 +196,10 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
         else:
             if root in (WORK/'astra88/A010-factory6pc-PC-HOLD',WORK/'astra88/A010-select12pc-PC-HOLD'):
                 released=json.loads((folder/'release.json').read_bytes())
-                assert sum(e['clusters'] for e in released['events'].values())==(5716 if a011 else 5687)
+                expected_clusters=5687
+                if a011:
+                    expected_clusters=5718 if revision=='A011-R6' else 5716
+                assert sum(e['clusters'] for e in released['events'].values())==expected_clusters
             trace=report['native_installer']
             assert {'manifest_crc_parent','app_header_md5_ok'}<=trace.keys()
             assert not {'app_force_format_call','app_normal_format_enabled','app_format_helper'} & trace.keys()

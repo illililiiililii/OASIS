@@ -1,0 +1,25 @@
+{
+  "trial": "2114",
+  "version": "A011-R4",
+  "passed": false,
+  "physical": false,
+  "temporary_receiver": true,
+  "receipt": "ef4e819df8f1225a478522bdda113e5511c37600d26e4c60d53fce28a0b07dd1",
+  "stop": "time_limit",
+  "elapsed": 1250.166500100051,
+  "clock": 27519283,
+  "route": "park",
+  "declined": 1,
+  "park": 0,
+  "resume": 0,
+  "focus": [
+    1
+  ],
+  "settings": 0,
+  "verified_rgb565_before": 30,
+  "aac_sent": 66,
+  "guide_acks": 12,
+  "goodbye": false,
+  "exit_seen": false,
+  "home": "9aab333be19ceda20dac9097679d5463f1b579b279e2420ce02a1cba236d3378"
+}

@@ -38,6 +38,17 @@ class Revision(unittest.TestCase):
                     self.assertNotEqual(folder(profile,prior),folder(profile,new))
                     self.assertTrue(all(x!=y for x,y in zip(a['pins'],b['pins'],strict=True)))
 
+    def test_lab_knows_every_pinned_revision(self):
+        from check_a011_cycle import lab,HOME
+        expected={HOME/f'{v}-{p}-cycle1':(v,p) for v in REVISIONS for p in PROFILES}
+        expected.update({HOME/f'{v}-{p}-cycle2':(v,p) for v in (R4,R5,R6) for p in PROFILES})
+        self.assertEqual(lab.a011_runs(),expected)
+        with TemporaryDirectory() as tmp,patch.object(lab,'RUN',Path(tmp)/'A011-R7-base-cycle1'):
+            lab.RUN.mkdir()
+            with self.assertRaisesRegex(ValueError,'unrecognized'):
+                lab._run_phase('install-prepared',[],'prepared',HOME,ordered=False,restore=False)
+            self.assertEqual(list(lab.RUN.iterdir()),[])
+
     def test_no_unreviewed_outputs(self):
         for name in ('A011-R7','../A011-R1','',None):
             with self.assertRaises(ValueError):
