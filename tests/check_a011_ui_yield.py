@@ -12,6 +12,23 @@ from check_a011_pair import sizing12
 CASES=((3,0),(3,1),(1,1),(3,4),(1,10))
 
 
+def after_up(raw):
+    if driver.digest(raw)!=sizing12()['sources'][driver.UNIT]:
+        raise ValueError('only the R12 composition')
+    loop=b'    uint32_t pending=0;'
+    end=b'        if (!pending && video->external91 && video->busy_deadline) break;'
+    if raw.count(loop)!=1 or raw.count(end)!=1:raise ValueError('ambiguous touch loop')
+    # Preserve every read through the first UP, including timeout recovery.
+    # Only the next contact can wait for the next normal polling period.
+    return raw.replace(loop,b'''    const int recovering_drag=video->pointer_down && video->touch_timeouts;
+'''+loop).replace(end,b'''        if (recovering_drag && !pending && !video->pointer_down &&
+            action==I30_TOUCH_UP && !video->busy_deadline) {
+            video->next_poll = GetTickCount() + 20U;
+            break;
+        }
+'''+end)
+
+
 def change(raw):
     if driver.digest(raw)!=sizing12()['sources'][driver.UNIT]:
         raise ValueError('only the R12 composition')
@@ -23,19 +40,19 @@ def change(raw):
 
 
 def run():
-    if not __debug__ or sys.argv[1:] not in ([],['--cooldown'],['--remaining']):raise ValueError('fixed R12 stress inputs')
-    mode='cooldown' if sys.argv[1:] else 'bounded'
+    if not __debug__ or sys.argv[1:] not in ([],['--cooldown'],['--remaining'],['--after-up'],['--up-rest']):raise ValueError('fixed R12 stress inputs')
+    mode='up' if sys.argv[1:] in (['--after-up'],['--up-rest']) else 'cooldown' if sys.argv[1:] else 'bounded'
     baseline=reference('r10-retry-input')['session']
     assert reference('r12-guide-matrix')['matched']==len(baseline['cases'])==21
     matrix=CASES
-    if sys.argv[1:]==['--remaining']:
+    if sys.argv[1:] in (['--remaining'],['--up-rest']):
         matrix=tuple((r['after'],r['refusals']) for r in baseline['cases']
                      if (r['after'],r['refusals']) not in CASES)
         assert len(set(matrix))==len(matrix)==16
     build=driver.observe_acquire
     def modify(raw):
-        return change(build(raw))
-    with patch.object(driver,'observe_acquire',modify) if mode=='bounded' else nullcontext():
+        return (after_up if mode=='up' else change)(build(raw))
+    with patch.object(driver,'observe_acquire',modify) if mode!='cooldown' else nullcontext():
         result=runner.verify(partial(collect,baseline=baseline,matrix=matrix,exact=False),
                              swipe=True,display_retry=True,retry_read=True,wave_open=True,version_return=True,
                              space_read=mode=='cooldown')

@@ -1,5 +1,7 @@
 # 다음 작업
 
+- AUDIO.md의 --after-up은 시험 전용이다. 후방 MatchedA011R12Enhanced26 관찰 종료 후 check_a011_camera 및 check_a011_wait --r12 검산. 이후 2194·2195 조작과 정상 복원.
+
 - 최초 손 뗌 이전 호출 순서를 유지하고 다음 누름만 분리할 경우 공백과 지연 재평가. 기존 100ms·3회 기준 보존.
 
 - 후방 종료 후 check_a011_camera MatchedA011R12Enhanced26, check_a011_wait --r12로 평가. 이후 2194·2195와 같은 디스크의 정상 복원, 기본형 순서.

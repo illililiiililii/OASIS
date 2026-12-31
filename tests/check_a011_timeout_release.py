@@ -75,7 +75,7 @@ def exercise(path,*args,packets,extended):
 
 
 def run():
-    if not __debug__ or sys.argv[1:]:raise ValueError('isolated timeout comparison')
+    if not __debug__ or sys.argv[1:] not in ([],['--after-up']):raise ValueError('isolated timeout comparison')
     packets=tuple(trial.audio.emu.stress_frames(30,180,motion=True))
     digest=sha256()
     for data,_ in packets:
@@ -83,6 +83,22 @@ def run():
         digest.update(data)
     assert digest.hexdigest()==reference('r12-guide-matrix')['input_hash']
     results=[]
+    if sys.argv[1:]:
+        import oasis_a011_receiver as driver
+        from check_a011_ui_yield import after_up
+        before=reference('r12-pointer-delays')['before']
+        build=driver.observe_acquire
+        with patch.object(driver,'observe_acquire',lambda raw:after_up(build(raw))):
+            data=runner.verify(partial(exercise,packets=packets,extended=True),
+                               swipe=True,display_retry=True,retry_read=True,wave_open=True,
+                               version_return=True)
+        unit='4f7c2726da624dc05b379be85a86e629f907445b93f12c30153f4a45788453d6'
+        assert data['composition']==sizing12()['sources']|{UNIT:unit}
+        assert not any(data[k] for k in ('physical','installed','release'))
+        for a,b in zip(before,data['session'],strict=True):
+            assert all(a[k]==b[k] for k in ('timeouts','disable','frames','pcm','order','release'))
+        return dict(physical=False,installed=False,clock='simulated ms',source=unit,
+                    before=before,after=data['session'],preemption_cases=2)
     for enabled in (False,True):
         data=runner.verify(partial(exercise,packets=packets,extended=enabled),
                            swipe=True,display_retry=True,retry_read=True,wave_open=True,

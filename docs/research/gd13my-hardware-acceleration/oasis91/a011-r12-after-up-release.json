@@ -1,0 +1,77 @@
+{
+  "physical": false,
+  "installed": false,
+  "clock": "simulated ms",
+  "source": "4f7c2726da624dc05b379be85a86e629f907445b93f12c30153f4a45788453d6",
+  "before": [
+    {
+      "timeouts": 1,
+      "release": 121,
+      "last": 163,
+      "max_gap": 217,
+      "after_last_timeout": 21,
+      "disable": 0,
+      "frames": 36,
+      "pcm": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1"
+    },
+    {
+      "timeouts": 2,
+      "release": 221,
+      "last": 263,
+      "max_gap": 317,
+      "after_last_timeout": 21,
+      "disable": 0,
+      "frames": 36,
+      "pcm": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1"
+    },
+    {
+      "timeouts": 3,
+      "release": 300,
+      "last": 363,
+      "max_gap": 417,
+      "after_last_timeout": 0,
+      "disable": 1,
+      "frames": 36,
+      "pcm": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1"
+    }
+  ],
+  "after": [
+    {
+      "timeouts": 1,
+      "release": 121,
+      "last": 196,
+      "max_gap": 175,
+      "after_last_timeout": 21,
+      "disable": 0,
+      "frames": 36,
+      "pcm": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1"
+    },
+    {
+      "timeouts": 2,
+      "release": 221,
+      "last": 296,
+      "max_gap": 275,
+      "after_last_timeout": 21,
+      "disable": 0,
+      "frames": 36,
+      "pcm": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1"
+    },
+    {
+      "timeouts": 3,
+      "release": 300,
+      "last": 363,
+      "max_gap": 417,
+      "after_last_timeout": 0,
+      "disable": 1,
+      "frames": 36,
+      "pcm": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "order": "4067e2fd822e2fdf9f25869718ecf58ddf04a5f2dd5364cf4b9767bc289971e1"
+    }
+  ],
+  "preemption_cases": 2
+}
