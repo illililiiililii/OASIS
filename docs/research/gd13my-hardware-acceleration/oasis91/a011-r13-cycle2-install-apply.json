@@ -1,0 +1,417 @@
+{
+  "version": "A011-R13",
+  "cycle": 2,
+  "physical": false,
+  "release": false,
+  "cold_verified": false,
+  "prior": "498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb",
+  "receipt": "eda23d1731514c0b76099e99d802605beb0a1952e8031f5f53c73c4c0e8efeaa",
+  "app_count": 125,
+  "space": {
+    "initial": 165079040,
+    "peak": 165590528,
+    "final": 164337664,
+    "volume_free_at_peak": 96553472,
+    "margin_above_floor_at_peak": 2180608,
+    "final_free": 97806336,
+    "final_allowance_clusters": 72242
+  },
+  "media": {
+    "free": 72242,
+    "runs": [
+      [
+        169971,
+        36871
+      ],
+      [
+        210133,
+        8918
+      ],
+      [
+        219613,
+        123
+      ],
+      [
+        221831,
+        20486
+      ],
+      [
+        243284,
+        19116
+      ],
+      [
+        264448,
+        51993
+      ],
+      [
+        316448,
+        2339
+      ],
+      [
+        322420,
+        1
+      ],
+      [
+        322422,
+        12920
+      ]
+    ],
+    "extents": 9
+  },
+  "original": [
+    242317,
+    495104
+  ],
+  "replacement": [
+    167551,
+    496128
+  ],
+  "marker": 1509,
+  "manager": {
+    "side": "install",
+    "trace": "e79a623d8a01e2a1c6b5935f50d8b389a123e0b12c8592e5ad1cd96eada39a05",
+    "final": "10418674ae2586fefee118f792bfd57f6ba29d5846586a8bb84ca9424478148e",
+    "commands": 10177,
+    "window": {
+      "first": 9,
+      "last": 98,
+      "commands": 90,
+      "first_valid_replacement": 99,
+      "previous_chain_shared_at": 8,
+      "independent_backup": false
+    },
+    "changes": [
+      {
+        "first": 0,
+        "marker": true,
+        "marker_size": 1,
+        "marker_byte": 1,
+        "dir_links": 2,
+        "exe": "old",
+        "backup": "absent",
+        "same_entry_chain": false,
+        "last": 0
+      },
+      {
+        "first": 1,
+        "marker": true,
+        "marker_size": 0,
+        "marker_byte": null,
+        "dir_links": 2,
+        "exe": "old",
+        "backup": "absent",
+        "same_entry_chain": false,
+        "last": 4
+      },
+      {
+        "first": 5,
+        "marker": true,
+        "marker_size": 1,
+        "marker_byte": 1,
+        "dir_links": 2,
+        "exe": "old",
+        "backup": "absent",
+        "same_entry_chain": false,
+        "last": 7
+      },
+      {
+        "first": 8,
+        "marker": true,
+        "marker_size": 1,
+        "marker_byte": 1,
+        "dir_links": 2,
+        "exe": "old",
+        "backup": "old",
+        "same_entry_chain": true,
+        "last": 8
+      },
+      {
+        "first": 9,
+        "marker": true,
+        "marker_size": 1,
+        "marker_byte": 1,
+        "dir_links": 2,
+        "exe": "absent",
+        "backup": "old",
+        "same_entry_chain": false,
+        "last": 75
+      },
+      {
+        "first": 76,
+        "marker": true,
+        "marker_size": 1,
+        "marker_byte": 1,
+        "dir_links": 2,
+        "exe": "empty",
+        "backup": "old",
+        "same_entry_chain": false,
+        "last": 78
+      },
+      {
+        "first": 79,
+        "marker": true,
+        "marker_size": 1,
+        "marker_byte": 1,
+        "dir_links": 2,
+        "exe": "unconfirmed-chain",
+        "backup": "old",
+        "same_entry_chain": false,
+        "last": 98
+      },
+      {
+        "first": 99,
+        "marker": true,
+        "marker_size": 1,
+        "marker_byte": 1,
+        "dir_links": 2,
+        "exe": "new",
+        "backup": "old",
+        "same_entry_chain": false,
+        "last": 10157
+      },
+      {
+        "first": 10158,
+        "marker": false,
+        "marker_size": null,
+        "marker_byte": null,
+        "dir_links": 2,
+        "exe": "new",
+        "backup": "old",
+        "same_entry_chain": false,
+        "last": 10160
+      },
+      {
+        "first": 10161,
+        "marker": false,
+        "marker_size": null,
+        "marker_byte": null,
+        "dir_links": 2,
+        "exe": "new",
+        "backup": "absent",
+        "same_entry_chain": false,
+        "last": 10177
+      }
+    ]
+  },
+  "post_marker": 19,
+  "old_extents": [
+    [
+      242317,
+      967
+    ]
+  ],
+  "new_extents": [
+    [
+      167551,
+      28
+    ],
+    [
+      167647,
+      941
+    ]
+  ],
+  "equal_but_incomplete": 10,
+  "marker_to_return_ticks": 247504,
+  "observations": [
+    {
+      "cmd": 10158,
+      "fats_equal": true,
+      "outstanding": [
+        968,
+        968
+      ],
+      "backup_present": true,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10159,
+      "fats_equal": false,
+      "outstanding": [
+        967,
+        968
+      ],
+      "backup_present": true,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10160,
+      "fats_equal": true,
+      "outstanding": [
+        967,
+        967
+      ],
+      "backup_present": true,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10161,
+      "fats_equal": true,
+      "outstanding": [
+        967,
+        967
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10162,
+      "fats_equal": false,
+      "outstanding": [
+        852,
+        967
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10163,
+      "fats_equal": true,
+      "outstanding": [
+        852,
+        852
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10164,
+      "fats_equal": false,
+      "outstanding": [
+        724,
+        852
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10165,
+      "fats_equal": true,
+      "outstanding": [
+        724,
+        724
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10166,
+      "fats_equal": false,
+      "outstanding": [
+        596,
+        724
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10167,
+      "fats_equal": true,
+      "outstanding": [
+        596,
+        596
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10168,
+      "fats_equal": false,
+      "outstanding": [
+        468,
+        596
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10169,
+      "fats_equal": true,
+      "outstanding": [
+        468,
+        468
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10170,
+      "fats_equal": false,
+      "outstanding": [
+        340,
+        468
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10171,
+      "fats_equal": true,
+      "outstanding": [
+        340,
+        340
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10172,
+      "fats_equal": false,
+      "outstanding": [
+        212,
+        340
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10173,
+      "fats_equal": true,
+      "outstanding": [
+        212,
+        212
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10174,
+      "fats_equal": false,
+      "outstanding": [
+        84,
+        212
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10175,
+      "fats_equal": true,
+      "outstanding": [
+        84,
+        84
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10176,
+      "fats_equal": false,
+      "outstanding": [
+        0,
+        84
+      ],
+      "backup_present": false,
+      "tail_closed": false
+    },
+    {
+      "cmd": 10177,
+      "fats_equal": true,
+      "outstanding": [
+        0,
+        0
+      ],
+      "backup_present": false,
+      "tail_closed": true
+    }
+  ]
+}

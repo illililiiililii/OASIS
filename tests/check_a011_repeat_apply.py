@@ -6,7 +6,7 @@ import sys
 from check_a011_completion import cuts,terminal
 from check_a011_cycle import read_disk,verify_release
 from check_a011_lineage import audit_start,read_receipt,verify_origin,lab,R13,ORDER
-from check_a011_manager_window import ROOT,slot,image,replay
+from check_a011_manager_window import ROOT,slot,image,replay,extents
 from check_a011_restore_receipt import space
 from check_a011_tail_plan import before,match_preparation
 from check89_tail import analyze
@@ -63,6 +63,7 @@ def applied(side):
                 prior=proof['receipt'],receipt=pin,app_count=expected,space=budget,
                 media=row['media'],original=original,replacement=replacement,marker=marker,
                 manager=result,post_marker=len(obs)-1,
+                old_extents=extents(original),new_extents=extents(replacement),
                 equal_but_incomplete=sum(r['fats_equal'] for r in obs[:-1]),
                 marker_to_return_ticks=elapsed,observations=obs)
 

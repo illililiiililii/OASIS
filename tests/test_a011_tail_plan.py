@@ -19,6 +19,19 @@ class TailPlan(unittest.TestCase):
         for head,n in ((0,967),(242317,966),(512000,969)):
             with self.assertRaises(ValueError):list(groups(head,n))
 
+    def test_second_restore_does_not_release_intervening_clusters(self):
+        rows=plan('restore',167551,1509)
+        self.assertEqual(len(rows),23)
+        for copy in (0,1):
+            blocks=rows[3+copy::2]
+            self.assertEqual([r['copy'] for r in blocks],[copy]*10)
+            self.assertEqual([r['first']//128 for r in blocks],list(range(1308,1318)))
+            self.assertEqual(sum(r['count'] for r in blocks),969)
+            self.assertEqual((blocks[1]['first'],blocks[1]['last'],blocks[1]['count']),
+                             (167552,167679,60))
+        chain=[k for a,b in groups(167551,969) for k in range(a,b+1)]
+        self.assertEqual(chain,list(range(167551,167579))+list(range(167647,168588)))
+
     def test_reordered_or_shortened_trace_is_not_a_new_layout(self):
         for head in (1509,242317):
             rows=[dict(r,cmd=11+i) for i,r in enumerate(plan('install',head,1508))]

@@ -61,15 +61,47 @@ def contiguous(disk,base,head,n):
             all(fat(disk,base,k)==k+1 for k in range(head,head+n-1)))
 
 
+def extents(entry):
+    """Only allow the observed fragmentation of the second R13 install."""
+    if entry==(167551,496128):
+        return ((167551,28),(167647,941))
+    head,size=entry
+    return ((head,size//512),)
+
+
+def links_and_bytes(disk,entry):
+    head,size=entry
+    runs=extents(entry)
+    if not runs or head!=runs[0][0] or sum(n for _,n in runs)*512!=size:
+        raise ValueError('wrong manager size')
+    chunks=[]
+    used=set()
+    for i,(first,n) in enumerate(runs):
+        if not 2<=first<first+n<=512002 or any(k in used for k in range(first,first+n)):
+            return None
+        used.update(range(first,first+n))
+        for base in (RES,RES+FAT):
+            if any(fat(disk,base,k)!=k+1 for k in range(first,first+n-1)):
+                return None
+            last=fat(disk,base,first+n-1)
+            if (last!=runs[i+1][0] if i+1<len(runs) else last<0xffffff8):
+                return None
+        start=(ROOT+first-2)*512
+        part=memoryview(disk)[start:start+512*n]
+        if len(part)!=512*n:
+            return None
+        chunks.append(part)
+    return b''.join(chunks)
+
+
 def image(disk,entry,tail):
     if entry is None:return 'absent'
     head,size=entry
     if (head,size)==(0,0):return 'empty'
     if not head or size not in (495104,496128):return 'incomplete'
-    start=(ROOT+head-2)*512
-    if not all(contiguous(disk,base,head,size//512) for base in (RES,RES+FAT)):
-        return 'unconfirmed-chain'
-    digest=sha256(memoryview(disk)[start:start+size]).hexdigest()
+    payload=links_and_bytes(disk,entry)
+    if payload is None:return 'unconfirmed-chain'
+    digest=sha256(payload).hexdigest()
     if digest==tail['backup_sha256']:return 'old'
     if digest==tail['manager_sha256']:return 'new'
     return 'unconfirmed-bytes'
@@ -127,16 +159,16 @@ def replay(side,disk,trace,tail,expected,heads):
     initial,new=heads
     if (initial!=slot(disk,ROOT+2,7,'ucomh_new.exe') or image(disk,initial,tail)!='old' or
             new[1]!=(496128 if side=='install' else 495104) or
-            not 2<=new[0]<new[0]+new[1]//512<=512002 or
-            not (initial[0]+initial[1]//512<=new[0] or new[0]+new[1]//512<=initial[0])):
+            any(not 2<=k<k+n<=512002 for k,n in extents(new)) or
+            any(a<b+m and b<a+n for a,n in extents(initial) for b,m in extents(new))):
         raise ValueError('unconfirmed or overlapping manager placements')
-    # The pinned records each use one contiguous range for each manager.
+    ranges=[run for entry in heads for run in extents(entry)]
     watched={ROOT,ROOT+2,ROOT+322421-2,ROOT+tail['marker_cluster']-2}
     for base in (RES,RES+FAT):
         watched.update((base,base+322421//128))
-        for head,size in heads:
-            watched.update(range(base+head//128,base+(head+size//512-1)//128+1))
-    windows=[(ROOT+h-2,ROOT+h-2+n//512) for h,n in heads]
+        for head,n in ranges:
+            watched.update(range(base+head//128,base+(head+n-1)//128+1))
+    windows=[(ROOT+h-2,ROOT+h-2+n) for h,n in ranges]
     changes=[dict(first=0,**inspect(disk,tail,initial))]
     assert changes[0]['exe']=='old' and changes[0]['backup']=='absent'
     with trace.open('rb') as stream:

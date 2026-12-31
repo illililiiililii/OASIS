@@ -34,6 +34,35 @@ class Manager(TestCase):
             with self.assertRaisesRegex(ValueError,'overlapping'):
                 window.replay('install',None,None,{},None,[(1509,495104),(323923,496128)])
 
+    def test_second_manager_requires_both_exact_jumps_and_last_bytes(self):
+        from unittest.mock import patch
+        import check_a011_manager_window as window
+        self.assertEqual(window.extents((167551,496128)),((167551,28),(167647,941)))
+        # Same run lengths and gap in a small volume, with nonzero gap bytes.
+        disk=bytearray((ROOT+1100)*512)
+        runs=((2,28),(98,941))
+        chain=[k for head,n in runs for k in range(head,head+n)]
+        payload=bytearray()
+        for i,k in enumerate(chain):
+            offset=(ROOT+k-2)*512
+            block=bytes([1+i%251])*512
+            payload.extend(block)
+            disk[offset:offset+512]=block
+            for base in (RES,RES+FAT):
+                pack_into('<I',disk,base*512+4*k,chain[i+1] if i+1<len(chain) else 0xfffffff)
+        disk[(ROOT+28)*512]=99
+        tail=dict(manager_sha256=sha256(payload).hexdigest(),backup_sha256='old')
+        with patch.object(window,'extents',return_value=runs):
+            entry=(2,496128)
+            self.assertEqual(image(disk,entry,tail),'new')
+            for base in (RES,RES+FAT):
+                for k,bad in ((29,30),(29,29),(98,0),(1038,1039)):
+                    other=disk.copy()
+                    pack_into('<I',other,base*512+4*k,bad)
+                    self.assertEqual(image(other,entry,tail),'unconfirmed-chain')
+            disk[(ROOT+1038-1)*512-1]^=1
+            self.assertEqual(image(disk,entry,tail),'unconfirmed-bytes')
+
     def test_alias_checksum(self):
         entry=bytes.fromhex('41750043006f006d0048000f00275f004e00650077002e006500000078006500')
         self.assertEqual(filename(entry,b'UCOMH_NEEXE'),'ucomh_new.exe')
