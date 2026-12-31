@@ -19,6 +19,51 @@ int exercise(void)
     bt.controls=HOME_AV_BT|HOME_AV_MEDIA_READY|HOME_AV_PLAYING|(7U<<22);
     bt.in.owner=4;
     bt.in.bt=1;
+#ifdef CHECK_VOLUME_LATE
+    /* A delayed report within this same playback owner is not a clock
+     * for a subsequent user adjustment. Still recheck the live route. */
+    for(unsigned i=0;i<2;i++)for(unsigned wrap=0;wrap<2;wrap++){
+        SourceView v=i ? bt : usb;
+        unsigned kind=i ? 0x38U : 0xd6U;
+        uint32_t now=wrap ? 2U : 100U;
+        for(unsigned scenario=0;scenario<10;scenario++){
+            SourceView live=v;
+            s=(SourceVolume){0};
+            begin54(&a,v.in.owner);
+            if(!change(&s,&a,v,7,now-6) ||
+               !volume_received(&s,&a,v,v.in.owner,kind,7,now-5) ||
+               !change(&s,&a,v,11,now))return 90;
+            if(scenario==3)live.in.reverse=1;
+            if(scenario==4)live.in.warning=1;
+            if(scenario==5)live.in.call=1;
+            if(scenario==6)live.guidance=1;
+            if(scenario==7)live.in.owner++;
+            if(scenario==8)live.controls|=HOME_AV_PAUSED;
+            uint32_t stale=scenario==1 ? now-7 : scenario==9 ? now+0x80000000U : now-3;
+            if(volume_received(&s,&a,live,v.in.owner,kind,11,stale) ||
+               s.value[i]!=7)return 91;
+            if((scenario<3)!=!!s.waiting)return 92+scenario;
+            if(a.observed[i].stamp!=((scenario==1 || scenario==9) ? now-5 : stale))return 101;
+            if(volume_received(&s,&a,v,v.in.owner,kind,11,now+(scenario==2 ? 12 : 6))
+               !=(scenario<2) || s.waiting)return 102+scenario;
+            if(volume_remembered(&s,&a,v)!=(scenario<2 ? 11 : 7))return 111+scenario;
+        }
+    }
+    return 0;
+#endif
+#ifdef CHECK_VOLUME_POWER
+    for(unsigned power=0;power<3;power++){
+        begin54(&a,3);
+        s=(SourceVolume){0};
+        if(!change(&s,&a,usb,5,1) || !volume_received(&s,&a,usb,3,0xd6,5,2) ||
+           !change(&s,&a,usb,7,3))return 120;
+        SourceView lost=usb;
+        lost.in.power=power==0 ? 0 : power==1 ? 2 : 255;
+        volume_review(&s,&a,lost,4);
+        if(s.valid || s.waiting || volume_remembered(&s,&a,usb)!=-1)return 121+power;
+    }
+    return 0;
+#endif
 #ifdef CHECK_PREVIOUS_OWNER
     /* An old owner's delayed reply must neither confirm the new gesture
      * nor supply a clock for its observation window. */

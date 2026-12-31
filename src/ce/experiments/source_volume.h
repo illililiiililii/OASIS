@@ -40,7 +40,7 @@ static inline unsigned volume_source(const Audio54 *a,SourceView v)
  * Saved values are volatile, never backed up or sent to a device. */
 static inline void volume_review(SourceVolume *s,const Audio54 *a,SourceView v,uint32_t now)
 {
-    if (!v.in.power) { *s=(SourceVolume){0}; return; }
+    if (v.in.power!=1) { *s=(SourceVolume){0}; return; }
     if (s->waiting && (v.in.user_volume || volume_source(a,v)>=AV54_NAV ||
         s->owner!=a->epoch || s->context!=home_source_context(v.sample,v.controls) ||
         now-s->when>=s->window || s->expected>v.limit)) s->waiting=0;
@@ -70,6 +70,15 @@ static inline int volume_received(SourceVolume *s,Audio54 *a,SourceView v,uint32
      * gesture. The next local event still checks the original deadline. */
     if (epoch!=a->epoch || !epoch) {
         volume_review(s,a,v,s->when);
+        return 0;
+    }
+    /* Within one owner, the receiver may deliver a pre-gesture sample
+     * late. Keep the independent route history in order, but never use
+     * that sample to expire or confirm the gesture. An exactly half-range
+     * timestamp is ambiguous and still cancels via the normal review. */
+    if (s->waiting && stamp-s->when>0x80000000U) {
+        volume_review(s,a,v,s->when);
+        report54(a,epoch,kind,value,stamp);
         return 0;
     }
     volume_review(s,a,v,stamp);
