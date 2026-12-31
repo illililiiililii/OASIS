@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R11 개선형 가상 준비가 진행 중이다. 3번 미디어 열기 중 홈·AA·BT 전환 경합 수정 후보와 ARM 결과는 MEDIA.md. R11 설치본 미교체.
+
 - R11 개선형 가상 CE 준비 중. R8 AAC 재합류 입력과 DMA 무음의 차이를 AUDIO.md에 분리했다. 시험 중복 금지.
 
 - R11 현장 점검 초안 및 PAIRING.json은 astra92/A011-R11-field-PC-HOLD/06-Field-Guide에 분리했다. READY.md 참조. 가상 CE 준비 계속.

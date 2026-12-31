@@ -227,6 +227,32 @@ static int valid_frequency(unsigned band, unsigned frequency)
            ((band == 0x81 || band == 0x82) && frequency >= 8750 && frequency <= 10800);
 }
 
+#ifdef OASIS_OPEN92
+/* The AV listener has already consumed the request. A new Home command
+ * must stay pending. The earlier sample cannot authorize opening over a
+ * replacement panel, a new BT connection or a projected display. */
+static int current_open(AvBridge *bridge, unsigned source, unsigned sample,
+                        uint32_t owner, uint32_t tick, int32_t seq, uint32_t epoch)
+{
+    const volatile HomeRadioState *state = bridge->snapshot;
+    if (sample && bridge->band() != ((sample >> 16) & 255U))
+        return 0;
+    if (bridge->source() != source || bridge->drive() ||
+        (uint32_t)(uintptr_t)FindWindowW(I30_HOME_PANEL_CLASS,0) != owner ||
+        FindWindowW(I30_HOME_PROJECTION_CLASS,0) || !i30_stock_display_safe() ||
+        GetTickCount() - tick > 1500 || state->window != owner || state->command)
+        return 0;
+    if (media_source(source) != HOME_AV_BT)
+        return 1;
+    /* A completed caption refresh can change the sequence even when
+     * the phone and playback state are unchanged. The BT owner advances
+     * the full epoch for a peer or transport change. */
+    const int32_t latest = state->bt_sequence;
+    return !((seq | latest) & 1) && state->bt_epoch == epoch &&
+           state->bt_sequence == latest;
+}
+#endif
+
 #ifdef OASIS_RADIO91
 /* Source 1 survives an FM bank change. The stock preset table is mutable,
  * so compare the requested station, not the address of the table. */
@@ -552,6 +578,9 @@ void i30_home_publish_radio(void)
 #endif
 #ifdef OASIS_GUARD84
                            && attached84(bridge, source_flags, controls, 0, tick)
+#endif
+#ifdef OASIS_OPEN92
+                           && current_open(bridge, source, sample, owner, tick, seq, epoch)
 #endif
                            )
                     bridge->open(3);

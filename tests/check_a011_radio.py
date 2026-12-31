@@ -8,7 +8,7 @@ from struct import pack
 import sys
 
 import pefile
-from check_a011_readback import R9,folder,record,read,hashes,app_files
+from check_a011_readback import R9,R11,folder,record,read,hashes,app_files
 from check_a011_bt_owner import home,BT
 from check_a011_bt_pair import exercise
 from test_map_route65 import RouteFixture
@@ -16,9 +16,10 @@ from media17_lab import (ROOT,ARCHIVE_NAMES,HOME_SOURCE_SHA,patch_av,
                          reflow_radio,reflow_radio_grid)
 
 
-def blobs():
-    spec=record('enhanced',R9)
-    dest=folder('enhanced',R9)
+def blobs(version=R9):
+    if version not in (R9,R11):raise ValueError('pinned AV inputs only')
+    spec=record('enhanced',version)
+    dest=folder('enhanced',version)
     pair=read(dest/'USB/GD13MY',tuple(spec['archive']))
     actual=hashes(pair)
     assert all(actual[k]==v for k,v in spec['files'].items())
@@ -34,14 +35,15 @@ def blobs():
     def build(enabled):
         code=patch_av(stock,Path(home.COMPILER),home.rom_exports(Path(home.EXPORTS)),
                       media_lab=True,bt_lab=True,open79=True,intent83=True,recheck83=True,
-                      guard84=True,media85=True,rear81=True,radio91=enabled)
+                      guard84=True,media85=True,rear81=True,radio91=enabled or version==R11,
+                      open92=enabled and version==R11)
         return reflow_radio_grid(reflow_radio(code))
     assert build(False)==current
     bt,=(b for k,b in modules.items() if k.casefold()==BT)
     return current,build(True),modules[home.NAVI_EXE],bt
 
 
-def tap(a,nav,names,cmd):
+def tap(a,nav,names,cmd,context=0x810000):
     f=RouteFixture('runTest')
     f.pe=nav
     f.home_api=tuple(names[x.ordinal] for x in f.pe.DIRECTORY_ENTRY_IMPORT[-1].imports)
@@ -57,12 +59,12 @@ def tap(a,nav,names,cmd):
     f.cpu.mem_write(base,bytes(a.cpu.mem_read(home.STACK,328)))
     f.cpu.mem_write(f.state+48,pack('<II',base,home.word(f.cpu,base+4)))
     f.cpu.mem_write(f.state+24,pack('<I',home.word(f.cpu,base)))
-    x,y={1:(470,316),2:(740,316),6:(510,248)}[cmd]
+    x,y={1:(470,316),2:(740,316),3:(605,178),6:(510,248)}[cmd]
     for msg in (0x201,0x202):
         f.msg(msg,x,y,window=home.PANEL)
     assert f.av_requests==[(home.word(f.cpu,base+20),0x8052,home.PANEL)],(x,y,f.av_requests)
     assert home.word(f.cpu,base+16)==cmd and home.word(f.cpu,base+12)==a.tick
-    assert home.word(f.cpu,base+156)==0x810000
+    assert home.word(f.cpu,base+156)==context
     a.cpu.mem_write(home.STACK,bytes(f.cpu.mem_read(base,328)))
 
 

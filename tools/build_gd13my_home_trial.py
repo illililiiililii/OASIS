@@ -87,6 +87,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if 'guard84' in symbols: command.append('-DOASIS_GUARD84')
         if 'media85' in symbols: command.append('-DOASIS_MEDIA85')
         if 'radio91' in symbols: command.append('-DOASIS_RADIO91')
+        if 'open92' in symbols: command.append('-DOASIS_OPEN92')
         if 'open79' in symbols: command.append('-DOASIS_OPEN79')
         if 'last85' in symbols: command.append('-DOASIS_LAST85')
         if 'post86' in symbols: command.append('-DOASIS_POST86')
@@ -493,7 +494,9 @@ def patch_bluetooth_lab(stock, compiler, exports, *, bt61=False, bt85=False):
     )
 
 
-def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False, open79=False, paint80=False, rear81=False, intent83=False, recheck83=False, guard84=False, media85=False, radio91=False):
+def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False, open79=False, paint80=False, rear81=False, intent83=False, recheck83=False, guard84=False, media85=False, radio91=False, open92=False):
+    if open92 and not (radio91 and open79 and bt_lab):
+        raise ValueError('open92 requires guarded radio, media open and BT observations')
     if radio91 and not media85: raise ValueError('radio91 requires media85')
     if media85 and not guard84: raise ValueError('media85 requires guard84')
     if guard84 and not recheck83: raise ValueError('guard84 requires recheck83')
@@ -526,6 +529,7 @@ def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False, open79=
          **({'guard84':1} if guard84 else {}),
          **({'media85':1} if media85 else {}),
          **({'radio91':1} if radio91 else {}),
+         **({'open92':1} if open92 else {}),
          **({'rear_fill81':0x78d40, 'rear_return81':0x530d0, 'rear_layer81':0x7ef00,
              'rear_after81':0x78db8, 'rear_test81':0x7ef4c, 'rear_plain81':0x7f01c} if rear81 else {}),
          **({'rear_resume80':0x53110} if paint80 else {})}, 'av_bridge',
