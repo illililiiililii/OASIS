@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 16시 23분 · [R6 설치본 FM1·DMB·AA 복귀 통과](research/gd13my-hardware-acceleration/oasis91/MEDIA.md). 후방 MatchedA011R6Enhanced26 단독 시작.
+
 - 2134의 7개 시계 전체가 같은 분의 기존 CE 자료와 각각 일치했다. [대조 위치](research/gd13my-hardware-acceleration/oasis91/READY.md).
 
 - 16시 18분 · [2134 지도 전환·동일 세션 복귀와 화면 차이](research/gd13my-hardware-acceleration/oasis91/READY.md). 2135 튜너 시험 진행.

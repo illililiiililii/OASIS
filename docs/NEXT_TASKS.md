@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 후방 셸 43796, Python 40108/32092. astra92/a011-r6-enhanced-rear 종료 후 check_a011_camera MatchedA011R6Enhanced26으로 판독. 이후 정상 복원.
+
 - 2134 시계 자료 대조 완료. 2135 진행 확인 후 기존 후방·복원 순서를 유지한다.
 
 - 2135 단일 CE 셸 38856, Python 25160/33696. astra92/a011-r6-enhanced-tuner와 astra62/mtls89renderTuner1372135 확인 후 R6 개선형 후방·정상 복원. 2134 재실행 없이 분 경계와 실제 글자 모양을 저장 자료로 대조한다.
