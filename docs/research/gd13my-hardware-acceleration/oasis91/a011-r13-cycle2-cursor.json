@@ -1,0 +1,417 @@
+{
+  "version": "A011-R13",
+  "physical": false,
+  "modified": false,
+  "release": false,
+  "receipts": {
+    "first": "498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb",
+    "applied": "eda23d1731514c0b76099e99d802605beb0a1952e8031f5f53c73c4c0e8efeaa",
+    "cold": "cb87ab439ddb6be14dc1c8af80ff8f32d17ffd7cd0de9060a0ebd797b0ac3d04"
+  },
+  "model": "next fit from assumed marker + 1; gap and previous upper sectors fitted, not physical limits",
+  "gap": [
+    262400,
+    264447
+  ],
+  "controls": [
+    {
+      "marker": 322420,
+      "observed_above_budget": [],
+      "first_mismatch_without_gap": null,
+      "gap_assumed": false,
+      "matched_files": 18,
+      "media_runs": [
+        [
+          326270,
+          66946
+        ],
+        [
+          5,
+          1501
+        ],
+        [
+          11480,
+          1223
+        ],
+        [
+          14408,
+          52
+        ],
+        [
+          14732,
+          83045
+        ]
+      ]
+    },
+    {
+      "marker": 1509,
+      "observed_above_budget": [
+        [
+          394624,
+          27
+        ],
+        [
+          394752,
+          941
+        ]
+      ],
+      "first_mismatch_without_gap": "/application/av/rbmedia_lit.gcf",
+      "gap_assumed": true,
+      "matched_files": 12,
+      "media_runs": [
+        [
+          244639,
+          17761
+        ],
+        [
+          264448,
+          51993
+        ],
+        [
+          316448,
+          2339
+        ],
+        [
+          322420,
+          1
+        ],
+        [
+          322422,
+          1501
+        ],
+        [
+          324892,
+          68324
+        ],
+        [
+          394624,
+          27
+        ],
+        [
+          394752,
+          941
+        ],
+        [
+          5,
+          1501
+        ],
+        [
+          11480,
+          1223
+        ],
+        [
+          14408,
+          52
+        ],
+        [
+          14732,
+          7104
+        ]
+      ]
+    },
+    {
+      "marker": 1509,
+      "observed_above_budget": [
+        [
+          394624,
+          28
+        ],
+        [
+          394752,
+          942
+        ]
+      ],
+      "first_mismatch_without_gap": "/application/av/rbmedia_lit.gcf",
+      "gap_assumed": true,
+      "matched_files": 18,
+      "media_runs": [
+        [
+          169971,
+          36871
+        ],
+        [
+          210133,
+          8918
+        ],
+        [
+          219613,
+          123
+        ],
+        [
+          221831,
+          20486
+        ],
+        [
+          243284,
+          19116
+        ],
+        [
+          264448,
+          51993
+        ],
+        [
+          316448,
+          2339
+        ],
+        [
+          322420,
+          1
+        ],
+        [
+          322422,
+          12920
+        ]
+      ]
+    }
+  ],
+  "assumed_restore_marker": 1509,
+  "predictions": [
+    {
+      "skip": false,
+      "high_window": 0,
+      "manager": [
+        [
+          91631,
+          967
+        ]
+      ],
+      "media": {
+        "runs": [
+          [
+            93953,
+            73598
+          ],
+          [
+            168588,
+            315
+          ],
+          [
+            168908,
+            37934
+          ],
+          [
+            210133,
+            8918
+          ],
+          [
+            219613,
+            123
+          ],
+          [
+            221831,
+            31879
+          ]
+        ],
+        "tail_1501_contiguous": true,
+        "backwards": false,
+        "overlap_3083_3091": false
+      }
+    },
+    {
+      "skip": false,
+      "high_window": 970,
+      "manager": [
+        [
+          91631,
+          967
+        ]
+      ],
+      "media": {
+        "runs": [
+          [
+            93953,
+            73598
+          ],
+          [
+            168588,
+            315
+          ],
+          [
+            168908,
+            37934
+          ],
+          [
+            210133,
+            8918
+          ],
+          [
+            219613,
+            123
+          ],
+          [
+            221831,
+            31879
+          ]
+        ],
+        "tail_1501_contiguous": true,
+        "backwards": false,
+        "overlap_3083_3091": false
+      }
+    },
+    {
+      "skip": false,
+      "high_window": 118786,
+      "manager": [
+        [
+          91631,
+          967
+        ]
+      ],
+      "media": {
+        "runs": [
+          [
+            93953,
+            73598
+          ],
+          [
+            168588,
+            315
+          ],
+          [
+            168908,
+            37934
+          ],
+          [
+            210133,
+            8918
+          ],
+          [
+            219613,
+            123
+          ],
+          [
+            221831,
+            31879
+          ]
+        ],
+        "tail_1501_contiguous": true,
+        "backwards": false,
+        "overlap_3083_3091": false
+      }
+    },
+    {
+      "skip": true,
+      "high_window": 0,
+      "manager": [
+        [
+          91631,
+          967
+        ]
+      ],
+      "media": {
+        "runs": [
+          [
+            93953,
+            73598
+          ],
+          [
+            168588,
+            315
+          ],
+          [
+            168908,
+            37934
+          ],
+          [
+            210133,
+            8918
+          ],
+          [
+            219613,
+            123
+          ],
+          [
+            221831,
+            31879
+          ]
+        ],
+        "tail_1501_contiguous": true,
+        "backwards": false,
+        "overlap_3083_3091": false
+      }
+    },
+    {
+      "skip": true,
+      "high_window": 970,
+      "manager": [
+        [
+          91631,
+          967
+        ]
+      ],
+      "media": {
+        "runs": [
+          [
+            93953,
+            73598
+          ],
+          [
+            168588,
+            315
+          ],
+          [
+            168908,
+            37934
+          ],
+          [
+            210133,
+            8918
+          ],
+          [
+            219613,
+            123
+          ],
+          [
+            221831,
+            31879
+          ]
+        ],
+        "tail_1501_contiguous": true,
+        "backwards": false,
+        "overlap_3083_3091": false
+      }
+    },
+    {
+      "skip": true,
+      "high_window": 118786,
+      "manager": [
+        [
+          91631,
+          967
+        ]
+      ],
+      "media": {
+        "runs": [
+          [
+            93953,
+            73598
+          ],
+          [
+            168588,
+            315
+          ],
+          [
+            168908,
+            37934
+          ],
+          [
+            210133,
+            8918
+          ],
+          [
+            219613,
+            123
+          ],
+          [
+            221831,
+            31879
+          ]
+        ],
+        "tail_1501_contiguous": true,
+        "backwards": false,
+        "overlap_3083_3091": false
+      }
+    }
+  ],
+  "observed_second_restore": false
+}

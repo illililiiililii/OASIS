@@ -59,7 +59,11 @@ def applied(side):
         with trace.open('rb') as f:
             obs=cuts(disk,f,tail,repeat_side=side)
         assert disk==final
-    return dict(version=R13,cycle=2,physical=False,release=False,cold_verified=False,
+    comparison={}
+    if side=='restore':
+        from check_a011_cursor import compare
+        comparison['placement_check']=compare(marker,extents(replacement),row['media']['runs'])
+    return dict(version=R13,cycle=2,physical=False,release=False,cold_verified=False,**comparison,
                 prior=proof['receipt'],receipt=pin,app_count=expected,space=budget,
                 media=row['media'],original=original,replacement=replacement,marker=marker,
                 manager=result,post_marker=len(obs)-1,

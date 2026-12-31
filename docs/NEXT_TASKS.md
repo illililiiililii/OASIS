@@ -1,5 +1,7 @@
 # 다음 작업
 
+- restore-prepared PID 39368 검증 완료·종료 확인 후 check_a011_tail_plan restore를 먼저 저장하고 준비 영수증과 예상 FAT 해제 순서를 고정한다. 적용 후 check_a011_repeat_apply restore의 placement_check와 선반환 검산, 이후 복원 콜드. 2회차 체인 변경 시에만 후방 재검증.
+
 - 진행 중인 R13 cycle2 restore-prepared 종료와 Verified 확인 전 CE 중복 금지. 완료 시 check_a011_tail_plan restore로 68개 중간 클러스터를 제외한 기존 관리자와 표식 확인 후 restore-applied 시작.
 
 - 진행 중인 2회차 install-cold 확인. Verified·정상 종료 후 check_a011_completion 및 check_a011_user_data로 마지막 설정 관측과 저장된 저널 해시 일치 확인. 불완전한 최초 저널로 복원 진행 금지.
