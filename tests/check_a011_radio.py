@@ -59,7 +59,7 @@ def tap(a,nav,names,cmd,context=0x810000):
     f.cpu.mem_write(base,bytes(a.cpu.mem_read(home.STACK,328)))
     f.cpu.mem_write(f.state+48,pack('<II',base,home.word(f.cpu,base+4)))
     f.cpu.mem_write(f.state+24,pack('<I',home.word(f.cpu,base)))
-    x,y={1:(470,316),2:(740,316),3:(605,178),6:(510,248)}[cmd]
+    x,y={1:(470,316),2:(740,316),3:(605,178),4:(600,316),6:(510,248)}[cmd]
     for msg in (0x201,0x202):
         f.msg(msg,x,y,window=home.PANEL)
     assert f.av_requests==[(home.word(f.cpu,base+20),0x8052,home.PANEL)],(x,y,f.av_requests)

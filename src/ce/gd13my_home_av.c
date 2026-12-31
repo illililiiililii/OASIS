@@ -202,6 +202,17 @@ static int attached84(AvBridge *bridge, unsigned flags, unsigned controls, int s
         unsigned status = bridge->ipod_connection ? bridge->ipod_connection() : 0;
         if (status < 2 || status == UINT32_MAX)
             return 0;
+#ifdef OASIS_OPEN92
+        /* Match the same transport state Home saw. A cable can stay
+         * attached across an external pause or a fresh source selection. */
+        if (seek && (controls & (HOME_AV_PLAYING | HOME_AV_PAUSED | HOME_AV_STOPPED))) {
+            const unsigned expected = controls & HOME_AV_PLAYING ? 1U :
+                                      controls & HOME_AV_PAUSED ? 2U : 0U;
+            if (!bridge->ipod_received || !bridge->ipod_received() ||
+                !bridge->ipod_playback || bridge->ipod_playback() != expected)
+                return 0;
+        }
+#endif
     } else if (flags == HOME_AV_AUX) {
         if (!bridge->aux_connection || bridge->aux_connection() != 1)
             return 0;
@@ -231,7 +242,7 @@ static int valid_frequency(unsigned band, unsigned frequency)
 /* The AV listener has already consumed the request. A new Home command
  * must stay pending. The earlier sample cannot authorize opening over a
  * replacement panel, a new BT connection or a projected display. */
-static int current_open(AvBridge *bridge, unsigned source, unsigned sample,
+static int current_media(AvBridge *bridge, unsigned source, unsigned sample,
                         uint32_t owner, uint32_t tick, int32_t seq, uint32_t epoch)
 {
     const volatile HomeRadioState *state = bridge->snapshot;
@@ -561,6 +572,9 @@ void i30_home_publish_radio(void)
                     && bridge->source() == source && bridge->drive() == 0
                     && attached84(bridge, source_flags, controls, 1, tick)
 #endif
+#ifdef OASIS_OPEN92
+                    && (sample || current_media(bridge, source, sample, owner, tick, seq, epoch))
+#endif
                     ) {
                     if (usb_seek)
                         (command == HOME_AV_PREVIOUS ? bridge->usb_previous : bridge->usb_next)(1, 0);
@@ -580,7 +594,7 @@ void i30_home_publish_radio(void)
                            && attached84(bridge, source_flags, controls, 0, tick)
 #endif
 #ifdef OASIS_OPEN92
-                           && current_open(bridge, source, sample, owner, tick, seq, epoch)
+                           && current_media(bridge, source, sample, owner, tick, seq, epoch)
 #endif
                            )
                     bridge->open(3);
@@ -599,7 +613,11 @@ void i30_home_publish_radio(void)
                     }
                     if (same && bridge->source() == source && bridge->drive() == 0 &&
                         !FindWindowW(I30_HOME_PROJECTION_CLASS,0) &&
-                        GetTickCount() - tick <= 1500 && i30_stock_display_safe())
+                        GetTickCount() - tick <= 1500 && i30_stock_display_safe()
+#ifdef OASIS_OPEN92
+                        && current_media(bridge, source, sample, owner, tick, seq, epoch)
+#endif
+                        )
 #endif
                         toggle();
                 }

@@ -417,3 +417,8 @@ A011-R1-enhanced-cycle1/restore-prepared.json SHA256 99b2a3ff07454a30c55ad575dbe
 - [안내서](FIELD-R11.md)와 [확인 기록](a011-r11-guide.json). check_a011_pc_guide prepare로 PC-Packages 외부의 astra92/A011-R11-field-PC-HOLD/06-Field-Guide에 보관했다. verify로 다시 읽어 본문과 PAIRING.json 총 7,281 B 및 SHA256SUMS.txt를 대조했다. 기존 경로 덮어쓰기 금지. 최종 승인 자료가 아니다.
 - 4개 트리의 목록 해시와 R11 APP 파일 수를 연결했다. 03-Restore/enhanced는 12개 복원, 107개 보존이고 base는 6개 복원, 113개 보존이다. 설치 후 추가된 6개는 별도 반환 조건이다. G1~G4 순서, 복구 중단 및 안전 확인, 역할별 검산과 기록 양식 포함. 실제 현장 사용 전 해당 판본의 최종 승인·무결성·독립 정비 수단 필요.
 - 보관 복원본을 최종 재읽기에서 다시 인정할 경우에만 추가 설치 두 벌 5,257,221,559 B와 목록 7,586 B. 부대 공간 전 예상 여유 16.67 GiB. 현재 복원본은 과거 검산 기록이며 이번에는 실시간 대용량 재읽기를 하지 않았다. CE 증거 공간 확보를 위해 01·02 실복사 보류. 안내·보관·목록 10건 통과. 기존 R11 install-prepared 계속 진행.
+
+### 21시 13분 · 설치 관찰기 확인
+
+- 새 홈 조작 시험을 만들 때 기존 tests/check_a011_transport.py와 이름이 겹쳐 잠시 대체했다. 직전 작업 트리는 깨끗했다. 새 시험을 tests/check_a011_home_transport.py로 분리하고 기존 파일은 HEAD 원본 바이트로 복원했다. git hash-object 및 HEAD의 객체 ID는 모두 3ccc1f42866fc5f0c9fca9ec36bd6b2cca227d57이다. 변경된 설치 관찰기를 커밋하거나 새로 시작하지 않았다.
+- R11 개선형 준비는 20시 50분 31초에 이미 적재한 기존 PID 38128에서 계속 진행, 21시 13분 표본 138,767,795틱 쓰기 26,497건. 완료 영수증 전 단계다. 복구 후 버전별 설치 경로 분리 등 test_a011*.py 71건 통과. 기존 링크 경고 유지. [수정 AV](MEDIA.md)는 설치본과 별도다.
