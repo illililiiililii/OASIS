@@ -23,6 +23,11 @@ def observed(exercise,*,packet,trace,rejoin=False,slots=False,reserve_depth=None
         assert queue.resolve()==queue
         queue.write_bytes(subprocess.check_output(
             ['git','cat-file','blob','637a8d85:src/ce/experiments/ce_pcm_queue.h'],cwd=ROOT))
+        for name in ('ce_wave.c','ce_wave.h'):
+            wave=path.with_name(name)
+            assert wave.resolve()==wave
+            wave.write_bytes(subprocess.check_output(
+                ['git','cat-file','blob','637a8d85:src/ce/'+name],cwd=ROOT))
         if not trace:
             return build(*args,**kw)
         if slots:

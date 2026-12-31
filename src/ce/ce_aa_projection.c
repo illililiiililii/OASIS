@@ -1893,7 +1893,11 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
     if (video->usb_audio && video->playback && present > 0 && (present & 1) && request >= 1U && request <= 3U &&
         i30_projection_surface() == video->window) {
         if (!video->audio_output && !retained200) {
+#ifdef OASIS_PC_RESERVE205
+            video->audio_output = video->external91 ? i30_playback_acquire_guide() : i30_playback_acquire();
+#else
             video->audio_output = i30_playback_acquire();
+#endif
 #ifdef OASIS_ROUTE77
             wave_lease77(video);
 #endif
@@ -2536,7 +2540,7 @@ static int bridge_prompt_gap(Projection *v, uint64_t now)
         v->audio_state != STREAMING || v->guidance_state != STREAMING ||
         c->pending[0] || c->pending[1] || c->audio.queue.used[0] || c->audio.queue.used[1])
         return 1;
-    for (unsigned i = 0; i < I30_PLAYBACK_SLOTS; ++i)
+    for (unsigned i = 0; i < I30_SLOT_COUNT(v->audio_output); ++i)
         if (v->audio_output->slots[i].dwFlags & WHDR_INQUEUE)
             return 1;
     v->gap_next = now + SHARED_AUDIO_PERIOD_MS;
@@ -2588,13 +2592,13 @@ static int first_guide191(const Projection *v, const I30TrialChannels *c)
     if (!v->external91 || !v->window || !v->audio_focused || v->goodbye_sent ||
         v->output_preempted || v->busy_deadline || v->close_pending ||
         !out || !out->handle || out->closing || out->reset_done || out->submitted_mask ||
-        out->cursor || out->prepared != (1U << I30_PLAYBACK_SLOTS)-1U ||
+        out->cursor || out->prepared != (1U << I30_SLOT_COUNT(out))-1U ||
         c->ack_failed || c->audio.output_in_progress || c->audio.output_blocked ||
         c->audio.queue.active || c->pending[0] || c->audio.queue.used[0] ||
         !c->audio.streaming[1] || c->audio.session[1] != v->guidance_session ||
         c->audio.queue.used[1] != I30_MIX_BLOCK_BYTES || v->guidance_state != STREAMING)
         return 0;
-    for (unsigned i = 0; i < I30_PLAYBACK_SLOTS; ++i) {
+    for (unsigned i = 0; i < I30_SLOT_COUNT(out); ++i) {
         const volatile WAVEHDR *slot = &out->slots[i];
         if ((slot->dwFlags & (WHDR_PREPARED | WHDR_INQUEUE)) != WHDR_PREPARED) return 0;
     }
@@ -3628,9 +3632,9 @@ static int drain_guide191(Projection *v)
         c->audio.output_in_progress || c->pending[0] || c->pending[1] ||
         c->audio.queue.used[0] || c->audio.queue.used[1] ||
         !out->handle || out->closing || out->reset_done || out->can_submit || out->submit_context ||
-        out->prepared != (1U << I30_PLAYBACK_SLOTS)-1U)
+        out->prepared != (1U << I30_SLOT_COUNT(out))-1U)
         return 1;
-    for (unsigned i = 0; i < I30_PLAYBACK_SLOTS; ++i) {
+    for (unsigned i = 0; i < I30_SLOT_COUNT(out); ++i) {
         const volatile WAVEHDR *slot = &out->slots[i];
         DWORD flags = slot->dwFlags;
         if (!(flags & WHDR_PREPARED) || (flags & WHDR_INQUEUE) ||
@@ -3695,7 +3699,11 @@ static int guidance_message(Projection *video, unsigned flags, unsigned code,
         if (video->external91 && video->audio_focused && !video->audio_output) {
             if (video->window && i30_projection_surface() == video->window &&
                 !video->close_pending && !video->goodbye_sent) {
+#ifdef OASIS_PC_RESERVE205
+                video->audio_output = video->external91 ? i30_playback_acquire_guide() : i30_playback_acquire();
+#else
                 video->audio_output = i30_playback_acquire();
+#endif
                 wave_lease77(video);
             }
             if (!video->audio_output || i30_projection_surface() != video->window) {

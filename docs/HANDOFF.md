@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 2026년 12월 31일 09시 07분 KST · [205 경로별 출력](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). USB 음악 4개와 분리 안내 16개 ARM 확인. 첫 거절 후 수량 잔류 수정. 수정 전 가상 CE 최종 내부 무음 10.104ms. 50건 통과. 별도 CE 종료. PC READY HOLD.
+
 - 12/31 08:56 KST · 204 단독 안내의 불필요한 혼합 제거. AUDIO.md·borrow204.json·integration204.json·suite204.json 확인. 가상 ARM 통과, 설치 후보 미반영.
 
 - 12/31 08:54 KST · 202~203. .061 분리 음향의 사용 중 22건은 모두 복사 전 반환 대기. 격리 4/8/16 비교는 AUDIO.md 참고. 실폰·실기·설치 후보 변경 없음.

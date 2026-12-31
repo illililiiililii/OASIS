@@ -108,6 +108,11 @@ MMRESULT i30_playback_open(I30Playback *out, UINT device, BOOL stock_granted)
     HWAVEOUT handle;
     UINT i;
 
+#ifdef OASIS_PC_RESERVE205
+    if (out != retained_playback || !out ||
+        (out->capacity != I30_PLAYBACK_SLOTS && out->capacity != I30_GUIDE_SLOTS205))
+        return MMSYSERR_INVALPARAM;
+#endif
     if (!stock_granted || out->handle)
         return MMSYSERR_ALLOCATED;
     pcm_format(&fmt, 48000, 2);
@@ -120,7 +125,7 @@ MMRESULT i30_playback_open(I30Playback *out, UINT device, BOOL stock_granted)
     out->recycled = 0;
 #endif
     out->closing = out->reset_done = 0;
-    for (i = 0; i < I30_PLAYBACK_SLOTS; ++i) {
+    for (i = 0; i < I30_SLOT_COUNT(out); ++i) {
         WAVEHDR *header = &out->slots[i];
         ZeroMemory(header, sizeof(*header));
         header->lpData = (LPSTR)out->data[i];
@@ -185,7 +190,7 @@ MMRESULT i30_capture_open(I30Capture *in, UINT device, BOOL stock_granted)
 static MMRESULT playback_slot(const I30Playback *out, HWAVEOUT handle, UINT index)
 {
     if (!handle || out->handle != handle || out->closing || out->reset_done ||
-        index >= I30_PLAYBACK_SLOTS || out->cursor != index || !(out->prepared & (1U << index)))
+        index >= I30_SLOT_COUNT(out) || out->cursor != index || !(out->prepared & (1U << index)))
         return MMSYSERR_INVALHANDLE;
     const volatile WAVEHDR *slot = &out->slots[index];
     const DWORD flags = slot->dwFlags;
@@ -243,7 +248,7 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
             out->recycled = 1;
 #endif
         out->submitted_mask |= 1U << index;
-        out->cursor = (index + 1) % I30_PLAYBACK_SLOTS;
+        out->cursor = (index + 1) % I30_SLOT_COUNT(out);
     }
     return result;
 }
@@ -296,7 +301,7 @@ MMRESULT i30_playback_close(I30Playback *out)
             return result;
         out->reset_done = 1;
     }
-    for (i = 0; i < I30_PLAYBACK_SLOTS; ++i) {
+    for (i = 0; i < I30_SLOT_COUNT(out); ++i) {
         if (!(out->prepared & (1U << i)))
             continue;
         result = waveOutUnprepareHeader(out->handle, &out->slots[i], sizeof(WAVEHDR));
@@ -331,7 +336,11 @@ int i30_playback_observation_clear(void)
 #define playback_idle() InterlockedExchange(&playback_lease, WAVE_IDLE)
 #endif
 
+#ifdef OASIS_PC_RESERVE205
+static I30Playback *acquire205(UINT count)
+#else
 I30Playback *i30_playback_acquire(void)
+#endif
 {
     if (InterlockedCompareExchange(&playback_lease, WAVE_TRANSITION, WAVE_IDLE) != 0)
         return NULL;
@@ -345,8 +354,26 @@ I30Playback *i30_playback_acquire(void)
         playback_idle();
         return NULL;
     }
+#ifdef OASIS_PC_RESERVE205
+    /* A previous close may have succeeded only on this retry. Do not
+     * reuse its allocation across routes or grow it while driver-owned. */
+    if (retained_playback && retained_playback->capacity != count) {
+        pending_playback_free = retained_playback;
+        retained_playback = NULL;
+        if (!free_closed_block(&pending_playback_free)) {
+            playback_idle();
+            return NULL;
+        }
+    }
+    if (!retained_playback) {
+        retained_playback = LocalAlloc(LMEM_FIXED | LMEM_ZEROINIT,
+                                       sizeof(*retained_playback) + count * I30_PLAYBACK_BYTES);
+        if (retained_playback) retained_playback->capacity = count;
+    }
+#else
     if (!retained_playback)
         retained_playback = LocalAlloc(LMEM_FIXED | LMEM_ZEROINIT, sizeof(*retained_playback));
+#endif
     if (retained_playback && i30_playback_open(retained_playback, OASIS_OUTPUT117, 1) == MMSYSERR_NOERROR) {
 #ifdef OASIS_LEASE141
         InterlockedExchange(&playback_lease, WAVE_OWNED);
@@ -355,6 +382,10 @@ I30Playback *i30_playback_acquire(void)
     }
     if (retained_playback && !retained_playback->handle) {
 #ifdef I30_DEVICE_BUILD
+#ifdef OASIS_PC_RESERVE205
+        /* A refused open must release an untouched, zeroed allocation. */
+        retained_playback->capacity = 0;
+#endif
         pending_playback_free = retained_playback;
         retained_playback = NULL;
         (void)free_closed_block(&pending_playback_free);
@@ -366,6 +397,18 @@ I30Playback *i30_playback_acquire(void)
     playback_idle();
     return NULL;
 }
+
+#ifdef OASIS_PC_RESERVE205
+I30Playback *i30_playback_acquire(void)
+{
+    return acquire205(I30_PLAYBACK_SLOTS);
+}
+
+I30Playback *i30_playback_acquire_guide(void)
+{
+    return acquire205(I30_GUIDE_SLOTS205);
+}
+#endif
 
 #ifdef OASIS_LEASE141
 static MMRESULT finish_playback_release(I30Playback *out)

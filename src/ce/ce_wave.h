@@ -98,8 +98,16 @@ typedef struct I30Playback {
     HWAVEOUT handle;
     UINT cursor, prepared;
     BOOL closing, reset_done;
+#ifdef OASIS_PC_RESERVE205
+#if !defined(OASIS_PC_PACKET196) || !defined(I30_DEVICE_BUILD) || I30_PLAYBACK_SLOTS != 4 || defined(OASIS_RING95)
+#error Route-sized output requires the isolated four-slot split worker
+#endif
+#define I30_GUIDE_SLOTS205 16U
+    WAVEHDR slots[I30_GUIDE_SLOTS205];
+#else
     WAVEHDR slots[I30_PLAYBACK_SLOTS];
     BYTE data[I30_PLAYBACK_SLOTS][I30_PLAYBACK_BYTES];
+#endif
     /* Synchronous submit only. Do not leave a borrowed context on a retained lease. */
     BOOL (*can_submit)(void *);
     void *submit_context;
@@ -109,7 +117,13 @@ typedef struct I30Playback {
 #if !defined(OASIS_PC_IDLE191) || !defined(OASIS_PC_SPLIT190) || !defined(OASIS_PC_A010_SW)
 #error Fragment playback is restricted to the isolated split receiver
 #endif
+#ifdef OASIS_PC_RESERVE205
+    DWORD submitted_bytes[I30_GUIDE_SLOTS205];
+    UINT capacity;
+    BYTE data[][I30_PLAYBACK_BYTES];
+#else
     DWORD submitted_bytes[I30_PLAYBACK_SLOTS];
+#endif
 #endif
 #ifdef OASIS_RECYCLE147
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_QUEUE132)
@@ -119,6 +133,13 @@ typedef struct I30Playback {
     UINT recycled;
 #endif
 } I30Playback;
+
+#ifdef OASIS_PC_RESERVE205
+#define I30_SLOT_COUNT(out) ((out)->capacity)
+I30Playback *i30_playback_acquire_guide(void);
+#else
+#define I30_SLOT_COUNT(out) I30_PLAYBACK_SLOTS
+#endif
 
 #ifdef I30_CE_WAVE_HAS_CAPTURE
 typedef struct I30Capture {

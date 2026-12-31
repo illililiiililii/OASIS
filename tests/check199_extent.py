@@ -11,6 +11,7 @@ LAYOUT['TraceRejoinPacket']=(251904,207360,6656)
 LAYOUT['TraceSlotsPacket']=LAYOUT['TraceRejoinPacket']
 LAYOUT['TraceSixteenPacket']=LAYOUT['TraceSlotsPacket']
 LAYOUT['TraceEightPacket']=LAYOUT['TraceSlotsPacket']
+LAYOUT['Route205Packet']=(252416,207872,6144)
 
 
 def isolated199(profile):
@@ -21,6 +22,9 @@ def isolated199(profile):
     slots=depth is not None or profile=='TraceSlotsPacket'
     build=partial(observed,packet=profile.endswith('Packet'),trace=profile.startswith('Trace'),
                   rejoin=slots or profile=='TraceRejoinPacket',slots=slots,reserve_depth=depth)
+    if profile=='Route205Packet':
+        from check205_route import candidate
+        build=candidate
     return checked_receiver(build,lambda raw:checked_image(raw,size,code))
 
 

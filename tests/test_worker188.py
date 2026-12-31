@@ -23,6 +23,13 @@ class IsolatedWorker(unittest.TestCase):
                   _pc_a010_sw=True,device_identity='unused',device_build=True,
                   bearssl_source='unused',local_mtls_test=True,**self.flags)
 
+    def test_reserve_requires_base_four_and_split_packet(self):
+        for packet,four in [(False,False),(True,False),(False,True)]:
+            with self.subTest(packet=packet,four=four),self.assertRaisesRegex(ValueError,'Route reserve'):
+                build(None,None,_pc_reserve205=True,_pc_packet196=packet,playback_four=four,**self.flags)
+        with self.assertRaisesRegex(ValueError,'isolated split worker'):
+            build(None,None,_pc_reserve205=True,_pc_packet196=True,playback_four=True,**self.flags)
+
     def test_idle_requires_split(self):
         with self.assertRaisesRegex(ValueError,'Guide idle release'):
             build(None,None,_pc_a010_sw=True,_pc_idle191=True,**self.flags)

@@ -23,9 +23,10 @@ class Exact(Long):
         flags=self.word(hdr+16)
         assert flags==(3 if self.submitted&(1<<idx) else 2)
         pos=self.word(hdr)
-        assert pos==self.playback_base+20+32*slots+3840*idx
+        reserve=getattr(self,'reserve205',False)
+        assert pos==self.playback_base+(612 if reserve else 20+32*slots)+3840*idx
         length=self.word(hdr+4)
-        assert length==self.word(self.playback_base+20+slots*(32+3840)+12+4*idx)
+        assert length==self.word(self.playback_base+(544 if reserve else 20+slots*(32+3840)+12)+4*idx)
         assert length in range(192,3841,192)
         data=bytes(self.cpu.mem_read(pos,length))
         if self.deny and length<3840 and self.refused is None:
