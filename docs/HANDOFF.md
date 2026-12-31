@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 START 전 만료 후보를 ARM 대기 함수와 대조했다. 다음 시도와 알림이 겹치면 MEDIA 뒤에 이전 VERSION_FAILED가 전달되는 모의 반례가 있어 통합 보류. 기존 양형 파일 유지.
+
 - R13 cycle2 install-prepared 계속 진행 중. astra92/a011-r13-enhanced-cycle2-install-prepared.out·err 및 astra88/A011-R13-enhanced-cycle2/install-prepared/progress.jsonl 확인. 기존 시험 52개 로그 압축 검산 완료.
 
 - R13 첫 메뉴 관리자 전환 중 기존 EXE를 검증할 수 없던 구간은 설치 77·복원 82개 명령 경계. 이전 .up 유지, 독립 복구 보장 없음. cycle2 install-prepared 진행 중. astra92/a011-r13-enhanced-cycle2-install-prepared.out 및 .err 확인.
