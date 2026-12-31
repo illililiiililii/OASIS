@@ -83,7 +83,24 @@ def installed_r12(profile,*,exercise=None):
     return _installed(profile,R12,exercise)
 
 
-def _installed(profile,version,exercise):
+def drained_r12(profile):
+    from check_a011_pair import R12
+    return _installed(profile,R12,None,drained=True)
+
+
+def checked_drained(raw):
+    import pefile
+    from check_a011_wave_boundary import verify,DRAINED_CALL
+    from oasis50_audio import AudioMonitor
+    if not __debug__ or len(raw)!=254976:raise ValueError('isolated first music build required')
+    with pefile.PE(data=raw) as pe:
+        assert not pe.OPTIONAL_HEADER.DATA_DIRECTORY[4].Size
+        assert verify(pe,drained=True)[0]==DRAINED_CALL
+    monitor=AudioMonitor(raw,drained_trial=True)
+    assert (monitor.lr,monitor.marker)==(0x3a4c,0x50cc)
+
+
+def _installed(profile,version,exercise,*,drained=False):
     """Isolated RAM receiver. Match the actual composition and display to this revision."""
     from check194_extent import checked_receiver,checked_image
     from check188_worker import _build,certificates
@@ -92,11 +109,17 @@ def _installed(profile,version,exercise):
     import json
     if not __debug__ or profile!='Route205Packet' or version not in (R7,R8,R9,R10,R11,R12):
         raise ValueError('R7 through R12 split receiver only')
+    if drained and version!=R12:raise ValueError('R12 laboratory base only')
     def build(callback):
         record('enhanced',version)
         source=(DOC/'oasis91'/(version+'.json')).read_bytes().replace(b'\r\n',b'\n')
         assert sha256(source).hexdigest()==REVISIONS[version]
         fixed=json.loads(source)['receiver']
+        if drained:
+            from oasis_a011_receiver import UNIT,DRAINED_PROJECTION
+            assert fixed['sizes']['i30usb.dll']==254464 and UNIT in fixed['composition']
+            fixed['composition'][UNIT]=DRAINED_PROJECTION
+            fixed['sizes']['i30usb.dll']=254976
         public,ctx,files=certificates()
         def inspect(path):
             verify_handoff((path.parent/'i30nav.dll').read_bytes(),version)
@@ -108,9 +131,10 @@ def _installed(profile,version,exercise):
                     r8=version in (R8,R9,R10,R11,R12),r9=version in (R9,R10,R11,R12),
                     swipe=version in (R10,R11,R12),retry=version in (R10,R11,R12),
                     display_retry=version in (R11,R12),retry_read=version in (R11,R12),
-                    wave_open=version==R12,version_return=version==R12)
+                    wave_open=version==R12,version_return=version==R12,media_head=drained)
         for key in ('composition','sizes','usb_cases','controls','sw','imports','route'):
             assert test[key]==fixed[key],key
         return test
+    if drained:return checked_receiver(build,checked_drained)
     geometry=(254464,209920) if version in (R10,R11,R12) else (253440,208896) if version in (R8,R9) else (252928,208384)
     return checked_receiver(build,lambda raw:checked_image(raw,*geometry,r12=version==R12))

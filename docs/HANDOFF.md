@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R12 개선형 restore-prepared 진행 중. 첫 음악 후보 RAM 배치 확인은 check_a011_head_ram 및 AUDIO.md 참조. 기존 R12 설치 기록과 분리.
+
 - 23:50 KST 2194·2195 및 별도 ARM 첫 음악 후보 회귀 종료. 정상 메뉴 A011-R12-enhanced-cycle1/restore-prepared는 23:32부터 계속 진행 중. astra92/a011-r12-enhanced-restore-prepared.out·err 및 astra88 해당 단계 progress.jsonl 확인.
 
 - R12 후속 media_head 선택 빌드. ARM 모의 5조건 최초 제출·회수 및 선점 검증. astra92/a011-r12-drained-pressure.out 21조건과 정상 복원 준비 별도 진행.

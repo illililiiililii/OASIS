@@ -39,6 +39,20 @@ class Samples(unittest.TestCase):
             self.ref.append((str(i),str(i+100)))
             self.r['ack'].append(dict(guest_ticks=400,h264_sha256=str(i),keyframe=i==30))
             self.r['surfaces'].append(dict(ok=True,n=i+1,tick=t+400,x=i*11,sha256=str(i+100)))
+
+    def test_first_music_trial_requires_separate_receipt_and_full_return(self):
+        from check_a011_motion import R12,DRAINED
+        self.add_return()
+        self.r.update(goodbye=True,exit_seen=True)
+        self.r['navi']['same_session']=True
+        def run(version,tag):
+            return timeline(version,tag,self.ref,self.r,self.clock,'fixture')
+        self.assertEqual(run(DRAINED,'2204')['resume']['verified_frames'],12)
+        with self.assertRaises(ValueError):run(R12,'2204')
+        with self.assertRaises(ValueError):run(DRAINED,'2194')
+        self.r['goodbye']=False
+        with self.assertRaises(ValueError):run(DRAINED,'2204')
+
     def test_r12_tuner_needs_all_parked_transitions(self):
         from check_a011_motion import R12
         self.add_return()

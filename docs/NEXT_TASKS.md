@@ -1,5 +1,7 @@
 # 다음 작업
 
+- restore-prepared 검증 및 프로세스 종료 후 restore-applied → restore-cold 순서 유지. 단독 가상 CE에서만 check_a011_controls --media-head (2204) 및 check_a011_tuner --media-head (2205) 비교 예정.
+
 - 진행 중인 restore-prepared와 중복 금지. 종료·Verified와 쓰기 영수증 확인 후 check_a011_cycle enhanced restore-applied A011-R12 cycle1, 완료 후 restore-cold. 가상 CE 동시 실행 없이 R12 후방 복원 대조와 첫 음악 후보 전후 재시작 검증.
 
 - R12 복원 준비 중 중복 실행 금지. 후속 첫 음악 후보의 CE 비교는 설치본과 따로 진행한다. 498클러스터로 R12의 497클러스터 판정 재사용 금지.

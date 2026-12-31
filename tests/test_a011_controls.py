@@ -61,6 +61,28 @@ class Menu(unittest.TestCase):
         self.assertEqual(panel.driver_clusters(panel.R12),497)
         self.lineage(panel.R11,panel.R12)
 
+    def test_ram_trial_is_not_a_new_package_or_installed_r12(self):
+        self.route(panel.DRAINED,'--media-head',('a011r12-enhanced','2204','2205'))
+        self.assertEqual(panel.driver_clusters(panel.R12),497)
+        with self.assertRaises(KeyError):panel.driver_clusters(panel.DRAINED)
+        with self.assertRaises(ValueError):panel.options(['--r12','--media-head'])
+        with self.assertRaises(ValueError):panel.summary(dict(version=panel.R11,ram_trial=panel.DRAINED))
+        with self.assertRaises(ValueError):panel.summary(dict(version=panel.R12,ram_trial='other'))
+        from check_a011_source import checked_drained
+        with self.assertRaises(ValueError):checked_drained(bytes(254464))
+
+    def test_ram_extension_cannot_relocate_any_old_chain(self):
+        from check_a011_head_ram import extension
+        folder=panel.PREFIX.rstrip('/')
+        old={panel.DRIVER:tuple(range(10,507)),folder:(2,),panel.TARGET:(3,4)}
+        files={'temp':bytes(513)}
+        new=old|{panel.DRIVER:old[panel.DRIVER]+(507,),panel.PREFIX+'temp':(508,509)}
+        extension(old,new,files)
+        for delta in ({panel.DRIVER:old[panel.DRIVER]}, {panel.DRIVER:tuple(range(11,509))},
+                      {panel.TARGET:(4,3)}, {folder:(7,)}, {panel.PREFIX+'temp':(508,)},
+                      {'/unexpected':(510,)}):
+            with self.assertRaises(AssertionError):extension(old,new|delta,files)
+
     def test_r12_rejects_the_old_monitor_and_modified_text(self):
         from check_a011_pair import read,app_files
         from check194_extent import checked_image,pefile

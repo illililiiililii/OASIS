@@ -11,6 +11,8 @@ from check194_extent import checked_image
 from check89_renderer import FOOTER
 from check_a011_cycle import HOME
 
+# Laboratory-only R12 variant, never a package revision or a new journal.
+DRAINED='R12-media-head-ram'
 TRIALS={R4:('a011r4-enhanced','2114','2115'),
         R6:('a011r6-enhanced','2134','2135'),
         R7:('a011r7-enhanced','2144','2145'),
@@ -18,7 +20,8 @@ TRIALS={R4:('a011r4-enhanced','2114','2115'),
         R9:('a011r9-enhanced','2164','2165'),
         R10:('a011r10-enhanced','2174','2175'),
         R11:('a011r11-enhanced','2184','2185'),
-        R12:('a011r12-enhanced','2194','2195')}
+        R12:('a011r12-enhanced','2194','2195'),
+        DRAINED:('a011r12-enhanced','2204','2205')}
 PROFILE,NUMBER,TUNER=TRIALS[R4]
 PANELS={n:v for v,(_,n,_) in TRIALS.items()}
 TUNERS={n:v for v,(_,_,n) in TRIALS.items()}
@@ -30,7 +33,7 @@ DRIVER=PREFIX+'i30usb.dll'
 
 
 def options(args):
-    choices={():R4,('--r6',):R6,('--r7',):R7,('--r8',):R8,('--r9',):R9,('--r10',):R10,('--r11',):R11,('--r12',):R12}
+    choices={():R4,('--r6',):R6,('--r7',):R7,('--r8',):R8,('--r9',):R9,('--r10',):R10,('--r11',):R11,('--r12',):R12,('--media-head',):DRAINED}
     audit=args[:1]==['--audit']
     key=tuple(args[1:] if audit else args)
     if not __debug__ or key not in choices:
@@ -42,6 +45,8 @@ def receipts(version=R4):
     from check_a011_source import r4_source,ROOT,UNIT
     if not __debug__ or version not in TRIALS:
         raise ValueError('reviewed enhanced menu build required')
+    if version==DRAINED:
+        return receipts(R12)|{'ram_trial':DRAINED}
     if version==R4:
         r4_source()
     else:
@@ -90,7 +95,12 @@ def overlay(image,js,app,files,dll,*,version=R4):
         raise ValueError('volatile laboratory overlay required')
     receipt=receipts(version)
     guard(app,js,receipt)
-    if version in (R10,R11,R12):
+    drained=version==DRAINED
+    if drained:
+        from check_a011_source import checked_drained
+        from check_a011_head_ram import ownership,extension
+        checked_drained(dll)
+    elif version in (R10,R11,R12):
         checked_image(dll,254464,209920,r12=version==R12)
     elif version in (R8,R9):
         checked_image(dll,253440,208896)
@@ -102,10 +112,11 @@ def overlay(image,js,app,files,dll,*,version=R4):
     parts,sectors=read_sectors(image,js)
     def digest(data):
         return sha256(data).digest()
-    def placement(fs):
+    def placement(fs,extra=0):
         item=fs._get_dir_entry(driver)
         chain=list(fs.fs.get_cluster_chain(item.get_cluster()))
-        assert item.filesize==len(dll) and len(chain)==len(set(chain))==driver_clusters(version)
+        count=driver_clusters(receipt['version'])+extra
+        assert item.filesize==count*512 and len(chain)==len(set(chain))==count
         media=describe(fs)[0]
         assert [list(pair) for pair in runs(media)]==receipt['install-cold']['media']['runs']
         return chain,media
@@ -117,6 +128,7 @@ def overlay(image,js,app,files,dll,*,version=R4):
         prefix=driver.rsplit('/',1)[0]+'/'
         assert prefix.casefold()==PREFIX
         before=placement(fs)
+        if drained:original=ownership(image,parts,sectors,fs)
         panel=fs.readbytes(paths[NAV])
         template=FOOTER[0].read_bytes()
         assert digest(template).hex()==FOOTER[1] and len(panel)==6205952
@@ -129,7 +141,13 @@ def overlay(image,js,app,files,dll,*,version=R4):
             fs.writebytes(prefix+name,data)
     with mount(image,parts,sectors,0) as fs:
         expected=app|{DRIVER:digest(dll)}|{PREFIX+k:digest(v) for k,v in files.items()}
-        assert read_files(fs)==expected and placement(fs)==before
+        assert read_files(fs)==expected
+        after=placement(fs,int(drained))
+        if drained:
+            assert after[0][:-1]==before[0] and after[1]==before[1]
+            extension(original,ownership(image,parts,sectors,fs),files)
+        else:
+            assert after==before
     with mount(image,parts,sectors,2,True) as fs:
         assert not fs.exists('/i30-aa-neon-bgra.opt') and not fs.exists('/i30-aa-accel.opt')
         marker='/i30-aa-usb-audio.opt'
@@ -138,7 +156,7 @@ def overlay(image,js,app,files,dll,*,version=R4):
     assert digest(config(image,parts,sectors)).hex()==PREF
     image.seek(0)
     layout=summary(receipt)
-    assert layout['driver_clusters']==len(before[0]) and layout['media_extents']==len(runs(before[1]))
+    assert layout['driver_clusters']==len(after[0]) and layout['media_extents']==len(runs(before[1]))
     assert layout['media']==app[TARGET].hex()
     return sectors,layout
 
@@ -146,6 +164,11 @@ def overlay(image,js,app,files,dll,*,version=R4):
 def summary(receipt):
     version=receipt['version']
     assert version in TRIALS
+    if 'ram_trial' in receipt:
+        if version!=R12 or receipt['ram_trial']!=DRAINED:raise ValueError('R12 RAM only')
+        original=receipt.copy()
+        del original['ram_trial']
+        return summary(original)|dict(ram_trial=DRAINED,driver_clusters=498,installed_driver_clusters=497)
     return dict(trial=FOOTER[1],physical=False,version=version,profile='enhanced',
                 cold=receipt['install-cold']['pin'],receiver='temporary laboratory',unchanged=124,
                 driver_clusters=driver_clusters(version),media_extents=receipt['install-cold']['media']['extents'],
