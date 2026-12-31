@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R6 준비 중 astra92/a011-r6-enhanced-restore-prepared PID 26132/44012, CE 23128/30764. 종료·Verified와 astra88/A011-R6-enhanced-cycle1/restore-prepared.json 확인 후 같은 이력의 restore-applied → restore-cold → MatchedA011R6EnhancedUndo26 → R7 개선형 신규 설치. R7 설정 2144·튜너 2145는 콜드부팅 검증 후만 허용.
+
 - R6 개선형 정상 메뉴 복원 준비는 16시42분50초부터 단독 CE 실행 중. 종료·Verified·restore-prepared.json 모두 확인해야 다음 단계 진행. 최종 보관 시 최소 9.80GiB 추가 필요.
 
 - R7 독립 보관 해시와 R6 정상 복원 준비 종료 확인. 13번과 16번은 미디어·통화 전용 제어 권한 확인 전 실제 적용 금지.
