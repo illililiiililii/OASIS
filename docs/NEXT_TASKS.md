@@ -1,5 +1,7 @@
 # 다음 작업
 
+- a011-r4-enhanced-prepare PID 41728 확인. 정상 적용과 콜드부팅 후 코어 0~3에서 check_a011_controls 1회. R4 후방과 복원은 별도 순차 실행.
+
 - R4 개선형 install-prepared PID 41728, astra92/a011-r4-enhanced-prepare.out 및 err, astra88/A011-R4-enhanced-cycle1부터 확인. 중복 금지. 성공 시 install-applied와 install-cold 각각 A011-R4 명시.
 
 - a011-r1-enhanced-undo-rear-audit.out에서 첫 8쌍과 전경 시간 판독. 후방 시험 자체는 종료. R4 개선형을 정상 메뉴로 설치해 settings 23단계 확인 예정.

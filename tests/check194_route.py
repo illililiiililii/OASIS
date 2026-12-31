@@ -37,7 +37,7 @@ def frames():
         yield sha256(bytes(p)).hexdigest(),sha256(b'P6\n800 480\n255\n'+out.tobytes()).hexdigest()
 
 
-def evidence(n):
+def evidence(n,*,menu_a011=False):
     folder=ROOT/(TAGS[64]+n)
     control=ROOT/(TAGS[64]+'1742')
     r=audit(n,64)
@@ -50,8 +50,12 @@ def evidence(n):
     changed=[key for key,value in r['rgb'].items() if value!=original['rgb'][key]]
     assert changed==['before','back']
     prior,current=[json.loads((p/'closed89.json').read_bytes()) for p in (control,folder)]
-    assert current['renderer']==prior['renderer']|dict(worker194=dict(
-        preserved=505,bytes=250368,padding=8192,physical=False))
+    if menu_a011:
+        from check_a011_controls import NUMBER,receipts,summary
+        assert n==NUMBER and current['renderer']==summary(receipts())
+    else:
+        assert current['renderer']==prior['renderer']|dict(worker194=dict(
+            preserved=505,bytes=250368,padding=8192,physical=False))
     assert current['pilot']==prior['pilot']
     assert [a['h264_sha256'] for a in current['ack']]==[a['h264_sha256'] for a in prior['ack']]
     for record in (prior,current):

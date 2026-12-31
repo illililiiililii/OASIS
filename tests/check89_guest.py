@@ -405,7 +405,15 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
     return sectors,proof
 
 
-def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False,preferences166=None,route170=False,rotations172=False,copy173=False,worker194=False,voice199=None):
+def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False,preferences166=None,route170=False,rotations172=False,copy173=False,worker194=False,voice199=None,menu_a011=False):
+    if menu_a011:
+        from check111_controls import Controls,TAGS
+        from check_a011_controls import PROFILE,NUMBER,receipts,overlay as installed_overlay
+        if (not __debug__ or menu_a011 is not True or not worker194 or voice199 is not None or
+                preferences166 is not None or guest is not Controls or tag!=TAGS[64]+NUMBER or
+                kind!='retire' or sample!='stages' or not home or art is not None):
+            raise ValueError('isolated R4 enhanced controls only')
+        receipts()
     if voice199 is not None:
         from check199_profile import ExternalHome,Prompt,tag_for,confirm as confirm199
         if (guest is not ExternalHome or worker194 or not route170 or renderer!=64 or
@@ -517,7 +525,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     if renderer and not (home and kind=='retire' and tag.startswith('mtls89render') and
                          sample in ('pending','stages')):
         raise ValueError('renderer trial is only for the isolated PC Home session')
-    js,app=chain('enhanced' if home else 'delta89first' if art else 'base')
+    js,app=chain(PROFILE if menu_a011 else 'enhanced' if home else 'delta89first' if art else 'base')
     metered=kind in ('wire','lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90')
     bus_tail92=tag.startswith('mtls89p92videoPendingDrainPairRowsCombinedSourcesFastBus')
     if bus_tail92:
@@ -577,17 +585,18 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         from check111_controls import Controls,TAGS
         number=tag.removeprefix(TAGS[64 if renderer==64 else 63])
         if not (__debug__ and guest is Controls and renderer in (63,64) and home and sample=='stages' and
-                kind=='retire' and number.startswith('194' if worker194 else '177' if copy173 else '174' if renderer==64 else '172' if rotations172 else '170') and number.isascii() and number.isdecimal() and
+                kind=='retire' and number.startswith(NUMBER if menu_a011 else '194' if worker194 else '177' if copy173 else '174' if renderer==64 else '172' if rotations172 else '170') and number.isascii() and number.isdecimal() and
                 not external104 and preferences166 is None and art is None):
             raise ValueError('isolated new PC63 SW route observations only')
     selected=bench
     if worker194:
         from check194_extent import isolated
         selected=isolated
-    if voice199 is not None:
+    receiver_profile='Route205Packet' if menu_a011 else voice199
+    if receiver_profile is not None:
         from check199_extent import isolated199
         selected=isolated199
-    with (selected(voice199 if voice199 is not None else 'worker194' if worker194 else 'copy173' if copy173 else 'route170' if route170 else voice_profile if guidance117 else {'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if fm49 or renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    with (selected(receiver_profile if receiver_profile is not None else 'worker194' if worker194 else 'copy173' if copy173 else 'route170' if route170 else voice_profile if guidance117 else {'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if fm49 or renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a,ExitStack() as devices):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
@@ -608,9 +617,12 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         combined=tag.startswith('mtls89p92videoPendingDrainPairRowsCombined')
         if rows92:
             assert virtual_video and hold and kind=='drain92' and packed and not home
-        card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
-                                           color=color,packed=packed,rows92=rows92,
-                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,view159=extra=='View',route170=route170,worker194=worker194,voice199=voice199,lease141=extra in ('View','Lease','Panel','Ten','Fair','TenPanel','Recycle','Look','Burst','Last','Bound','Wide','Slice','Front','Lead'),fair144=extra in ('Fair','Recycle','Look','Slice','Lead'))
+        if menu_a011:
+            card.initial_sectors,proof=installed_overlay(image,js,app,files,dll)
+        else:
+            card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
+                                               color=color,packed=packed,rows92=rows92,
+                                               pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,view159=extra=='View',route170=route170,worker194=worker194,voice199=voice199,lease141=extra in ('View','Lease','Panel','Ten','Fair','TenPanel','Recycle','Look','Burst','Last','Bound','Wide','Slice','Front','Lead'),fair144=extra in ('Fair','Recycle','Look','Slice','Lead'))
         if tuner137 and number.startswith('178'):
             from check178_dmb import install
             proof['notice178']=install(image,card.initial_sectors)

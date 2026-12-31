@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 11시 33분 · [R4 정상 설치 후 ARM 설정 23단계 시험 경로 추가](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R4 개선형 install-prepared 실행 중, 병렬 CE 금지.
+
 - 11시 32분 · [R1 개선형 복원 후 검정 19장·3.872528초](research/gd13my-hardware-acceleration/oasis91/CAMERA.md). 23,223픽셀과 지도 복귀 확인, 첫 8쌍 실패. R4 개선형 정상 설치 준비 시작.
 
 - R3 및 R4의 같은 H.264 입력 비교에서 ARM RGB565 전체 144회 일치. [AUDIO.md](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 이전 서로 다른 실행의 CRC열 차이도 보존했다.
