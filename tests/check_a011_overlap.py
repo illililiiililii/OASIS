@@ -9,7 +9,7 @@ from check89_closed import marked_windows,spectral
 from check199_capture import capture,ROW
 from check_a011_motion import R6,ROOT,TAGS,TRIALS,frames,inspect
 from check_a011_tuner import TAG
-from check_a011_controls import receipts,summary,R8,IDLE_R8,R11,R12,DRAINED
+from check_a011_controls import receipts,summary,R8,IDLE_R8,R11,R12,DRAINED,MIX
 from check_a011_handoff import reference
 
 
@@ -61,7 +61,7 @@ def split_gap(folder,r,start,end):
 
 
 def pair(version):
-    if version in (R11,R12,DRAINED):return TRIALS[version][1:]
+    if version in (R11,R12,DRAINED,MIX):return TRIALS[version][1:]
     if version==R8:return TRIALS[R8][1],IDLE_R8
     if version==R6:return TRIALS[R6][1:]
     raise ValueError('verified menu pair required')
@@ -70,11 +70,11 @@ def pair(version):
 def trial(number,ref,version=R6):
     assert number in pair(version)
     controls=number==TRIALS[version][1]
-    control_key={R6:'r6-2134-compare',R8:'r8-2154-compare',R11:'r11-2184-compare',R12:'r12-2194-compare',DRAINED:'r12-2204-compare'}[version]
-    if version in (R11,DRAINED):
+    control_key={R6:'r6-2134-compare',R8:'r8-2154-compare',R11:'r11-2184-compare',R12:'r12-2194-compare',DRAINED:'r12-2204-compare',MIX:'r12-2214-compare'}[version]
+    if version in (R11,DRAINED,MIX):
         menu=reference(control_key)
         assert not menu['exact_screen_pass'] and menu['identical_to_2154']==30
-    tuner_key={R6:'r6-tuner',R8:'r8-tuner',R11:'r11-tuner',R12:'r12-tuner',DRAINED:'r12-2205-tuner'}[version]
+    tuner_key={R6:'r6-tuner',R8:'r8-tuner',R11:'r11-tuner',R12:'r12-tuner',DRAINED:'r12-2205-tuner',MIX:'r12-2215-tuner'}[version]
     folder=ROOT/((TAGS[64] if controls else TAG)+number)
     assert folder.resolve(strict=True)==folder
     raw=(folder/'closed89.json').read_bytes()
@@ -84,7 +84,7 @@ def trial(number,ref,version=R6):
         assert inspect(version,ref)==(stored[1] if version==R6 else stored)
     else:
         assert r['navi']['events']==reference(tuner_key)['events']
-        if version in (R11,R12,DRAINED):
+        if version in (R11,R12,DRAINED,MIX):
             from check_a011_tuner import audit
             assert json.loads(json.dumps(audit(version)))==reference(tuner_key)
     assert r['renderer']==summary(receipts(version)) and r['navi']['same_session']

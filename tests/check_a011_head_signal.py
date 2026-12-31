@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 import sys
 
-from check_a011_controls import TRIALS,R12,DRAINED,summary,receipts
+from check_a011_controls import TRIALS,R12,DRAINED,MIX,summary,receipts
 from check_a011_restart_receipt import around_restart,relay,blocks,clips,pin,ROW,reference,ROOT,TAGS,TAG
 from check_a011_rejoin_gap import capture,verified_mixer_blocks,span
 
@@ -30,7 +30,7 @@ def transfer(events,lo,hi,start):
 
 
 def inspect(version,tuner):
-    if not __debug__ or version not in (R12,DRAINED):raise ValueError('R12 pair only')
+    if not __debug__ or version not in (R12,DRAINED,MIX):raise ValueError('R12 pair only')
     n=TRIALS[version][2 if tuner else 1]
     folder=ROOT/((TAG if tuner else TAGS[64])+n)
     assert folder.resolve(strict=True)==folder
@@ -73,6 +73,11 @@ def inspect(version,tuner):
     result=dict(trial=n,receipt=sha256(raw).hexdigest(),decode_tick=music[3][0],
                 first_active_write=resumed,driver_signal=signal,first_mix=x[0]-tick,
                 uncovered_frames=gap['uncovered_frames'],**dma,**edge)
+    if version==MIX:
+        from check_a011_wave_boundary import mix_intervals
+        intervals=mix_intervals(r)
+        result['full_mix_submissions']=len(intervals)
+        result['full_mix_elapsed_ticks']=[b-a for a,b in intervals]
     if version==R12:
         prior=reference('r12-'+n+('-dry' if tuner else '-stopped'))
         for key in ('trial','receipt','decode_tick','first_active_write','driver_signal',*edge):
@@ -84,8 +89,8 @@ def inspect(version,tuner):
 
 
 if __name__=='__main__':
-    if sys.argv[1:] not in ([],['--paired'],['--paired-tuner']):raise ValueError('fixed lab traces only')
+    if sys.argv[1:] not in ([],['--paired'],['--paired-tuner'],['--full-mix'],['--full-mix-tuner']):raise ValueError('fixed lab traces only')
     cases=[inspect(R12,False),inspect(R12,True)] if not sys.argv[1:] else [
-        inspect(v,sys.argv[1]=='--paired-tuner') for v in (R12,DRAINED)]
+        inspect(v,sys.argv[1].endswith('-tuner')) for v in (R12,MIX if sys.argv[1].startswith('--full-mix') else DRAINED)]
     print(json.dumps(dict(physical=False,synthetic=True,speaker_verified=False,
                           ticks_per_second=32768,cases=cases),indent=2,allow_nan=False))

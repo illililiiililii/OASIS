@@ -2,7 +2,7 @@
 import json
 from audit_gd13my_oem_app import verify_allocation
 from gates46_resume import Partition
-from check_a011_controls import DRIVER,PREFIX,TRIALS,DRAINED,overlay,v
+from check_a011_controls import DRIVER,PREFIX,TRIALS,DRAINED,MIX,overlay,v
 
 
 def ownership(image,parts,sectors,fs):
@@ -43,16 +43,17 @@ def extension(before,after,files):
         assert size and len(after[path])==(size+511)//512
 
 
-def rehearsal():
+def rehearsal(version=DRAINED):
     from check89_live import lab,chain
-    from check_a011_source import drained_r12
+    from check_a011_source import drained_r12,mix_r12
+    build={DRAINED:drained_r12,MIX:mix_r12}[version]
     if not __debug__:raise ValueError('checks required')
-    js,app=chain(TRIALS[DRAINED][0])
-    with (drained_r12('Route205Packet') as (_,files,raw),lab.hold(lab.STOCK,lab.MEDIA,js),
+    js,app=chain(TRIALS[version][0])
+    with (build('Route205Packet') as (_,files,raw),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a):
         image=v.AppPartitionOverlay(m,a)
-        sectors,proof=overlay(image,js,app,files,raw,version=DRAINED)
-        assert proof['ram_trial']==DRAINED and proof['media_extents']==5
+        sectors,proof=overlay(image,js,app,files,raw,version=version)
+        assert proof['ram_trial']==version and proof['media_extents']==5
         sectors.clear()
         assert all(lab.file_hash(p)==pin for p,pin in js)
     assert not files
@@ -60,4 +61,6 @@ def rehearsal():
 
 
 if __name__=='__main__':
-    print(json.dumps(rehearsal(),indent=2))
+    import sys
+    if sys.argv[1:] not in ([],['--full-mix']):raise ValueError('isolated RAM extension only')
+    print(json.dumps(rehearsal(MIX if sys.argv[1:] else DRAINED),indent=2))

@@ -41,13 +41,16 @@ class Samples(unittest.TestCase):
             self.r['surfaces'].append(dict(ok=True,n=i+1,tick=t+400,x=i*11,sha256=str(i+100)))
 
     def test_first_music_trial_requires_separate_receipt_and_full_return(self):
-        from check_a011_motion import R12,DRAINED
+        from check_a011_motion import R12,DRAINED,MIX
         self.add_return()
         self.r.update(goodbye=True,exit_seen=True)
         self.r['navi']['same_session']=True
         def run(version,tag):
             return timeline(version,tag,self.ref,self.r,self.clock,'fixture')
         self.assertEqual(run(DRAINED,'2204')['resume']['verified_frames'],12)
+        self.assertEqual(run(MIX,'2214')['resume']['verified_frames'],12)
+        with self.assertRaises(ValueError):run(MIX,'2204')
+        with self.assertRaises(ValueError):run(DRAINED,'2214')
         with self.assertRaises(ValueError):run(R12,'2204')
         with self.assertRaises(ValueError):run(DRAINED,'2194')
         self.r['goodbye']=False

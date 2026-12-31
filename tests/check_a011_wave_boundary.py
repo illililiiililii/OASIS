@@ -92,3 +92,67 @@ class Boundary:
         if not self.bound or not self.rows or self.pending is not None:
             raise ValueError('incomplete WaveOut trace')
         return self.rows
+
+
+def mix_intervals(record):
+    """Pair complete loops with a single subsequent submission, including refusals."""
+    indices=record['full_mix_indices']
+    loops=record['full_mix_intervals']
+    writes=record['wave_submissions']
+    if (not __debug__ or len(indices)!=len(loops) or
+            any(type(i) is not int or not 0<=i<len(writes) for i in indices) or
+            indices!=sorted(set(indices))):
+        raise ValueError('unpaired stereo block')
+    last=0
+    for i,(begin,end) in zip(indices,loops,strict=True):
+        wave=writes[i]
+        if (type(begin) is not int or type(end) is not int or
+                not last<=begin<=end<=wave['begin']<=wave['end'] or wave['frames']!=960 or
+                (i and writes[i-1]['end']>begin)):
+            raise ValueError('invalid stereo interval')
+        last=wave['end']
+    return loops
+
+
+class MixBoundary(Boundary):
+    """Bound each complete stereo loop in the exact privately built receiver."""
+    def __init__(self,pe,clock):
+        image=pe.get_memory_mapped_image()
+        from oasis50_audio import check_full_mix_trial
+        check_full_mix_trial(pe,image)
+        self.call,self.site=verified_call(pe,image,0x211f4)
+        assert self.site==bytes.fromhex('0a00a0e1141081e21580ffeb003058e20130a013')
+        self.clock=clock
+        self.rows=[]
+        self.pending=None
+        self.bound=False
+        self.blocks=[]
+        self.intervals=[]
+
+    def install(self,cpu,base,read):
+        super().install(cpu,base,read)
+        start=base+0x9030
+        stop=base+0x90a4
+        signature=bytes.fromhex('a4019fe5a4219fe5017081e2')
+        done=bytes.fromhex('103e9ee5000053e398ffff1a')
+        def enter(uc,addr,size,_):
+            assert uc is cpu and size==4 and addr==start and self.pending is None
+            assert read(start,len(signature))==signature
+            assert len(self.blocks)==len(self.intervals)<512
+            self.blocks.append(len(self.rows))
+            self.entered=self.clock()
+        def leave(uc,addr,size,_):
+            assert uc is cpu and size==4 and addr==stop and self.pending is None
+            assert read(stop,len(done))==done and len(self.blocks)==len(self.intervals)+1
+            end=self.clock()
+            assert self.entered<=end and self.blocks[-1]==len(self.rows)
+            self.intervals.append([self.entered,end])
+        cpu.hook_add(UC_HOOK_CODE,enter,begin=start,end=start)
+        cpu.hook_add(UC_HOOK_CODE,leave,begin=stop,end=stop)
+        cpu.ctl_remove_cache(start,stop+4)
+
+    def finish(self):
+        rows=super().finish()
+        if len(self.blocks)!=len(self.intervals):
+            raise ValueError('unfinished stereo block')
+        return rows

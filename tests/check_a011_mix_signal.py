@@ -5,33 +5,6 @@ from functools import partial
 
 from check_a011_music_head import (worker, DIR, payload, R12, Library, ASC, clips, checked, reference,
                                    measure, driver, sizing12, verify, emu)
-from check_a011_wave_boundary import Boundary, verified_call, UC_HOOK_CODE
-from oasis50_audio import check_full_mix_trial
-
-
-class MixBoundary(Boundary):
-    """Only count entry to the full stereo loop in the exact privately built receiver."""
-    def __init__(self,pe,clock):
-        image=pe.get_memory_mapped_image()
-        check_full_mix_trial(pe,image)
-        self.call,self.site=verified_call(pe,image,0x211f4)
-        assert self.site==bytes.fromhex('0a00a0e1141081e21580ffeb003058e20130a013')
-        self.clock=clock
-        self.rows=[]
-        self.pending=None
-        self.bound=False
-        self.blocks=[]
-
-    def install(self,cpu,base,read):
-        super().install(cpu,base,read)
-        start=base+0x9030
-        signature=bytes.fromhex('a4019fe5a4219fe5017081e2')
-        def enter(uc,addr,size,_):
-            assert uc is cpu and size==4 and addr==start and self.pending is None
-            assert read(start,len(signature))==signature
-            self.blocks.append(len(self.rows))
-        cpu.hook_add(UC_HOOK_CODE,enter,begin=start,end=start)
-        cpu.ctl_remove_cache(start,start+4)
 
 
 def paths(frames,*args,observe=False):

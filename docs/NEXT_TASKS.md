@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R12 기본형 후방 감사 후 2214→2215 순으로 단독 실행. 기존 1742와의 전체 화면 비교 기준 유지. 기본형 복원은 원래 R12로 진행.
+
 - MatchedA011R12Base26 종료 뒤 check_a011_camera MatchedA011R12Base26. 기본형 복원은 check_a011_cycle base restore-prepared A011-R12 cycle1부터.
 
 - 기본형 후방 관측 후 원본 로그로 check_a011_camera 검산. 혼합 경로는 APP 1클러스터 증가와 실제 동시 사용 효과를 별도로 검증.

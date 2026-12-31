@@ -13,6 +13,8 @@ from check_a011_cycle import HOME
 
 # Laboratory-only R12 variant, never a package revision or a new journal.
 DRAINED='R12-media-head-ram'
+MIX='R12-full-mix-ram'
+RAM_TRIALS=(DRAINED,MIX)
 TRIALS={R4:('a011r4-enhanced','2114','2115'),
         R6:('a011r6-enhanced','2134','2135'),
         R7:('a011r7-enhanced','2144','2145'),
@@ -21,7 +23,8 @@ TRIALS={R4:('a011r4-enhanced','2114','2115'),
         R10:('a011r10-enhanced','2174','2175'),
         R11:('a011r11-enhanced','2184','2185'),
         R12:('a011r12-enhanced','2194','2195'),
-        DRAINED:('a011r12-enhanced','2204','2205')}
+        DRAINED:('a011r12-enhanced','2204','2205'),
+        MIX:('a011r12-enhanced','2214','2215')}
 PROFILE,NUMBER,TUNER=TRIALS[R4]
 PANELS={n:v for v,(_,n,_) in TRIALS.items()}
 TUNERS={n:v for v,(_,_,n) in TRIALS.items()}
@@ -33,7 +36,7 @@ DRIVER=PREFIX+'i30usb.dll'
 
 
 def options(args):
-    choices={():R4,('--r6',):R6,('--r7',):R7,('--r8',):R8,('--r9',):R9,('--r10',):R10,('--r11',):R11,('--r12',):R12,('--media-head',):DRAINED}
+    choices={():R4,('--r6',):R6,('--r7',):R7,('--r8',):R8,('--r9',):R9,('--r10',):R10,('--r11',):R11,('--r12',):R12,('--media-head',):DRAINED,('--full-mix',):MIX}
     audit=args[:1]==['--audit']
     key=tuple(args[1:] if audit else args)
     if not __debug__ or key not in choices:
@@ -45,8 +48,8 @@ def receipts(version=R4):
     from check_a011_source import r4_source,ROOT,UNIT
     if not __debug__ or version not in TRIALS:
         raise ValueError('reviewed enhanced menu build required')
-    if version==DRAINED:
-        return receipts(R12)|{'ram_trial':DRAINED}
+    if version in RAM_TRIALS:
+        return receipts(R12)|{'ram_trial':version}
     if version==R4:
         r4_source()
     else:
@@ -95,11 +98,11 @@ def overlay(image,js,app,files,dll,*,version=R4):
         raise ValueError('volatile laboratory overlay required')
     receipt=receipts(version)
     guard(app,js,receipt)
-    drained=version==DRAINED
-    if drained:
-        from check_a011_source import checked_drained
+    extended=version in RAM_TRIALS
+    if extended:
+        from check_a011_source import checked_drained,checked_mix
         from check_a011_head_ram import ownership,extension
-        checked_drained(dll)
+        {DRAINED:checked_drained,MIX:checked_mix}[version](dll)
     elif version in (R10,R11,R12):
         checked_image(dll,254464,209920,r12=version==R12)
     elif version in (R8,R9):
@@ -128,7 +131,7 @@ def overlay(image,js,app,files,dll,*,version=R4):
         prefix=driver.rsplit('/',1)[0]+'/'
         assert prefix.casefold()==PREFIX
         before=placement(fs)
-        if drained:original=ownership(image,parts,sectors,fs)
+        if extended:original=ownership(image,parts,sectors,fs)
         panel=fs.readbytes(paths[NAV])
         template=FOOTER[0].read_bytes()
         assert digest(template).hex()==FOOTER[1] and len(panel)==6205952
@@ -142,8 +145,8 @@ def overlay(image,js,app,files,dll,*,version=R4):
     with mount(image,parts,sectors,0) as fs:
         expected=app|{DRIVER:digest(dll)}|{PREFIX+k:digest(v) for k,v in files.items()}
         assert read_files(fs)==expected
-        after=placement(fs,int(drained))
-        if drained:
+        after=placement(fs,int(extended))
+        if extended:
             assert after[0][:-1]==before[0] and after[1]==before[1]
             extension(original,ownership(image,parts,sectors,fs),files)
         else:
@@ -165,10 +168,10 @@ def summary(receipt):
     version=receipt['version']
     assert version in TRIALS
     if 'ram_trial' in receipt:
-        if version!=R12 or receipt['ram_trial']!=DRAINED:raise ValueError('R12 RAM only')
+        if version!=R12 or receipt['ram_trial'] not in RAM_TRIALS:raise ValueError('R12 RAM only')
         original=receipt.copy()
         del original['ram_trial']
-        return summary(original)|dict(ram_trial=DRAINED,driver_clusters=498,installed_driver_clusters=497)
+        return summary(original)|dict(ram_trial=receipt['ram_trial'],driver_clusters=498,installed_driver_clusters=497)
     return dict(trial=FOOTER[1],physical=False,version=version,profile='enhanced',
                 cold=receipt['install-cold']['pin'],receiver='temporary laboratory',unchanged=124,
                 driver_clusters=driver_clusters(version),media_extents=receipt['install-cold']['media']['extents'],

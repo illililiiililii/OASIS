@@ -71,6 +71,16 @@ class Menu(unittest.TestCase):
         from check_a011_source import checked_drained
         with self.assertRaises(ValueError):checked_drained(bytes(254464))
 
+    def test_mix_excludes_other_trials_and_unverified_revisions(self):
+        from check_a011_source import _installed,checked_mix
+        self.route(panel.MIX,'--full-mix',('a011r12-enhanced','2214','2215'))
+        with self.assertRaises(ValueError):panel.options(['--media-head','--full-mix'])
+        with self.assertRaises(KeyError):panel.driver_clusters(panel.MIX)
+        with self.assertRaises(ValueError):panel.summary(dict(version=panel.R11,ram_trial=panel.MIX))
+        with self.assertRaises(ValueError):checked_mix(bytes(254464))
+        with self.assertRaises(ValueError):_installed('Route205Packet',panel.R11,None,full_mix=True)
+        with self.assertRaises(ValueError):_installed('Route205Packet',panel.R12,None,drained=True,full_mix=True)
+
     def test_ram_extension_cannot_relocate_any_old_chain(self):
         from check_a011_head_ram import extension
         folder=panel.PREFIX.rstrip('/')

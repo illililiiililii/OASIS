@@ -28,7 +28,7 @@ def measure(alloc,dll,creds,ctx,*,path,frames,au,decoded,mode,observe=False,full
             import pefile
             with pefile.PE(data=dll.read_bytes()) as pe:
                 if full_mix_probe:
-                    from check_a011_mix_signal import MixBoundary
+                    from check_a011_wave_boundary import MixBoundary
                     g.capture_head=MixBoundary(pe,lambda:g.ms)
                 else:
                     g.capture_head=Boundary(pe,lambda:g.ms,drained=True)

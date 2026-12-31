@@ -1109,3 +1109,9 @@ R12 개선형 설치 상태에서 임시 수신기만 RAM에 교체한 가상 CE
 - [check_a011_mix_full](a011-r12-full-mix-arm.json) 동일 입력 59개씩, 음악 표본의 부호 있는 16비트 값 전 범위 포함. 큐와 양쪽 보호 영역, PCM 일치. Cortex-A8 ARM -Os 모형에서 20ms 혼합 준비·반환의 실행 블록 명령 칸 합 121,052→48,096(60.27% 감소), 음악 단독 88→90, 꼬리 121,033→121,038. 조건 실행을 포함한 구간 한정 계수로 실기 시간·전체 부하 개선은 미확인이다.
 - [check_a011_ui_build --full-mix](a011-r12-full-mix-public.json) USB 26·설정 10·복귀 12건. 수신기만 254,464→254,976바이트. [check_a011_mix_layout](a011-r12-full-mix-layout.json) 기존 계측기가 새 코드를 거부하는 것까지 확인하고 새 ARM 본문 해시와 UTC·관측 위치를 별도 고정했다. 4개 경로 48 ACK와 표시·선점 48 ACK, 후방 중 AA 출력 0바이트. 5조건 60 ACK, PCM·제출 시각과 영상 결과가 기존 R12와 일치했다.
 - [check_a011_mix_signal](a011-r12-full-mix-wave.json) 임시 수신기에서 혼합 루프 최초 1회 진입과 WaveOutWrite 제출 4회를 직접 관측. 재합류 거절 코드 33 이후 34ms 뒤 같은 PCM 수락. ARM 가상 상대 전용으로 스피커·실폰·실차 미검증. 원래 설치본과 다른 실험 후보는 변경하지 않았다.
+
+### 1월 1일 · R12 휘발성 개선형의 혼합 시험 준비
+
+- [check_a011_head_ram --full-mix](a011-r12-full-mix-ram.json). 정상 메뉴 설치된 개선형의 가상 APP에서 수신기 497→498클러스터. 두 FAT 사본과 모든 체인 검산, 기존 수신기 앞 497개와 다른 124개 파일·미디어 5구간 보존. 원본 저널 4개 해시 동일. 실행 전 배치 검산이며 패키지 승인이 아니다.
+- 임시 상대 전용 실행은 check_a011_controls --full-mix(2214) 및 check_a011_tuner --full-mix(2215) 한 건씩. R12의 2194·2195 기록을 대조군으로 사용한다. 기존 2204·2205와 다른 옵션이다. ARM 혼합 분기 시작과 루프 종료를 동일한 시계로 읽고 WaveOut 제출 번호·호출 시각과 함께 검사한다. 이 구간은 선점과 대기도 포함한다. 수신기 종료 시 미완료 루프를 거부한다.
+- 화면 비교는 check_a011_2184 --full-mix 및 check_a011_tuner --audit --full-mix, 동시 영상과 음향은 check_a011_motion 및 check_a011_head_signal에 --full-mix 또는 --full-mix-tuner. 검산 자료 저장 후 check_a011_head_pair --mix-menu 및 --mix-tuner. 기존 --menu와 --tuner 대조 결과는 보관본과 일치. 루프 종료 관측 추가 뒤 ARM 제출 기록도 동일. test_a011*.py 116건 통과.

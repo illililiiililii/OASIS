@@ -407,10 +407,10 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
 
 def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False,preferences166=None,route170=False,rotations172=False,copy173=False,worker194=False,voice199=None,menu_a011=False):
     tuner_a011=False
-    drained=False
+    drained=full_mix=False
     if menu_a011:
         from check111_controls import Controls,TAGS
-        from check_a011_controls import TRIALS,TUNERS,R4,R7,R8,R9,R10,R11,R12,DRAINED,receipts,overlay as installed_overlay
+        from check_a011_controls import TRIALS,TUNERS,R4,R7,R8,R9,R10,R11,R12,DRAINED,MIX,receipts,overlay as installed_overlay
         from check178_dmb import Notice,TAG as tuner_prefix
         versions=[v for v,(_,panel,_) in TRIALS.items() if tag==TAGS[64]+panel]
         versions.extend(v for n,v in TUNERS.items() if tag==tuner_prefix+n)
@@ -418,6 +418,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             raise ValueError('isolated R4 or R6 through R12 menu trial required')
         version,=versions
         drained=version==DRAINED
+        full_mix=version==MIX
         PROFILE,NUMBER,TUNER=TRIALS[version]
         if tag.startswith(tuner_prefix):
             TUNER=tag.removeprefix(tuner_prefix)
@@ -620,6 +621,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     if menu_a011 and version==R4:
         from check_a011_source import installed_r4
         selected=installed_r4
+    elif full_mix:
+        from check_a011_source import mix_r12
+        selected=mix_r12
     elif drained:
         from check_a011_source import drained_r12
         selected=drained_r12
@@ -732,17 +736,21 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             from oasis50_audio import AudioMonitor
             from oasis64_stages import Stages
             from gd13my_arm import translate
-            monitor=AudioMonitor(dll,drained_trial=drained)
+            monitor=AudioMonitor(dll,drained_trial=drained,full_mix_trial=full_mix)
             monitor.clock=machine.clock_ticks
             stages=Stages(monitor)
             clock89=Filetime89()
             import pefile
             from check89_clockarm import compare_site,observe as observe_clock
             with pefile.PE(data=dll) as pe:
-                r12=menu_a011 and (version==R12 or drained)
+                r12=menu_a011 and (version==R12 or drained or full_mix)
                 if r12:
                     from check_a011_wave_boundary import Boundary
-                    boundary=Boundary(pe,machine.clock_ticks,drained=drained)
+                    if full_mix:
+                        from check_a011_wave_boundary import MixBoundary
+                        boundary=MixBoundary(pe,machine.clock_ticks)
+                    else:
+                        boundary=Boundary(pe,machine.clock_ticks,drained=drained)
                 site89=compare_site(pe,external104=external104,worker194=worker194 or voice199 is not None,r12=r12)
                 if worker194:
                     assert (monitor.lr,monitor.marker)==((0x3a4c,0x50cc) if r12 else (0x3a34,0x50b4))
@@ -871,6 +879,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             stages.save(out)
             summary['stage_sha']=sha256((out/'stages64.bin').read_bytes()).hexdigest()
             if r12:summary['wave_submissions']=boundary.finish()
+            if full_mix:
+                summary['full_mix_indices']=boundary.blocks
+                summary['full_mix_intervals']=boundary.intervals
         if gain_probe:
             summary['saf']=dict(edges=gain.rows,transitions=gain.transitions,pending=len(gain.active))
         if bus:

@@ -100,7 +100,24 @@ def checked_drained(raw):
     assert (monitor.lr,monitor.marker)==(0x3a4c,0x50cc)
 
 
-def _installed(profile,version,exercise,*,drained=False):
+def mix_r12(profile):
+    from check_a011_pair import R12
+    return _installed(profile,R12,None,full_mix=True)
+
+
+def checked_mix(raw):
+    import pefile
+    from check_a011_wave_boundary import MixBoundary
+    from oasis50_audio import AudioMonitor
+    if not __debug__ or len(raw)!=254976:raise ValueError('isolated full mix build required')
+    with pefile.PE(data=raw) as pe:
+        assert not pe.OPTIONAL_HEADER.DATA_DIRECTORY[4].Size
+        assert MixBoundary(pe,None).call==0x211f4
+    monitor=AudioMonitor(raw,full_mix_trial=True)
+    assert (monitor.lr,monitor.marker)==(0x3a4c,0x50cc)
+
+
+def _installed(profile,version,exercise,*,drained=False,full_mix=False):
     """Isolated RAM receiver. Match the actual composition and display to this revision."""
     from check194_extent import checked_receiver,checked_image
     from check188_worker import _build,certificates
@@ -109,7 +126,8 @@ def _installed(profile,version,exercise,*,drained=False):
     import json
     if not __debug__ or profile!='Route205Packet' or version not in (R7,R8,R9,R10,R11,R12):
         raise ValueError('R7 through R12 split receiver only')
-    if drained and version!=R12:raise ValueError('R12 laboratory base only')
+    if drained and full_mix:raise ValueError('cannot combine receiver trials')
+    if (drained or full_mix) and version!=R12:raise ValueError('R12 laboratory base only')
     def build(callback):
         record('enhanced',version)
         source=(DOC/'oasis91'/(version+'.json')).read_bytes().replace(b'\r\n',b'\n')
@@ -119,6 +137,11 @@ def _installed(profile,version,exercise,*,drained=False):
             from oasis_a011_receiver import UNIT,DRAINED_PROJECTION
             assert fixed['sizes']['i30usb.dll']==254464 and UNIT in fixed['composition']
             fixed['composition'][UNIT]=DRAINED_PROJECTION
+            fixed['sizes']['i30usb.dll']=254976
+        if full_mix:
+            from oasis_a011_receiver import QUEUE,MIX_COMPOSED
+            assert fixed['sizes']['i30usb.dll']==254464 and QUEUE not in fixed['composition']
+            fixed['composition'][QUEUE]=MIX_COMPOSED
             fixed['sizes']['i30usb.dll']=254976
         public,ctx,files=certificates()
         def inspect(path):
@@ -131,10 +154,11 @@ def _installed(profile,version,exercise,*,drained=False):
                     r8=version in (R8,R9,R10,R11,R12),r9=version in (R9,R10,R11,R12),
                     swipe=version in (R10,R11,R12),retry=version in (R10,R11,R12),
                     display_retry=version in (R11,R12),retry_read=version in (R11,R12),
-                    wave_open=version==R12,version_return=version==R12,media_head=drained)
+                    wave_open=version==R12,version_return=version==R12,media_head=drained,full_mix=full_mix)
         for key in ('composition','sizes','usb_cases','controls','sw','imports','route'):
             assert test[key]==fixed[key],key
         return test
+    if full_mix:return checked_receiver(build,checked_mix)
     if drained:return checked_receiver(build,checked_drained)
     geometry=(254464,209920) if version in (R10,R11,R12) else (253440,208896) if version in (R8,R9) else (252928,208384)
     return checked_receiver(build,lambda raw:checked_image(raw,*geometry,r12=version==R12))

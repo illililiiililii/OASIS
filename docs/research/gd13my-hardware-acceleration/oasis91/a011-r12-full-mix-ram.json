@@ -1,0 +1,21 @@
+{
+  "layout": {
+    "trial": "59d5ba5852b56398e5616c8cf0e95d4da8d3dd4a58a6e6ee56d8780a77c9d55f",
+    "physical": false,
+    "version": "A011-R12",
+    "profile": "enhanced",
+    "cold": "e07bf50d11217f7d21441b03f6e254ac98f65b6f227a9b6031c1df025be7ea26",
+    "receiver": "temporary laboratory",
+    "unchanged": 124,
+    "driver_clusters": 498,
+    "media_extents": 5,
+    "media": "10e26e34c6aa86e7fc7040f3d7ec6a39b267e7c9a1a8865b300873bbcedbbfab",
+    "aac": "d4f1b7dd2a3da3f1e7dcb0ccc51f31702c356ea75e6ea1fa4785978a17754483",
+    "ui": "a89b543d6bd077a197dfa5cb1d70494de752076f1950e40b960b516ff93bb058",
+    "ram_trial": "R12-full-mix-ram",
+    "installed_driver_clusters": 497
+  },
+  "unchanged_journals": 4,
+  "installed": false,
+  "guest_started": false
+}

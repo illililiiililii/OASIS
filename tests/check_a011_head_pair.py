@@ -2,7 +2,7 @@
 import json
 import sys
 
-from check_a011_overlap import R12,DRAINED,trial,reference,frames,ROOT,TAG,TAGS,ROW,sha256,TRIALS
+from check_a011_overlap import R12,DRAINED,MIX,trial,reference,frames,ROOT,TAG,TAGS,ROW,sha256,TRIALS
 
 
 def window(folder,row):
@@ -25,22 +25,32 @@ def window(folder,row):
     assert overlap and left<=overlap[0]['begin']<=overlap[-1]['end']<=right
     dma=[t for t,planned,*rest in r['bus']['events'] if planned is not None and left<=t<=right]
     assert dma==sorted(set(dma))
-    return dict(gap=right-left,until_first_write=overlap[0]['begin']-left,
+    intervals={}
+    if r['renderer'].get('ram_trial')==MIX:
+        from check_a011_wave_boundary import mix_intervals
+        active=[]
+        for begin,end in mix_intervals(r):
+            if end>left and begin<right:
+                assert left<=begin<=end<=overlap[0]['begin']
+                active.append([begin-left,end-left])
+        intervals=dict(mix_before_write=active,total_mix_ticks=sum(y-x for x,y in active))
+    return dict(**intervals,gap=right-left,until_first_write=overlap[0]['begin']-left,
                 inside_writes=sum(x['end']-x['begin'] for x in overlap),
                 submissions=len(overlap),failures=sum(bool(x['result']) for x in overlap),
                 dma_events=len(dma),to_credit=right-overlap[-1]['end'])
 
 
-def report(tuner):
+def report(tuner,variant=DRAINED):
+    if variant not in (DRAINED,MIX):raise ValueError('fixed RAM variants only')
     if not __debug__ or type(tuner) is not bool:raise ValueError('fixed synthetic CE traces only')
     tag=TAG if tuner else TAGS[64]
-    pair=[TRIALS[v][1+int(tuner)] for v in (R12,DRAINED)]
+    pair=[TRIALS[v][1+int(tuner)] for v in (R12,variant)]
     motion=reference('r12-'+pair[1]+'-motion')
     onset=reference('r12-'+pair[1]+'-signal')['cases']
     ref=list(frames())
     assert len(ref)==42
     results=[]
-    for v,n,m,s in zip((R12,DRAINED),pair,motion,onset,strict=True):
+    for v,n,m,s in zip((R12,variant),pair,motion,onset,strict=True):
         row=trial(n,ref,v)
         if v==R12:assert row==reference('r12-'+n+'-overlap')['cases'][0]
         assert row['closed']==m['receipt']==s['receipt'] and row['trial']==m['trial']==s['trial']==n
@@ -51,5 +61,5 @@ def report(tuner):
 
 
 if __name__=='__main__':
-    if sys.argv[1:] not in (['--menu'],['--tuner']):raise ValueError('choose one pair')
-    print(json.dumps(report(sys.argv[1]=='--tuner'),indent=2,allow_nan=False))
+    if sys.argv[1:] not in (['--menu'],['--tuner'],['--mix-menu'],['--mix-tuner']):raise ValueError('choose one pair')
+    print(json.dumps(report(sys.argv[1].endswith('-tuner'),MIX if sys.argv[1].startswith('--mix-') else DRAINED),indent=2,allow_nan=False))

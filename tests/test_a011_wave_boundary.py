@@ -82,6 +82,20 @@ class WaveBoundary(unittest.TestCase):
             with self.assertRaises(AssertionError):check([dict(row,**changed)])
         with self.assertRaises(AssertionError):check([dict(row,begin=128)])
 
+    def test_mix_intervals_are_whole_and_submission_specific(self):
+        from check_a011_wave_boundary import mix_intervals
+        writes=[dict(begin=20,end=21,result=0,frames=960),dict(begin=30,end=32,result=33,frames=960)]
+        def check(indices,loops):
+            return mix_intervals(dict(full_mix_indices=indices,full_mix_intervals=loops,wave_submissions=writes))
+        self.assertEqual(check([],[]),[])
+        self.assertEqual(check([0,1],[[1,20],[21,27]]),[[1,20],[21,27]])
+        for bad in ([0,0],[1,0],[0,2],[-1,1],[0,True],[1]):
+            with self.assertRaises(ValueError):check(bad,[[1,20],[21,27]])
+        for bad in ([19,24],[25,24],[22,31],[23.0,24]):
+            with self.assertRaises(ValueError):check([1],[bad])
+        writes[1]['frames']=480
+        with self.assertRaises(ValueError):check([1],[[22,24]])
+
     def test_incomplete_observations(self):
         for bound,rows,pending in ((False,[{}],None),(True,[],None),(True,[{}],{})):
             trace=Boundary.__new__(Boundary)
