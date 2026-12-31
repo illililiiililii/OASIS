@@ -1,0 +1,63 @@
+{
+  "receiver": {
+    "release": false,
+    "physical": false,
+    "installed": false,
+    "identity": "A010 public binding",
+    "route": "session choice and AA WaveOut lease only",
+    "imports": 54,
+    "sw": {
+      "matched": true,
+      "missing": [],
+      "providers": 2,
+      "required": 9
+    },
+    "sizes": {
+      "i30usb.dll": 253440,
+      "i30aa.exe": 16384,
+      "i30nav.dll": 33280
+    },
+    "controls": 10,
+    "usb_cases": [
+      "adb-first",
+      "audio-only",
+      "extra-endpoints",
+      "malformed-endpoint",
+      "malformed-interface",
+      "missing-bulk",
+      "not-armed",
+      "pid-2d04",
+      "pid-2d05",
+      "read-timeout",
+      "reserved-endpoint",
+      "second-pipe-fails",
+      "storage",
+      "switch",
+      "timeout",
+      "unrelated-vendor",
+      "unsupported",
+      "version",
+      "version-disconnect",
+      "version-old-minor",
+      "version-options",
+      "version-overlength",
+      "version-short",
+      "version-status",
+      "version-unsupported",
+      "wrong-interface"
+    ],
+    "composition": {
+      "ce_aa_projection.c": "b6e1bf7a4aa724e02be0eeefa84f658504bab178164cd3076f889fe1470e1a77",
+      "ce_aa_native_display.cpp": "aed6af38df9d95bfeb214b424e85a2552c9245f032c9a1674c86b55bffe4db59",
+      "ce_aa_video.c": "a9c58d65ebfbe1e572f646ae6833af6ce02cee33cb4d99417bb3203836ba0279"
+    }
+  },
+  "hashes": {
+    "i30aa.exe": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f",
+    "i30nav.dll": "fb9b5fc7c1ae5cd306b79e9f13634c75ab46cd9fa1310273ed79baac9f6b2560",
+    "i30usb.dll": "d64c3250f02267236420da2299c07398baa709bbb0c8f30e09ebc19631c551fe"
+  },
+  "physical": false,
+  "installed": false,
+  "release": false
+}

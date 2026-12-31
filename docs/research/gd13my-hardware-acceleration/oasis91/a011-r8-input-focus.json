@@ -1,0 +1,125 @@
+{
+  "physical": false,
+  "installed": false,
+  "composition": {
+    "ce_aa_projection.c": "b6e1bf7a4aa724e02be0eeefa84f658504bab178164cd3076f889fe1470e1a77",
+    "ce_aa_native_display.cpp": "aed6af38df9d95bfeb214b424e85a2552c9245f032c9a1674c86b55bffe4db59",
+    "ce_aa_video.c": "a9c58d65ebfbe1e572f646ae6833af6ce02cee33cb4d99417bb3203836ba0279"
+  },
+  "sizes": {
+    "i30usb.dll": 253440,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 33280
+  },
+  "input_hash": "52fc2966dbbf46527e35e8fd4c840752d8db9a807b026a0e089044cc2ad97be5",
+  "clock": "simulated ms",
+  "cases": [
+    {
+      "after": 3,
+      "refusals": 1,
+      "rejection_ms": [
+        0
+      ],
+      "lost_sessions": 0,
+      "accepted_bytes": 12288,
+      "original_complete": true,
+      "video": 36,
+      "touch": 32,
+      "max_gap": 222,
+      "p95_age": 184,
+      "last_read": 683
+    },
+    {
+      "after": 3,
+      "refusals": 2,
+      "rejection_ms": [
+        0,
+        33
+      ],
+      "lost_sessions": 0,
+      "accepted_bytes": 12288,
+      "original_complete": true,
+      "video": 36,
+      "touch": 32,
+      "max_gap": 222,
+      "p95_age": 184,
+      "last_read": 683
+    },
+    {
+      "after": 3,
+      "refusals": 3,
+      "rejection_ms": [
+        0,
+        33,
+        54
+      ],
+      "lost_sessions": 0,
+      "accepted_bytes": 12288,
+      "original_complete": true,
+      "video": 36,
+      "touch": 32,
+      "max_gap": 222,
+      "p95_age": 142,
+      "last_read": 716
+    },
+    {
+      "after": 3,
+      "refusals": 4,
+      "rejection_ms": [
+        0,
+        33,
+        54,
+        154
+      ],
+      "lost_sessions": 0,
+      "accepted_bytes": 12288,
+      "original_complete": true,
+      "video": 36,
+      "touch": 32,
+      "max_gap": 222,
+      "p95_age": 142,
+      "last_read": 716
+    },
+    {
+      "after": 3,
+      "refusals": 6,
+      "rejection_ms": [
+        0,
+        33,
+        54,
+        154,
+        175,
+        208
+      ],
+      "lost_sessions": 0,
+      "accepted_bytes": 12288,
+      "original_complete": true,
+      "video": 36,
+      "touch": 32,
+      "max_gap": 223,
+      "p95_age": 142,
+      "last_read": 716
+    },
+    {
+      "after": 3,
+      "refusals": 7,
+      "rejection_ms": [
+        0,
+        33,
+        54,
+        154,
+        175,
+        208,
+        229
+      ],
+      "lost_sessions": 1,
+      "accepted_bytes": 15360,
+      "original_complete": false,
+      "video": 36,
+      "touch": 32,
+      "max_gap": 286,
+      "p95_age": 168,
+      "last_read": 683
+    }
+  ]
+}

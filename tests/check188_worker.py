@@ -43,7 +43,7 @@ def check(exercise=None,*,split=False,idle=False,packet=False,reserve=False,cade
                   (lambda dll: exercise(dll,creds,ctx)) if exercise else None)
 
 
-def a011_receiver(*,handoff=False,r7=False,r8=False):
+def a011_receiver(*,handoff=False,r7=False,r8=False,r9=False):
     """Build against the public A010 binding only. Never package a lab certificate."""
     if not __debug__:
         raise ValueError('all checks required')
@@ -61,12 +61,14 @@ def a011_receiver(*,handoff=False,r7=False,r8=False):
                  if p.name in ('i30usb.dll','i30aa.exe','i30nav.dll')}
         assert len(modules)==3 and all(modules[dll.name].count(v)==1 for v in binding)
         return modules
-    result=_build(public,True,True,True,True,False,collect,handoff=handoff,r7=r7,r8=r8)
+    result=_build(public,True,True,True,True,False,collect,handoff=handoff,r7=r7,r8=r8,r9=r9)
     result['identity']='A010 public binding'
     return result.pop('session'),result
 
 
-def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=False,r8=False):
+def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=False,r8=False,r9=False):
+    if r9 and not r8:
+        raise ValueError('R9 requires the complete R8 composition')
     if r8 and not r7:
         raise ValueError("R8 requires the complete R7 composition")
     if r7 and not (handoff and split and idle and packet and reserve and not cadence):
@@ -79,7 +81,7 @@ def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=
         shutil.copytree(ROOT/'src/ce',work/'src/ce')
         if r7:
             from oasis_a011_receiver import prepare
-            composition=prepare(work,r8=r8)
+            composition=prepare(work,r8=r8,r9=r9)
         profile=work/'public.json'
         profile.write_text(json.dumps(public),encoding='ascii')
         out=work/'out'

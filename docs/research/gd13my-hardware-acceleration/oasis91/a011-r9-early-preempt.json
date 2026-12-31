@@ -1,0 +1,222 @@
+{
+  "release": false,
+  "physical": false,
+  "installed": false,
+  "identity": "temporary laboratory",
+  "route": "session choice and AA WaveOut lease only",
+  "imports": 54,
+  "sw": {
+    "matched": true,
+    "missing": [],
+    "providers": 2,
+    "required": 9
+  },
+  "sizes": {
+    "i30usb.dll": 253440,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 33280
+  },
+  "controls": 10,
+  "usb_cases": [
+    "adb-first",
+    "audio-only",
+    "extra-endpoints",
+    "malformed-endpoint",
+    "malformed-interface",
+    "missing-bulk",
+    "not-armed",
+    "pid-2d04",
+    "pid-2d05",
+    "read-timeout",
+    "reserved-endpoint",
+    "second-pipe-fails",
+    "storage",
+    "switch",
+    "timeout",
+    "unrelated-vendor",
+    "unsupported",
+    "version",
+    "version-disconnect",
+    "version-old-minor",
+    "version-options",
+    "version-overlength",
+    "version-short",
+    "version-status",
+    "version-unsupported",
+    "wrong-interface"
+  ],
+  "composition": {
+    "ce_aa_projection.c": "b6e1bf7a4aa724e02be0eeefa84f658504bab178164cd3076f889fe1470e1a77",
+    "ce_aa_native_display.cpp": "aed6af38df9d95bfeb214b424e85a2552c9245f032c9a1674c86b55bffe4db59",
+    "ce_aa_video.c": "a9c58d65ebfbe1e572f646ae6833af6ce02cee33cb4d99417bb3203836ba0279"
+  },
+  "session": {
+    "physical": false,
+    "installed": false,
+    "profile": "input-early",
+    "input_hash": "52fc2966dbbf46527e35e8fd4c840752d8db9a807b026a0e089044cc2ad97be5",
+    "clock": "simulated ms",
+    "cases": [
+      {
+        "after": 3,
+        "probe": 0,
+        "at_ms": null,
+        "credited": 12,
+        "transition": [],
+        "painted": 36,
+        "video": 36,
+        "touch": 32,
+        "resets": 1
+      },
+      {
+        "after": 3,
+        "probe": 1,
+        "at_ms": 33,
+        "credited": 13,
+        "transition": [],
+        "painted": 36,
+        "video": 36,
+        "touch": 32,
+        "resets": 2
+      },
+      {
+        "after": 3,
+        "probe": 2,
+        "at_ms": 33,
+        "credited": 13,
+        "transition": [
+          "native",
+          "projected"
+        ],
+        "painted": 35,
+        "video": 36,
+        "touch": 32,
+        "resets": 2
+      },
+      {
+        "after": 3,
+        "probe": 3,
+        "at_ms": 33,
+        "credited": 13,
+        "transition": [],
+        "painted": 36,
+        "video": 36,
+        "touch": 32,
+        "resets": 2
+      },
+      {
+        "after": 3,
+        "probe": 4,
+        "at_ms": 33,
+        "credited": 13,
+        "transition": [],
+        "painted": 36,
+        "video": 36,
+        "touch": 32,
+        "resets": 2
+      },
+      {
+        "after": 3,
+        "probe": 5,
+        "at_ms": 33,
+        "credited": 13,
+        "transition": [],
+        "painted": 36,
+        "video": 36,
+        "touch": 32,
+        "resets": 2
+      },
+      {
+        "after": 3,
+        "probe": 6,
+        "at_ms": 33,
+        "credited": 13,
+        "transition": [],
+        "painted": 36,
+        "video": 36,
+        "touch": 32,
+        "resets": 2
+      },
+      {
+        "after": 1,
+        "probe": 0,
+        "at_ms": null,
+        "credited": 12,
+        "transition": [],
+        "painted": 36,
+        "video": 36,
+        "touch": 32,
+        "resets": 1
+      },
+      {
+        "after": 1,
+        "probe": 1,
+        "at_ms": 33,
+        "credited": 13,
+        "transition": [],
+        "painted": 36,
+        "video": 36,
+        "touch": 32,
+        "resets": 2
+      },
+      {
+        "after": 1,
+        "probe": 2,
+        "at_ms": 33,
+        "credited": 13,
+        "transition": [
+          "native",
+          "projected"
+        ],
+        "painted": 35,
+        "video": 36,
+        "touch": 32,
+        "resets": 2
+      },
+      {
+        "after": 1,
+        "probe": 3,
+        "at_ms": 33,
+        "credited": 13,
+        "transition": [],
+        "painted": 36,
+        "video": 36,
+        "touch": 32,
+        "resets": 2
+      },
+      {
+        "after": 1,
+        "probe": 4,
+        "at_ms": 33,
+        "credited": 13,
+        "transition": [],
+        "painted": 36,
+        "video": 36,
+        "touch": 32,
+        "resets": 2
+      },
+      {
+        "after": 1,
+        "probe": 5,
+        "at_ms": 33,
+        "credited": 13,
+        "transition": [],
+        "painted": 36,
+        "video": 36,
+        "touch": 32,
+        "resets": 2
+      },
+      {
+        "after": 1,
+        "probe": 6,
+        "at_ms": 33,
+        "credited": 13,
+        "transition": [],
+        "painted": 36,
+        "video": 36,
+        "touch": 32,
+        "resets": 2
+      }
+    ]
+  }
+}

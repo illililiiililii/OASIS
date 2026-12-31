@@ -114,11 +114,49 @@ static int drain_guide191(Projection *v)
     return raw
 
 
-def prepare(work,*,r8=False):
+def recover_input(raw):
+    if digest(raw)!='8c7fbac872490342a302936a9aa3b6f0a3a14c5c975e4a0a6b7feddfc86b0cb2':
+        raise ValueError('expected the verified release edge build')
+    # In this fixed split build only, remember the pending guide *before*
+    # pump_shared_audio clears its deadline on a successful write.
+    for old,new in (
+        (b'''    if (!media_barrier(video)) return 0;
+#endif
+    if (!pump_shared_audio(video))''',
+         b'''    if (!media_barrier(video)) return 0;
+#endif
+    const int slow_guide_read = video->external91 && video->busy_deadline &&
+        video->touch_timeouts && video->guidance_state==STREAMING &&
+        video->audio_state!=STREAMING && video->audio_focused && video->audio_output;
+    if (!pump_shared_audio(video))'''),
+        (b'''            video->shared_audio_time+elapsed<video->busy_deadline &&
+            video->busy_deadline-(video->shared_audio_time+elapsed)<=100U)''',
+         b'''            video->shared_audio_time+elapsed<video->busy_deadline)'''),
+        (b'''    return poll_touch(video);
+}
+
+static int control(''',
+         b'''    /* A successful recovery should not immediately start a burst of
+     * reads on the same window that timed out. Consume both MOVE points
+     * already returned by the first call. Do not discard a pending UP. */
+    return poll_touch_budget(video,slow_guide_read);
+}
+
+static int control(''')):
+        if raw.count(old)!=1:raise ValueError('ambiguous poll branch')
+        raw=raw.replace(old,new)
+    if digest(raw)!='b6e1bf7a4aa724e02be0eeefa84f658504bab178164cd3076f889fe1470e1a77':
+        raise ValueError('guide recovery composition changed')
+    return raw
+
+
+def prepare(work,*,r8=False,r9=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if r9 and not r8:
+        raise ValueError('R9 requires the complete R8 composition')
     dst=work/'src/ce'
     source=ROOT/'src/ce'
     data={}
@@ -134,6 +172,8 @@ def prepare(work,*,r8=False):
             VIDEO:b'#define OASIS_RECHECK_565 1\n'+data[VIDEO]}
     if r8:
         output[UNIT]=last_window(output[UNIT])
+    if r9:
+        output[UNIT]=recover_input(returned_guide(output[UNIT]))
     for name,raw in output.items():
         (dst/name).write_bytes(raw)
         if (dst/name).read_bytes()!=raw:

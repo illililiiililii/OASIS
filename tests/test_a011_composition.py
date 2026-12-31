@@ -66,6 +66,27 @@ class Composition(unittest.TestCase):
             with self.assertRaises(ValueError):
                 kit.returned_guide(stale)
 
+    def test_completed_guide_and_recovered_input_are_a_single_change(self):
+        from check188_worker import _build
+        control=self.tree()
+        work=self.tree()
+        before=self.state(work)
+        with self.assertRaisesRegex(ValueError,'complete R8'):
+            kit.prepare(work,r9=True)
+        self.assertEqual(self.state(work),before)
+        with self.assertRaisesRegex(ValueError,'complete R8'):
+            _build({},True,True,True,True,False,None,handoff=True,r7=True,r9=True)
+        kit.prepare(control,r8=True)
+        expected=self.state(control)
+        raw=expected[kit.UNIT]
+        for stale in (raw,kit.returned_guide(raw)+b' ',before[kit.UNIT]):
+            with self.assertRaises(ValueError):
+                kit.recover_input(stale)
+        expected[kit.UNIT]=kit.recover_input(kit.returned_guide(raw))
+        self.assertEqual(kit.digest(expected[kit.UNIT]),'b6e1bf7a4aa724e02be0eeefa84f658504bab178164cd3076f889fe1470e1a77')
+        self.assertEqual(kit.prepare(work,r8=True,r9=True)[kit.UNIT],kit.digest(expected[kit.UNIT]))
+        self.assertEqual(self.state(work),expected)
+
     def test_partial_profiles_never_start(self):
         from check188_worker import _build
         with self.assertRaisesRegex(ValueError,"complete"):

@@ -8,13 +8,17 @@ from check_a011_partial import BASE,emu,checked
 from check_a011_source import installed_r8
 
 
+WINDOWS={'r8':(5,208,2),'early':(2,33,1),'late':(6,208,2)}
+
+
 class Interrupted(Moves):
-    def setup(self,after,cut):
-        super().setup(after,5)
+    def setup(self,after,cut,window):
+        self.refusals,self.elapsed,self.inflight=WINDOWS[window]
+        super().setup(after,self.refusals)
         self.cut=cut
         self.probes=0
         self.where=None
-        self.fifth=None
+        self.retry=None
         self.transition=[]
         self.painted=[]
 
@@ -24,8 +28,8 @@ class Interrupted(Moves):
         return super().StretchDIBits(*args)
 
     def WaitForSingleObject(self,h,timeout,*args):
-        if (h==22 and self.session==12 and len(self.attempts)==4 and
-                self.ms-self.attempts[0][2]>=200 and not self.camera_active):
+        if (h==22 and self.session==12 and len(self.attempts)==self.refusals-1 and
+                self.ms-self.attempts[0][2]>=self.elapsed and not self.camera_active):
             self.probes+=1
             if self.probes==self.cut:
                 assert self.wave_opened and len(self.accepted)==self.after and not self.credits
@@ -35,8 +39,8 @@ class Interrupted(Moves):
 
     def waveOutWrite(self,*args):
         assert not self.camera_active
-        if self.session==12 and len(self.attempts)==4:
-            self.fifth=(self.probes,self.ms-self.attempts[0][2])
+        if self.session==12 and len(self.attempts)==self.refusals-1:
+            self.retry=(self.probes,self.ms-self.attempts[0][2])
         return super().waveOutWrite(*args)
 
     def video_reply(self,flags,message):
@@ -44,11 +48,11 @@ class Interrupted(Moves):
             assert flags==11 and len(message)==6, (flags,message)
             if self.camera_active:
                 assert not self.transition and message==bytes([128,8,8,2,16,1])
-                assert self.video_acks==2 and len(self.arrivals)==3
+                assert self.video_acks==self.inflight and len(self.arrivals)==self.inflight+1
                 self.transition.append('native')
             else:
                 assert self.transition==['native'] and message==bytes([128,8,8,1,16,0])
-                assert self.video_acks==3 and len(self.arrivals)==4
+                assert self.video_acks==self.inflight+1 and len(self.arrivals)==self.inflight+2
                 self.transition.append('projected')
             return
         return super().video_reply(flags,message)
@@ -71,7 +75,8 @@ class Interrupted(Moves):
         return super().dispatch_secure(ch,flags,msg)
 
 
-def run(allocations,dll,creds,ctx):
+def run(allocations,dll,creds,ctx,*,window='r8'):
+    refusals,elapsed,inflight=WINDOWS[window]
     packets=tuple(emu.stress_frames(30,180,motion=True))
     digest=sha256()
     for frame,_ in packets:
@@ -86,7 +91,7 @@ def run(allocations,dll,creds,ctx):
         control=[]
         def case(cut):
             g=Interrupted(dll,creds,ctx,frames.copy(),False,False)
-            g.setup(after,cut)
+            g.setup(after,cut,window)
             g.mount()
             try:
                 g.attach()
@@ -96,9 +101,9 @@ def run(allocations,dll,creds,ctx):
                             g.wave_opened or g.wave_slots or g.handles or g.signals189 or g.camera_active)
                 assert allocations=={(16,62052)} and set(g.published189)==set(g.names)
                 assert g.video_acks==len(g.replies)==len(g.arrivals)==36
-                # Only probe 2 hands the screen to stock across the third AU.
+                # Only probe 2 hands the screen to stock across an in-flight AU.
                 # Its credit is due but displaying it over stock is forbidden.
-                visible=[i for i in range(36) if not (cut==2 and i==2)]
+                visible=[i for i in range(36) if not (cut==2 and i==inflight)]
                 assert g.painted==visible, g.painted
                 assert g.projected==len(g.checks)==len(set(g.checks))==len(visible)
                 if not cut:
@@ -106,28 +111,28 @@ def run(allocations,dll,creds,ctx):
                     control.extend(g.checks)
                 assert g.checks==[control[i] for i in visible]
                 assert [e[:3] for e in g.touch_reports]==list(g.gesture)
-                assert g.credits==[6] and len(g.attempts)==5
+                assert g.credits==[6] and len(g.attempts)==refusals
                 if not cut:
-                    assert g.fifth and g.fifth[0]>0 and g.fifth[1]==208
+                    assert g.retry and g.retry[0]>0 and g.retry[1]==elapsed
                     assert not g.losses and g.accepted==g.original and g.session==12
                     assert sha256(b''.join(g.accepted)).hexdigest()==row['sha256']
                 else:
-                    assert g.fifth is None and g.where==208 and g.session==13
-                    assert g.resets==2 and len(g.losses)==1 and g.losses[0][1]==4
+                    assert g.retry is None and g.where==elapsed and g.session==13
+                    assert g.resets==2 and len(g.losses)==1 and g.losses[0][1]==refusals-1
                     assert g.accepted==g.original[:after]+[g.next_block()*6]
                 assert g.transition==(['native','projected'] if cut==2 else [])
                 rows.append(dict(after=after,probe=cut,at_ms=g.where,credited=g.session,transition=g.transition,
                              painted=g.projected,video=g.video_acks,touch=len(g.touch_reports),resets=g.resets))
-                print('verified',after,cut,g.fifth,g.where,g.session,file=sys.stderr,flush=True)
-                return g.fifth
+                print('verified',after,cut,g.retry,g.where,g.session,file=sys.stderr,flush=True)
+                return g.retry
             except Exception:
-                print('failed',after,cut,g.probes,g.fifth,g.where,g.session,g.losses,g.transition,
+                print('failed',after,cut,g.probes,g.retry,g.where,g.session,g.losses,g.transition,
                       g.video_acks,len(g.touch_reports),g.credits,file=sys.stderr,flush=True)
                 raise
         count,_=case(0)
         assert count==6
         for cut in range(1,count+1):case(cut)
-    return dict(physical=False,installed=False,profile='A011-R8',input_hash=digest.hexdigest(),
+    return dict(physical=False,installed=False,profile='A011-R8' if window=='r8' else 'input-'+window,input_hash=digest.hexdigest(),
                 clock=ref['clock'],cases=rows)
 
 

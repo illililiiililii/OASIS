@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 18시 36분 · [R9 안내 재시도와 표시 선점](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R8 설치 준비 계속. R9 PC 두 형식 별도 조립 시작, astra92/a011-r9-pair.out 및 .err 중복 실행 금지.
+
 - 18시 25분 · [13번 후석 취침 보정 변경 시 저장 위치 무효화](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R8 설치 준비와 독립 ARM 시험은 계속 진행 중.
 
 - 18시 19분 · [동시 실행 두 건의 체크포인트](research/gd13my-hardware-acceleration/oasis91/READY.md). 단일 CE R8 개선형 설치 준비 및 별도 ARM --pressure. 둘 모두 기존 로그와 프로세스를 확인한 뒤에만 후속 작업.
