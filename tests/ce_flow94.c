@@ -656,6 +656,9 @@ int exercise(void)
     trace163[0]=now-start163; trace163[1]=now-first163; trace163[2]=busy_writes;
     trace163[3]=loss92; trace163[4]=releases; trace163[5]=video_acks101;
     trace163[6]=credits100; trace163[7]=writes;
+#ifdef EXHAUST011
+#include "ce_exhaust011.h"
+#endif
 #else
     for (unsigned i=0;i<4 && writes==17;++i) {
         now+=16;

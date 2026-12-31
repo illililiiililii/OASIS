@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 11시 47분 · [기존 48ms 시험의 99회 거절 후 복구 확인](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 첫 안내 미완주와 후속 안내 복귀를 분리했다.
+
 - 11시 45분 · [후석 취침 설정 시 과거 음향 위치 오인 수정](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). ARM 모의·설정 회귀 통과.
 
 - 11시 44분 · [A011 두 번째 정상 메뉴 설치 경로](research/gd13my-hardware-acceleration/oasis91/READY.md). R1 복원본으로 6단계 사전 대조 일치. R4 개선형 준비 PID 41728 유지.
