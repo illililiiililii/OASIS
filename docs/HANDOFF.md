@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 양쪽 패키지의 USB 재진입 ARM 시험 완료. 정상 메뉴 restore-prepared 진행 중. PC와 실폰의 실제 연결·종료와 구별한다.
+
 - R13 개선형 정상 복원 준비 진행 중. astra92/a011-r13-enhanced-restore-prepared.out 검증 완료와 종료 확인 전 동일 CE 재실행 금지. 현장 점검표 07 보관.
 
 - Workspace/astra92/OASIS-A011-PC-HOLD 9폴더 중 04·05·06 독립 보관 완료. check_a011_reserve verify만 재사용. R13 restore-prepared 진행 중, 출력과 종료 상태 확인 후 동일 cycle1 restore-applied 실행.

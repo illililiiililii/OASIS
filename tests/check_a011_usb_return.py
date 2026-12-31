@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from check188_worker import EnrolledUsb,emu
 from check_a011_readback import record
-from check_a011_pair import R11,R12,INPUT12,PROFILES,read,folder,app_files,PREFIX,checksum,INPUT11
+from check_a011_pair import R11,R12,R13,INPUT12,INPUT13,PROFILES,read,folder,app_files,PREFIX,checksum,INPUT11
 
 
 class Listener(EnrolledUsb):
@@ -95,9 +95,35 @@ def exercise(path):
                 unrelated_switch_requests=0,remaining_events=sum(client.events_open.values()))
 
 
+def reconnect(path):
+    """One loaded DLL across disconnect, timeout, excluded peers and clean returns."""
+    client=Listener(path,'version')
+    result=Counter()
+    for _ in range(16):
+        for case,pid,ms,events,closed in (
+                ('version-disconnect',0x2d00,0,['Switch','Failure'],1),
+                ('version',0x2d02,0,[],0),
+                ('version',0x2d00,0,['Switch','Ready'],2),
+                ('version',0x2d00,3200,['Switch','Failure'],2),
+                ('version',0x2d03,0,[],0),
+                ('version',0x2d00,100,['Switch','Ready'],2)):
+            row=client.attempt(case,pid,ms)
+            assert row['events']==events and row['closed']==closed
+            assert row['sent']==int(bool(events)) and row['claimed']==bool(events)
+            assert row['pipes']==([129,1] if events else [])
+            assert row['wait_ms']==min(3000,ms)
+            result[case if not events else ('timeout' if ms>=3000 else
+                   'returned' if events[-1]=='Ready' else 'disconnect')]+=1
+    assert result==dict(version=32,disconnect=16,returned=32,timeout=16)
+    return dict(excluded=result['version'],disconnect=result['disconnect'],timeout=result['timeout'],
+                next_ready=result['returned'],remaining_events=sum(client.events_open.values()),
+                remaining_transfers=len(client.transfers),remaining_allocations=len(client.allocations),
+                remaining_pipes=len(client.pipes))
+
+
 def profile_test(profile,version):
-    if not __debug__ or version not in (R11,R12):raise ValueError('isolated USB only')
-    expected=INPUT11 if version==R11 else INPUT12
+    if not __debug__ or version not in (R11,R12,R13):raise ValueError('isolated USB only')
+    expected={R11:INPUT11,R12:INPUT12,R13:INPUT13}[version]
     spec=record(profile,version)
     root=folder(profile,version)
     assert root.resolve(strict=True)==root
@@ -118,24 +144,37 @@ def profile_test(profile,version):
             standard=emu.verify_usb_client(path)
         assert len(standard)==26
         result=exercise(path)
-        if version==R12:
+        if version in (R12,R13):
             from check_a011_return_limit import boundary
             from check_a011_handoff import reference
             saved=reference('r11-usb-limit')
-            assert saved['modules'][path.name]==expected
+            if version==R12:
+                assert saved['modules'][path.name]==expected
+            else:
+                from check_a011_pair import sizing13
+                from check_a011_version_event import matrix,combined
+                assert sizing13()['modules'][path.name]==expected
             stored=reference('r11-usb-return')
             assert all(stored[k]==v for k,v in result.items())
             result['deadlines']=boundary(path,True)
             assert result['deadlines']==saved['after']
             result['columns']=saved['columns']
+            if version==R13:
+                baseline=reference('r12-version-event')
+                assert matrix(path)==baseline['after']
+                assert combined(path,True)==baseline['split_after']
+                result['version_events']=len(baseline['after'])
+                result['split_events']=len(baseline['split_after'])
+                result['mixed']=reconnect(path)
     return dict(version=version,receiver=expected,physical=False,authenticated_session=False,
                 hardware_adapter_verified=False,standard=len(standard),**result)
 
 
 def run():
-    if not __debug__ or sys.argv[1:] not in ([],['--r12']):raise ValueError('fixed packages only')
+    if not __debug__ or sys.argv[1:] not in ([],['--r12'],['--r13']):raise ValueError('fixed packages only')
     if not sys.argv[1:]:return profile_test('enhanced',R11)
-    base,enhanced=[profile_test(p,R12) for p in PROFILES]
+    version=R13 if sys.argv[1]=='--r13' else R12
+    base,enhanced=[profile_test(p,version) for p in PROFILES]
     assert base==enhanced
     return dict(profiles=PROFILES,**enhanced)
 
