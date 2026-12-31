@@ -3064,6 +3064,23 @@ next_block:
 #endif
 #ifdef OASIS_PC_PACKET196
     if (rendered && video->external91 && guide && guide<I30_MIX_BLOCK_BYTES && !tail) {
+#ifdef OASIS_PC_CADENCE206
+#if !defined(OASIS_PC_RESERVE205) || !defined(OASIS_MEDIA_BURST)
+#error Fragment cadence requires the isolated route reserve worker
+#endif
+        /* Avoid compounding poll lateness at every packet boundary.
+         * Only carry a live prompt's last scheduled time. A driver retry,
+         * a stale deadline or a fresh output always starts at this poll.
+         * No second submit or early credit on this path. */
+        const uint64_t due = video->shared_audio_due;
+        if (prompt92 && due && now>=due && now-due<=SHARED_AUDIO_PERIOD_MS &&
+            video->audio_output && video->audio_output->submitted_mask &&
+            video->audio_output->submitted_mask!=1U && !channels->pending[1] &&
+            !channels->ack_failed && channels->split_credit195) {
+            video->shared_audio_due = due + guide/192U;
+            return 1;
+        }
+#endif
         video->shared_audio_due = now + guide/192U;
         return 1;
     }

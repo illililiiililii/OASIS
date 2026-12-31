@@ -30,6 +30,11 @@ class IsolatedWorker(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'isolated split worker'):
             build(None,None,_pc_reserve205=True,_pc_packet196=True,playback_four=True,**self.flags)
 
+    def test_cadence_requires_reserve_and_burst(self):
+        for reserve,burst in [(True,False),(False,True),(False,False)]:
+            with self.assertRaisesRegex(ValueError,'Fragment cadence'):
+                build(None,None,_pc_cadence206=True,_pc_reserve205=reserve,media_burst=burst,**self.flags)
+
     def test_idle_requires_split(self):
         with self.assertRaisesRegex(ValueError,'Guide idle release'):
             build(None,None,_pc_a010_sw=True,_pc_idle191=True,**self.flags)
