@@ -1,5 +1,7 @@
 # 다음 작업
 
+- restore-prepared 영수증 검증 뒤 restore-applied, restore-cold 순서. ARM에서 빈 음악 출력의 첫 제출을 앞당기는 후보 대조.
+
 - 2195 종료 후 check_a011_tuner --audit --r12, check_a011_restart_receipt 2195. 연속 DMA 실패 시 check_a011_stopped로만 별도 분류. 정상 메뉴 복원 준비.
 
 - 2194 종료 시 원래 화면 검사 결과 보존 후 check_a011_restart_receipt 2194, 2195 순차 진행. R12 복원·기본형 표시권 시점과 복사 중 노출을 대조한다.

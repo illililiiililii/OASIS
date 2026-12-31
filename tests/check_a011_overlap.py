@@ -128,11 +128,11 @@ def trial(number,ref,version=R6):
 
 if __name__=='__main__':
     choices={():R6,('--r8',):R8,('--r11-menu',):R11,('--r11-tuner',):R11,('--r12-menu',):R12,('--r12-tuner',):R12}
-    choices[('--r12-menu-stop',)]=choices[('--r12-tuner-stop',)]=R12
+    choices[('--r12-menu-stop',)]=choices[('--r12-tuner-dry',)]=R12
     if not __debug__ or tuple(sys.argv[1:]) not in choices:raise ValueError('saved observations only')
     version=choices[tuple(sys.argv[1:])]
     ref=list(frames())
-    tuner=sys.argv[1:] in (['--r11-tuner'],['--r12-tuner'],['--r12-tuner-stop'])
+    tuner=sys.argv[1:] in (['--r11-tuner'],['--r12-tuner'],['--r12-tuner-dry'])
     numbers=(pair(version)[int(tuner)],) if version in (R11,R12) else pair(version)
     result=dict(physical=False,synthetic=True,clock='guest DMA transfer ticks',
                 cases=[trial(k,ref,version) for k in numbers])
@@ -148,9 +148,9 @@ if __name__=='__main__':
             menu=reference('r11-2184-compare' if version==R11 else 'r12-2194-compare')
             assert row['closed']==menu['motion']['receipt'] and menu['exact_screen_pass'] is False
             result['exact_screen_pass']=False
-        if sys.argv[1].endswith('-stop'):
+        if sys.argv[1].endswith(('-stop','-dry')):
             from check_a011_stopped import interrupted
-            result['interruption']=interrupted(folder,json.loads(raw))
+            result['interruption']=interrupted(folder,json.loads(raw),dry=tuner)
         else:
             result['rejoin']=measure(folder,json.loads(raw))
     print(json.dumps(result,indent=2,allow_nan=False))

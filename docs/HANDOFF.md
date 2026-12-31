@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R12 2195 FM·DMB·AA 동일 세션 42장, DMA 연속이나 215.374ms 무음. 가상 CE 정상 메뉴 restore-prepared 시작 23:32 KST.
+
 - R12 2194 메뉴·AA 확인. 1742 시계 차이와 DMA 중단 실패 보존. 2195 가상 FM·DMB 경로 진행 중. astra92/a011-r12-enhanced-tuner-2195.out 확인.
 
 - 23:21 KST R12 후방 검산 종료. 첫 8쌍 FAIL unverified LCD. 별도 가상 CE 2194 진행 중(astra92/a011-r12-enhanced-controls-2194.out·err), 중복 실행 금지.

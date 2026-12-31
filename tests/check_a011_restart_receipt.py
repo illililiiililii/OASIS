@@ -52,7 +52,7 @@ def relay(pcm,gap,edge,baseline,stamps):
                 zeros_after=sum(t>b for t in stamps))
 
 
-def inspect(n,*,stopped=False):
+def inspect(n,*,stopped=False,dry=False):
     if not __debug__ or n not in TRIALS[R12][1:]:raise ValueError('R12 synthetic test only')
     folder=ROOT/((TAGS[64] if n==TRIALS[R12][1] else TAG)+n)
     assert folder.resolve(strict=True)==folder
@@ -63,7 +63,7 @@ def inspect(n,*,stopped=False):
     assert r['pilot']['37']==pin(clips(37))==baseline['input_sha256']
     if stopped:
         from check_a011_stopped import interrupted
-        gap=interrupted(folder,r)
+        gap=interrupted(folder,r,dry=dry)
     else:
         gap=measure(folder,r)
     tick=gap['restart']
