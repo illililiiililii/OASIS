@@ -450,3 +450,8 @@ A011-R1-enhanced-cycle1/restore-prepared.json SHA256 99b2a3ff07454a30c55ad575dbe
 
 - [네 목록](a011-r12-inventory.json), [R11 비교](a011-r12-delivery.json), [PC 보관 복원본](a011-r12-pc-restore.json). check_a011_archive --r12, check_a011_delivery --r12, check_a011_pc_restore verify --r12. 설치 2종은 app.hdr, app.spd.000, install.crc, i30_2013.ver 네 파일만 변경됐다. 양쪽 순정 복원 44개씩은 기존 독립 보관본을 다시 읽어 목록과 대조했다. Gate 0·SW/AAC 보관물도 확인했다. 새 복원본을 덮어쓰지 않았다.
 - 네 폴더 합산 10,518,743,396바이트는 독립 저장 시 전체 크기다. 이미 보관된 두 복원본까지 다시 복사하지 않는다. 최종 설치 폴더 두 개 및 현장 안내서는 아직 출고 보류다. 다음 복사 전 남은 크기만 계산하고 16GiB 잔여 공간을 확보한다.
+
+### R12 패키지 USB 연결 회귀
+
+- [두 판본 결과](a011-r12-usb-return.json). check_a011_usb_return --r12가 PC 기본형·개선형의 설치 아카이브를 각각 열어 고정한 i30usb.dll로 ARM 콜백을 실행했다. 양쪽 각각 기존 USB 26건, 동일 인스턴스 10단계, 늦은 첫 호출·관계없는 장치 거부, 추가 시간 경계 12건에서 결과가 같다.
+- 응답 상태 및 전송 닫기가 2,999ms에 돌아오면 Ready, 3,000·3,001ms에는 Failure다. 일반 시각과 32비트 시각 순환 경계에서 각 전송 2개 회수 및 다음 정상 요청 12/12 Ready. 모의 USB 버전 협상 단계만 판정했다. 실폰·동글·인증 세션 성공 근거로 사용하지 않는다.

@@ -1,4 +1,4 @@
-"""R11 USB callbacks on one ARM instance. No host USB access or identity enrollment."""
+"""Installed-package USB callbacks on one ARM instance. No host USB access or identity enrollment."""
 from collections import Counter
 import json
 import os
@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from check188_worker import EnrolledUsb,emu
 from check_a011_readback import record
-from check_a011_pair import R11,read,folder,app_files,PREFIX,checksum,INPUT11
+from check_a011_pair import R11,R12,INPUT12,PROFILES,read,folder,app_files,PREFIX,checksum,INPUT11
 
 
 class Listener(EnrolledUsb):
@@ -95,15 +95,16 @@ def exercise(path):
                 unrelated_switch_requests=0,remaining_events=sum(client.events_open.values()))
 
 
-def run():
-    if not __debug__ or sys.argv[1:]:raise ValueError('isolated R11 only')
-    spec=record('enhanced',R11)
-    root=folder('enhanced',R11)
+def profile_test(profile,version):
+    if not __debug__ or version not in (R11,R12):raise ValueError('isolated USB only')
+    expected=INPUT11 if version==R11 else INPUT12
+    spec=record(profile,version)
+    root=folder(profile,version)
     assert root.resolve(strict=True)==root
     pair=read(root/'USB/GD13MY',tuple(spec['archive']))
     key=PREFIX+'i30usb.dll'
     data,=[b for k,b in app_files(*pair) if k.casefold()==key]
-    assert checksum(data)==spec['files'][key]==INPUT11
+    assert checksum(data)==spec['files'][key]==expected
     fields=(b'Hyundai',b'Android Auto',b'i30 GD13MY USB test',b'1.0')
     assert data.count(b''.join(field.ljust(36,b'\0') for field in fields))==1
     with TemporaryDirectory(prefix='usb-return-') as tmp, \
@@ -112,13 +113,31 @@ def run():
         path.write_bytes(data)
         path.with_name('abi.json').write_text(json.dumps({path.name:dict(
             aoa_manufacturer='Hyundai',aoa_model='Android Auto',aoa_version='1.0')}))
-        assert checksum(path.read_bytes())==INPUT11
+        assert checksum(path.read_bytes())==expected
         with patch.object(emu,'UsbClient',EnrolledUsb):
             standard=emu.verify_usb_client(path)
         assert len(standard)==26
         result=exercise(path)
-    return dict(version=R11,receiver=INPUT11,physical=False,authenticated_session=False,
+        if version==R12:
+            from check_a011_return_limit import boundary
+            from check_a011_handoff import reference
+            saved=reference('r11-usb-limit')
+            assert saved['modules'][path.name]==expected
+            stored=reference('r11-usb-return')
+            assert all(stored[k]==v for k,v in result.items())
+            result['deadlines']=boundary(path,True)
+            assert result['deadlines']==saved['after']
+            result['columns']=saved['columns']
+    return dict(version=version,receiver=expected,physical=False,authenticated_session=False,
                 hardware_adapter_verified=False,standard=len(standard),**result)
+
+
+def run():
+    if not __debug__ or sys.argv[1:] not in ([],['--r12']):raise ValueError('fixed packages only')
+    if not sys.argv[1:]:return profile_test('enhanced',R11)
+    base,enhanced=[profile_test(p,R12) for p in PROFILES]
+    assert base==enhanced
+    return dict(profiles=PROFILES,**enhanced)
 
 
 if __name__=='__main__':

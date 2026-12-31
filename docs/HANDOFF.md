@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- A011-R12 두 PC 패키지의 USB 버전 응답 제한·후속 연결 회귀 통과. READY.md와 a011-r12-usb-return.json 참조.
+
 - R12 대응 독립 PC 순정 복원본 양쪽 기존 파일 각각 44개 재검산 완료. 설치 준비는 astra92/a011-r12-revision.out와 별도 영수증 확인.
 
 - A011-R12 양쪽 빌드·재읽기 완료. R12 개선형 cycle1 install-prepared은 astra92/a011-r12-revision.out·err와 astra88/A011-R12-enhanced-cycle1의 영수증을 확인. 같은 실행 재시작 금지.
