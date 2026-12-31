@@ -5,7 +5,7 @@ import sys
 
 from check_a011_pair import (VERSION,PROFILES,OWNED,OEM,OFFICIAL,folder,read,hashes,selection,
                              budget,sizes,TARGET,check_ini,digest,NEW,AAC,UI,NAV,
-                             NOTICES,MEDIA95)
+                             NOTICES,MEDIA95,app_files,PREFIX)
 from check89_factory_cycle import members
 from check88_cycle import lab,verify_inventory
 from oasis88_package import DOC
@@ -21,6 +21,27 @@ def record(profile):
     doc=json.loads(raw)
     assert doc['version']==VERSION and not (doc['physical'] or doc['release'])
     return doc['profiles'][profile]
+
+
+def verify_route(profile,receiver,nav):
+    """Keep the installed route protocol paired with the enhanced UI.
+
+    Inspect only the already pinned R1 files. A route token is neither a
+    grant nor evidence that Bluetooth delivered sound to the speakers.
+    """
+    if not __debug__ or profile not in PROFILES:
+        raise ValueError('checked R1 profile required')
+    events=('OASIS.61.Service','OASIS.61.SW','OASIS.77.Monitor','OASIS.77.Wave',
+            'OASIS.96.MusicBT','OASIS.96.MusicUSB','OASIS.96.MusicBT.GuideUSB')
+    strings=('이번 연결   순정 Bluetooth','이번 연결   USB 음악','이번 연결   BT 음악 / USB 안내',
+             '이번 연결   경로 미확인','다음 연결  Bluetooth','다음 연결  USB',
+             'AA 점유 중','AA 미점유','음향 경로 및 미디어','Chime66','시동음 미리 보기')
+    def has(blob,text):
+        return (text+'\0').encode('utf-16le') in blob
+    assert all(has(receiver,name) for name in events)
+    assert not has(receiver,'OASIS.61.DSP')
+    for text in events+strings:
+        assert has(nav,text)==(profile=='enhanced'),text
 
 
 def check(profile):
@@ -44,6 +65,8 @@ def check(profile):
     verify_inventory(OEM,model,info)
     pair=read(model,tuple(item['archive']))
     updates=hashes(pair)
+    files={name.casefold():blob for name,blob in app_files(*pair)}
+    verify_route(profile,files[PREFIX+'i30usb.dll'],files[NAV])
     assert updates.keys()==changed|OWNED and final==stock|updates and len(final)==125
     assert all(updates[k]==h for k,h in item['files'].items())
     assert updates[AAC]==NEW and {k for k in stock if stock[k]!=final[k]}==changed

@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 첫 설치 준비 중복 실행 금지. Workspace/astra92/a011-r1-enhanced-prepare.out 및 .err, Workspace/astra88/A011-R1-enhanced-cycle1/install-prepared.json 및 진행 프로세스 확인 후 다음 단계. 최종 설치 가능 판정 전 실물 USB 변경 금지.
+
 - A011-R1 설치 준비 진행부터 확인. install-prepared.json 및 정상 종료를 확인한 경우에만 check_a011_cycle enhanced install-applied. 실폰 새 포커스·BT 자동 재개 및 12번은 CE 단독 사용 가능 시 검증.
 
 - 09시 51분 · A011-R1 정상 설치 준비 프로세스와 영수증을 먼저 확인. 준비 검증 통과 후 동일 폴더에서 check_a011_cycle enhanced install-applied. 장시간 시험 중 12번 실제 출력 표시 및 99회 거절 안전 복구 진행.
