@@ -1,5 +1,7 @@
 # 다음 작업
 
+- astra92/a011-r1-enhanced-restore-apply.out과 restore-applied.json 및 PID 11768 종료부터 확인. 중복 금지. 성공 시 check_a011_cycle enhanced restore-cold A011-R1 뒤 복원 후방 비교. R3 실폰은 유휴·단독 검증 환경 필요.
+
 - R1 복원 준비가 정상 종료되면 restore-applied → restore-cold. 별도 준비 중인 R3 보관용 목록은 03-Restore의 enhanced와 base를 교차 사용하지 않는다.
 
 - R1 가상 복원 준비의 실제 성공과 프로세스 종료를 확인한 다음 check_a011_cycle enhanced restore-applied A011-R1 실행. release.json과 oem.mmc 모두 보존.

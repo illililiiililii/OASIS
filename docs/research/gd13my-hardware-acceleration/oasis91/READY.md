@@ -227,3 +227,7 @@ test_archive100 11건 통과. PC 읽기 전용 재검사에서 진단 3개 71,24
 - [크기와 목록 해시](a011-r3-lists.json). `python -B -m check_a011_archive`는 R3 양형과 각 형식에 대응하는 복원 폴더를 별도로 검산한다. 빌드 시 고정한 목록과 각 경로·길이·본문을 확인하고 네 역할 간 APP·설치 지시·버전 파일의 차이도 검사했다. 총 44개씩 176개, 10,518,739,214바이트(9.796GiB)다. 기본형과 개선형의 복원본이 서로 다르다.
 - 각 원본의 COMMON 지도 세 조각은 A010-full119-PC-HOLD의 읽기 전용 사본과 같은 파일임을 확인했다. 전용 검사는 가상 시험 원본에서만 이 세 하드링크를 허용한다. 최종 독립 보관물 검사는 하드링크를 거부한다. 13건 통과. 잘못된 역할, 추가·누락·변조, 다른 링크를 거부했다.
 - 로컬 Workspace/astra92/A011-R3-inventory-PC-HOLD 아래 01-Enhanced, 02-Base-PC-only, 03-Restore/enhanced 및 03-Restore/base에 SHA256SUMS.txt를 생성하고 다시 읽었다. 목록 4개만 보관했다. 최종본의 복사 완료 및 PC READY 판정과 구분한다. 실물 매체에 목록을 넣지 않는다. 기존 PC-Packages의 Gate 0 및 SW·AAC, 가상 원본과 설치·복원 패키지는 변경하지 않았다.
+
+### 11시 08분 · R1 개선형 정상 메뉴 순정 복원 준비 완료
+
+A011-R1-enhanced-cycle1/restore-prepared.json SHA256 a7c48be023f858e42d2b8aea718a863c9f4cb17c6f4946034a725c60695a67fb. 복원 원본 44개, 적용 전 APP 125개, 설정 18개 중 GPS 로그만 변동. marker 01, 최소 여유 97810432바이트. 11시 01분 시작한 restore-applied는 별도 CE 한 대에서 진행 중. 검증 영수증 확인 뒤에만 restore-cold로 119개와 부팅 상태를 확인한다. R3 검증과 구별한다.
