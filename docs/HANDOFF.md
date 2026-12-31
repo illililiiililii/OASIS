@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 01:20:40 원래 A011-R12 기본형 base restore-prepared 실행 중. 2214는 실제 가상 CE 복귀 화면 검사 실패로 중지. 2215 보류, AUDIO.md 마지막 항목 참조.
+
 - R12 기본형 후방 원본 검산 완료. 새 혼합 시험 2214는 check89_navikey 복귀 검사 실패로 격리. 원래 R12 base restore-prepared 01:20:40 시작.
 
 - R12 기본형 후방 시험과 혼합 실험은 분리한다. 2214·2215용 RAM 설치 사전 검산 완료. 시험 전 astra92의 base-rear-pinned 종료와 기존 실행 여부 확인.

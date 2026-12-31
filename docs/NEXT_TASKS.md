@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 기본형 restore-prepared Verified와 정상 종료 확인 후 restore-applied. 2214 보존, 2215 보류. 별도 기록에서 루프 계측 영향과 첫 키프레임·개별 표면 실패 구분을 우선한다.
+
 - astra92/a011-r12-base-restore-prepared.out 및 .err 확인, Verified 및 정상 종료 뒤 restore-applied. 2214 복귀 후 첫 키프레임과 LCD 개별 불일치 구분 전 후보 보류.
 
 - R12 기본형 후방 감사 후 2214→2215 순으로 단독 실행. 기존 1742와의 전체 화면 비교 기준 유지. 기본형 복원은 원래 R12로 진행.

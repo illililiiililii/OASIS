@@ -1115,3 +1115,9 @@ R12 개선형 설치 상태에서 임시 수신기만 RAM에 교체한 가상 CE
 - [check_a011_head_ram --full-mix](a011-r12-full-mix-ram.json). 정상 메뉴 설치된 개선형의 가상 APP에서 수신기 497→498클러스터. 두 FAT 사본과 모든 체인 검산, 기존 수신기 앞 497개와 다른 124개 파일·미디어 5구간 보존. 원본 저널 4개 해시 동일. 실행 전 배치 검산이며 패키지 승인이 아니다.
 - 임시 상대 전용 실행은 check_a011_controls --full-mix(2214) 및 check_a011_tuner --full-mix(2215) 한 건씩. R12의 2194·2195 기록을 대조군으로 사용한다. 기존 2204·2205와 다른 옵션이다. ARM 혼합 분기 시작과 루프 종료를 동일한 시계로 읽고 WaveOut 제출 번호·호출 시각과 함께 검사한다. 이 구간은 선점과 대기도 포함한다. 수신기 종료 시 미완료 루프를 거부한다.
 - 화면 비교는 check_a011_2184 --full-mix 및 check_a011_tuner --audit --full-mix, 동시 영상과 음향은 check_a011_motion 및 check_a011_head_signal에 --full-mix 또는 --full-mix-tuner. 검산 자료 저장 후 check_a011_head_pair --mix-menu 및 --mix-tuner. 기존 --menu와 --tuner 대조 결과는 보관본과 일치. 루프 종료 관측 추가 뒤 ARM 제출 기록도 동일. test_a011*.py 116건 통과.
+
+### 1월 1일 01:20 · 2214 실험 보류
+
+- check_a011_controls --full-mix. 최초 30장 후 순정 메뉴 방문과 AA 표시권 복귀까지 진행했다. 가상 CE에서 42번째 ACK와 마지막 화면 표식 확인 시 check89_navikey의 첫 복귀 키프레임 및 복귀 12장 LCD 일치 결합 검사가 실패했다. 정상 종료와 출력 증명 미확보. 2214는 통과·성능 수치로 사용하지 않고 2215와 설치본 반영도 보류한다. 재현 한 건으로 혼합 연산 자체가 원인인지 확정할 수 없다.
+- astra92/a011-r12-mix-controls-2214.out SHA256 7540c3ffeb8cec0dcec941694721c25d9106d68afa116a431810634abcd3c935, .err fb0d6ed54d78da1b3d090b1a826e371959efcbd76709369cb93673e5d1122ec9. 최초 실패 기록은 보존한다. 실패할 때만 기존 키프레임 여부와 잘못된 화면 번호·시각·표식·해시를 남기도록 했다. 추가 캡처와 ACK 경로 변경은 없다. test_a011_motion test_a011_controls test_a011_wave_boundary 40건 통과.
+- 재개 시 별도 번호에서 동일 ARM 본문과 WaveOut 감시를 유지하고 루프 관측 두 지점만 분리해 영향 대조. 첫 키프레임과 표면 불일치 구분 후 판단한다. 같은 실패를 변경 없이 재실행하지 않는다.

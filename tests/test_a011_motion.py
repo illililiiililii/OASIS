@@ -4,6 +4,17 @@ from check_a011_motion import timeline,R4,R6
 
 
 class Samples(unittest.TestCase):
+    def test_resume_failure_distinguishes_keyframe_from_lcd(self):
+        from types import SimpleNamespace
+        from check89_navikey import resume_failure
+        peer=SimpleNamespace(timing=[{}]*30+[{'keyframe':False}],
+                             surfaces=[{'ok':False}]*30+[{'ok':True}]*12)
+        self.assertEqual(resume_failure(peer),dict(first_resume_keyframe=False,failed_scans=[]))
+        peer.timing[30]['keyframe']=True
+        peer.surfaces[31]=dict(ok=False,n=32,x=341,tick=42,extra='ignore')
+        self.assertEqual(resume_failure(peer),dict(first_resume_keyframe=True,
+                         failed_scans=[dict(n=32,x=341,tick=42)]))
+
     def setUp(self):
         self.clock=dict(tick_hz=32768,terminal_time_error=False)
         self.ref=[(str(k),str(k+100)) for k in range(30)]

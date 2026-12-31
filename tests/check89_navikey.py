@@ -8,6 +8,14 @@ from check89_pilot import marker
 from oasis88_package import DOC
 from view_gd13my import NAVIGATION_MENU_PACKET
 
+def resume_failure(peer):
+    """Report only the already captured synthetic frames, after a failed check."""
+    fields=('n','tick','x','hits','reason','sha256')
+    return dict(first_resume_keyframe=bool(peer.timing[30]['keyframe']),
+                failed_scans=[{k:s[k] for k in fields if k in s}
+                              for s in peer.surfaces[30:] if not s['ok']])
+
+
 HOME='8b7b17c4b04baf1ab1f7c2009b84c4a6ad4d474b49df211e9fad62eb26376c35'
 MAP='ac683cbb9209ffb753f4f84beb989aa0e6ea69e4d07497d94d95f7f172add6c6'
 HEADER=b'P6\n800 480\n255\n'
@@ -140,7 +148,7 @@ class Navi(Guest):
             p.frames=42
             self.phase='picture'
         elif self.phase=='picture' and p.acks==42 and marker(self.last_frame,41*11)['ok']:
-            assert p.timing[30]['keyframe'] and all(r['ok'] for r in p.surfaces[30:])
+            assert p.timing[30]['keyframe'] and all(r['ok'] for r in p.surfaces[30:]),resume_failure(p)
             self.report_key('back')
             self.phase='end'
 
