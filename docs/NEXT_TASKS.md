@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 복원 후방 단독 시험 결과 우선 보존. 과거 R6의 unverified colour run을 통과로 읽지 않는다. 이후 새 음악 경로 2204와 2205를 기존 설치 상태의 RAM에서만 비교한다.
+
 - 후방 복원본 종료 후 check_a011_camera MatchedA011R12EnhancedUndo26. R6 복원본의 기존 판독 실패를 정상 보고서로 대체하지 않는다. 대형 CE 중복 없이 --media-head 2204·2205를 0x00f로 순차 확인.
 
 - 단독 restore-applied 검증·종료 후 restore-cold. 2204·2205 확보 후 check_a011_head_signal --paired 및 --paired-tuner로 첫 유효 DMA, check_a011_motion으로 최장 표시 공백을 별도 비교.

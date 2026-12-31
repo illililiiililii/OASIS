@@ -1,0 +1,66 @@
+{
+  "physical": false,
+  "release": false,
+  "cases": [
+    {
+      "version": "A011-R1",
+      "receipt": "fac33611ea098679ca60d581aed97315ba5aa11629a3c74bae1786a48c9b191d",
+      "serial": "322d52904f175b416ae1f90334b95d19ffecc61291f589320dca8f983eeb2839",
+      "order": [
+        "set",
+        "menu",
+        "received",
+        "processed"
+      ],
+      "screen": "a7cd15b0f14d9fa1c4ba6eea5ed686904217410b7b6e090a37bbac3c871d488c",
+      "legacy_signatures": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "version": "A011-R6",
+      "receipt": "5b46e0e46d9da2d36f5673e75ed5900b0e71ce2e7310316dba7b2bcce8d84f9b",
+      "serial": "750da58882c590c6e4cfa58960a5385bb0cc9f83aced9c580a95d503d6a6d8c3",
+      "order": [
+        "set",
+        "menu",
+        "received",
+        "processed"
+      ],
+      "screen": "a7cd15b0f14d9fa1c4ba6eea5ed686904217410b7b6e090a37bbac3c871d488c",
+      "legacy_signatures": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "version": "A011-R12",
+      "receipt": "21d56970bf5bb673325e1e3405ca784e81328c24adb411a61a78b6683d13ba26",
+      "serial": "bab324c2835a6899c1cfbeb4ca5ba64e5f73abce4be20839a7f6ac94984ea98b",
+      "order": [
+        "set",
+        "received",
+        "processed",
+        "menu"
+      ],
+      "screen": "da7348cf93aecd4637896f42d363f485560d547babb8a51a5fb60002425d72d4",
+      "legacy_signatures": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "exact_r6_match": false,
+  "exact_46_match": true,
+  "pixels": 12000,
+  "box": [
+    614,
+    5,
+    793,
+    74
+  ]
+}

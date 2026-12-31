@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 00시 15분 복원 직후 메뉴의 음량 응답·처리 순서 확인, R12 화면 전체가 OASIS 46 순정 복원 메뉴 해시와 일치. R12 개선형 복원 후 후방 시험 진행 중.
+
 - 1월 1일 R12 개선형 cycle1 restore-cold 5aff6201… 정상 종료. 00시 11분 16초 MatchedA011R12EnhancedUndo26 단독 시작. astra92/a011-r12-enhanced-undo-rear-pinned.out·err 확인.
 
 - 00시 01분 R12 개선형 restore-prepared Verified d1737132… 및 이전 기록·설정 18개 일치. restore-applied 단독 시작, astra92/a011-r12-enhanced-restore-applied.out·err 확인.

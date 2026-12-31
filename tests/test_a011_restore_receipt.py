@@ -2,6 +2,19 @@ from unittest import TestCase
 from check_a011_restore_receipt import space,END,FLOOR,LIMIT
 
 
+class MenuOrder(TestCase):
+    def test_require_one_complete_response_at_the_requested_level(self):
+        from check_a011_restore_menu import sequence
+        prefix=b'CMAP::SendGetVolume()\n'*2+b'CMAP::SendSetVolume() SEND - DeviceID:0xD0, FnCode:0xC1 (Vol=9)\n'
+        receipt=b'ImmediateMsgProc devID (0xd0) FCode 0xd1, lpData[0] 0x9\n'
+        done=b'OnMsgReproc devID 0xd0, protocol->bFuncCode 0xd1\n'
+        menu=b'CShotMngr::CreateShot(24)\n'
+        self.assertEqual(sequence(prefix+menu+receipt+done),['set','menu','received','processed'])
+        self.assertEqual(sequence(prefix+receipt+done+menu),['set','received','processed','menu'])
+        for part in (b'',receipt*2,receipt.replace(b'0x9',b'0x8')):
+            with self.assertRaises(ValueError):sequence(prefix+part+done+menu)
+
+
 class Capacity(TestCase):
     def setUp(self):
         self.peak=(LIMIT-2-FLOOR)*512
