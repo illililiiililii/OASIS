@@ -1,5 +1,9 @@
 # 다음 작업
 
+- 2194 종료 시 원래 화면 검사 결과 보존 후 check_a011_restart_receipt 2194, 2195 순차 진행. R12 복원·기본형 표시권 시점과 복사 중 노출을 대조한다.
+
+- a011-r12-enhanced-rear-audit 종료 후 a011-r12-camera.json 저장, check_a011_wait --r12. 이후 check_a011_controls --r12(2194)와 check_a011_restart_receipt 2194, 이어 2195.
+
 - AUDIO.md의 --after-up은 시험 전용이다. 후방 MatchedA011R12Enhanced26 관찰 종료 후 check_a011_camera 및 check_a011_wait --r12 검산. 이후 2194·2195 조작과 정상 복원.
 
 - 최초 손 뗌 이전 호출 순서를 유지하고 다음 누름만 분리할 경우 공백과 지연 재평가. 기존 100ms·3회 기준 보존.

@@ -1,0 +1,161 @@
+{
+  "physical": false,
+  "rate": 32768,
+  "current": {
+    "key": "MatchedA011R12Enhanced26",
+    "mmc": "f32f1052de65f15d44b64975b0edaf0c1201c841f07cb501e0a943fb5d975085",
+    "extents": 5,
+    "first8": "FAIL unverified LCD",
+    "black": 3,
+    "before": 24448,
+    "reading": 8471,
+    "after": 46520,
+    "full": 79439,
+    "distinct": 0,
+    "reread_since_boot": 0,
+    "fat_runs": [],
+    "fat_span": [],
+    "longest_interval": 0
+  },
+  "pairs": 64,
+  "vs_stock": {
+    "control": {
+      "key": "Matched96Stock26",
+      "mmc": "47ed4c0d8b3c3c39ebee7e68ba25f09bf08e11923b3d5ba1e62c01e73684693d",
+      "extents": 1,
+      "first8": "FAIL missing acquisition evidence",
+      "black": 7,
+      "before": 17128,
+      "reading": 7840,
+      "after": 56310,
+      "full": 81278,
+      "distinct": 0,
+      "reread_since_boot": 0,
+      "fat_runs": [],
+      "fat_span": [],
+      "longest_interval": 0
+    },
+    "pairs": 64,
+    "delta_ticks": {
+      "before": 7320,
+      "reading": 631,
+      "after": -9790,
+      "full": -1839
+    },
+    "same_screens": {
+      "after": false,
+      "back": false,
+      "camera": false,
+      "consent": false,
+      "map": false
+    }
+  },
+  "vs_a010": {
+    "control": {
+      "key": "Matched96A010Enhanced26",
+      "mmc": "91cdd4307c004fc5145cb28a9c8f6bd7a6aa1dc3b67bca29d06d6f5fe1cd4f33",
+      "extents": 17,
+      "first8": "FAIL missing acquisition evidence",
+      "black": 119,
+      "before": 427419,
+      "reading": 8203,
+      "after": 21337,
+      "full": 456959,
+      "distinct": 757,
+      "reread_since_boot": 757,
+      "fat_runs": [
+        [
+          0,
+          12
+        ],
+        [
+          19,
+          745
+        ]
+      ],
+      "fat_span": [
+        21461,
+        426978
+      ],
+      "longest_interval": 15227
+    },
+    "pairs": 121,
+    "delta_ticks": {
+      "before": -402971,
+      "reading": 268,
+      "after": 25183,
+      "full": -377520
+    },
+    "same_screens": {
+      "after": true,
+      "back": true,
+      "camera": true,
+      "consent": true,
+      "map": true
+    }
+  },
+  "vs_r1": {
+    "control": {
+      "key": "MatchedA011R1Enhanced26",
+      "mmc": "0d28cf1ca60ab26c19baa4b56b8b3069c1bda5713bc3ab0a82a5ff544d7bf641",
+      "extents": 5,
+      "first8": "pass",
+      "black": 4,
+      "before": 24876,
+      "reading": 8313,
+      "after": 44679,
+      "full": 77868,
+      "distinct": 0,
+      "reread_since_boot": 0,
+      "fat_runs": [],
+      "fat_span": [],
+      "longest_interval": 0
+    },
+    "pairs": 64,
+    "delta_ticks": {
+      "before": -428,
+      "reading": 158,
+      "after": 1841,
+      "full": 1571
+    },
+    "same_screens": {
+      "after": true,
+      "back": true,
+      "camera": false,
+      "consent": true,
+      "map": true
+    }
+  },
+  "vs_r6": {
+    "control": {
+      "key": "MatchedA011R6Enhanced26",
+      "mmc": "be76144c7556efd990d7e3bdea19183d91bd1101b9b8af849701391961fb1a79",
+      "extents": 5,
+      "first8": "pass",
+      "black": 4,
+      "before": 24627,
+      "reading": 8517,
+      "after": 45771,
+      "full": 78915,
+      "distinct": 0,
+      "reread_since_boot": 0,
+      "fat_runs": [],
+      "fat_span": [],
+      "longest_interval": 0
+    },
+    "pairs": 64,
+    "delta_ticks": {
+      "before": -179,
+      "reading": -46,
+      "after": 749,
+      "full": 524
+    },
+    "same_screens": {
+      "after": true,
+      "back": true,
+      "camera": false,
+      "consent": true,
+      "map": true
+    }
+  }
+}

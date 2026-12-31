@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+- 23:21 KST R12 후방 검산 종료. 첫 8쌍 FAIL unverified LCD. 별도 가상 CE 2194 진행 중(astra92/a011-r12-enhanced-controls-2194.out·err), 중복 실행 금지.
+
+- R12 개선형 MatchedA011R12Enhanced26 관찰 완료. astra92/a011-r12-enhanced-rear-audit.out·err 검산 중. 복사 75861~77746틱 안에 4번째 DMA와 확인 시점이 겹쳤다. 재부팅 반복 금지.
+
 - R12 후속 모의 ARM 21조건에서 UP 이후에만 재조회 분리. 첫 해제 시각 유지, 다음 접촉 지연으로 미채택. R12 개선형 첫 설치본 후방 관찰 결과를 우선 수집한다.
 
 - 연속 창 시간 초과 검사에서 space_read의 손 뗌 지연 증가 확인. 제품 적용 보류, R12 설치본은 원래 동작이다.
