@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 2237은 FM 수신 후 CE 1353ms·UTC 5000ms 거부. 2238은 자동 시험 동시 실행을 피한 기존 0x00f 조건으로 시간·TLS 변경 없이 비교. 복원·재설치 및 26M 후방 검산 계속.
+
 - check_a011_r14_receipts cycle1 restore 및 cycle2 restore의 검산 JSON을 각각 a011-r14-c1-restore.json, a011-r14-c2-restore.json으로 저장 후 MatchedA011R14EnhancedUndoRepeat26 판정.
 
 - 2236 가상 FM 초기값 미수신으로 AA 전 중단. 2237 독립 기록과 원래 제한으로 재확인. 준비 확인 후 복원 적용·콜드·후방 26M와 재설치. 예약 일시정지 유지.
