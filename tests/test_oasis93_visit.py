@@ -119,6 +119,44 @@ class Return(unittest.TestCase):
         self.assertIn('end-D 1',brief(result))
         self.assertNotIn('private_word',str(result))
 
+    def test_both_marker_reads_can_veto_even_if_one_looks_complete(self):
+        k='install-pre'
+        self.phase(k,baseline()['stock_app'])
+        logs=[self.root/k/p/'gate0_probe.log' for p in ('A','B')]
+        good=logs[0].read_bytes()
+        stop=b'OASIS43 gate0_probe NEW\r\nBEGIN gate0_probe tick=1\r\nFAIL install.a_present tick=2\r\n'
+        for a,b in ((good,stop),(stop,good),(stop,b'bad'),(stop,stop.replace(b'present',b'unknown')),(stop,stop)):
+            logs[0].write_bytes(a)
+            logs[1].write_bytes(b)
+            result=self.read()
+            item=result['inputs'][k]
+            self.assertNotIn('verified',item)
+            self.assertIn('설치 표식',brief(result))
+            self.assertEqual('invalid_or_different_copies' in item['blockers'],a!=b)
+            self.assertIn('install_marker_present_or_unknown',item['blockers'])
+            self.assertEqual(result['installation'],'HOLD')
+            self.assertFalse(result['r15_space']['steps'])
+
+    def test_up_body_is_never_independent_recovery(self):
+        from gates47_results import MANAGER
+        for stage,app,expected in (('install-post',side93(),'r15'),
+                                   ('return-post',baseline()['stock_app'],'stock')):
+            current=app.copy()
+            current['/application/ucomh_new.up']=current.pop(MANAGER)
+            self.phase(stage,current)
+            result=self.read()
+            item=result['inputs'][stage]
+            self.assertNotIn('verified',item)
+            self.assertIn('manager_backup_entry_present',item['blockers'])
+            h=item['interruption']
+            self.assertEqual(h['manager_backup_body'],expected)
+            self.assertEqual(h['manager'],'absent')
+            self.assertFalse(h['independent_recovery_proven'])
+            self.assertFalse(h['safe_to_retry'])
+            self.assertIn('독립 복구 미확인',brief(result))
+            (self.root/stage/'B'/'extra').write_bytes(b'no')
+            self.assertNotIn('interruption',self.read()['inputs'][stage])
+
     def test_incomplete_return(self):
         stock=baseline()['stock_app']
         test=side93()

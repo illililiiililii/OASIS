@@ -1,0 +1,85 @@
+{
+  "cold": "ac14b988fe5e1b92aeeec7b47847ff589e35750c8ca656e23197853831d875d6",
+  "physical": false,
+  "independent_recovery_proven": false,
+  "safe_to_remove_power": null,
+  "release": false,
+  "install": {
+    "trace": "6fc8986e6834b5c0584b646a324dafb6d1b13a0d659c5a0fcb48e391c6189006",
+    "manager": {
+      "first": 13,
+      "last": 89,
+      "commands": 77,
+      "first_valid_replacement": 90,
+      "previous_chain_shared_at": 12,
+      "independent_backup": false
+    },
+    "old_chain_exposed_as_backup": true,
+    "marker_absent": 5025,
+    "final_command": 5046,
+    "equal_but_incomplete": [
+      5025,
+      5027,
+      5028,
+      5030,
+      5032,
+      5034,
+      5036,
+      5038,
+      5040,
+      5042,
+      5044
+    ],
+    "equal_without_backup_pending_clusters": {
+      "5028": 967,
+      "5030": 940,
+      "5032": 812,
+      "5034": 684,
+      "5036": 556,
+      "5038": 428,
+      "5040": 300,
+      "5042": 172,
+      "5044": 44
+    },
+    "cold_user_writes_after_menu": 0
+  },
+  "restore": {
+    "trace": "91e6f04fa186bc57b5af8dc38966aa5e3e3d6d36ed58e3dbd3adf219c1bdec42",
+    "manager": {
+      "first": 648,
+      "last": 727,
+      "commands": 80,
+      "first_valid_replacement": 728,
+      "previous_chain_shared_at": 647,
+      "independent_backup": false
+    },
+    "old_chain_exposed_as_backup": true,
+    "marker_absent": 5041,
+    "final_command": 5062,
+    "equal_but_incomplete": [
+      5041,
+      5043,
+      5044,
+      5046,
+      5048,
+      5050,
+      5052,
+      5054,
+      5056,
+      5058,
+      5060
+    ],
+    "equal_without_backup_pending_clusters": {
+      "5044": 969,
+      "5046": 924,
+      "5048": 796,
+      "5050": 668,
+      "5052": 540,
+      "5054": 412,
+      "5056": 284,
+      "5058": 156,
+      "5060": 28
+    },
+    "cold_user_writes_after_menu": 18
+  }
+}

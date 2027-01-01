@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 import sys
 
-from oasis61_field import _local, _read
+from oasis61_field import _local, _read, LOG
 from oasis86_bench import FILES, aac, sw_costs
 from oasis86_visit import PHASE, _chain, inventory_snapshot, observations
 from summarize_gd13my_field_log import summarize, SAMPLE_EVENTS
@@ -147,13 +147,41 @@ def performance(raw):
 
 
 def snapshot(folder, phase, *, edition=EDITION):
+    # A STOP in either independent read must not disappear behind a
+    # mismatched pair, even when one read otherwise looks complete.
+    if edition == 'a011-r15-enhanced' and phase in PHASE:
+        from gates48_review import review as gate_review
+        stop = {}
+        for copy in ('A','B'):
+            try:
+                blob = _read(_local(folder/copy)/LOG)
+                if blob.startswith(b'OASIS43 gate0_probe NEW\r\n') and b'FAIL install.a_' in blob:
+                    rec = gate_review(blob)
+                    if rec['status'] == 'STOP':
+                        stop[copy] = rec['marker']
+            except ERRORS:
+                continue  # normal checks below still reject any invalid input
+        if stop:
+            issues = ['install_marker_present_or_unknown']
+            try:
+                evidence = gate_review(paired(folder, LOG))
+                if evidence['status'] != 'STOP' or stop != dict.fromkeys(('A','B'),evidence['marker']):
+                    raise ValueError('unstable marker evidence')
+            except ERRORS:
+                issues.append('invalid_or_different_copies')
+            return dict(phase=phase,installation='HOLD',decision='STOP',marker_stop=stop,
+                        blockers=issues), None
     item, raw = inventory_snapshot(folder, phase, edition=edition)
     if raw is not None:
         item['registry_hints'] = hardware(raw)
         if edition=='a011-r15-enhanced' and 'verified' not in item:
             from oasis92_inventory import interruption
             try:
+                if paired(folder,LOG) != raw:
+                    raise ValueError('unpaired interrupted inventory')
                 item['interruption'] = interruption(raw)
+                if item['interruption']['manager_backup_body'] != 'absent':
+                    item['blockers'].append('manager_backup_entry_present')
             except ERRORS:
                 item['blockers'].append('cannot_establish_interrupted_state')
     return item, raw
@@ -335,10 +363,16 @@ def brief(data):
         verified = current.get('verified', {}).get('files')
         label = f'APP {verified}개 대조' if verified else '파일 확인 불가'
         rows.append(f'{title}   {label}')
+        if 'marker_stop' in current:
+            labels = {'present':'있음','unknown':'판독 불가'}
+            status = ' · '.join(k+' '+labels[v] for k,v in current['marker_stop'].items())
+            rows.append(f"  즉시 중단 · 설치 표식 {status} · 삭제·재실행 금지")
         if 'interruption' in current:
             h = current['interruption']
             rows.append(f"  관리자 본문 {h['manager']} · RBMedia {h['rb']} · 별도 리소스 {h['side']}"
                         f" · 추가 파일 {h['additions']}/7 · 자동 재시도 금지")
+            if h['manager_backup_body'] != 'absent':
+                rows.append(f"  관리자 .up 잔존 {h['manager_backup_body']} · 독립 복구 미확인 · 변경 금지")
     for phase,step in data.get('r15_space',{}).get('steps',{}).items():
         label = '설치' if phase=='install-pre' else '복원'
         rows.append(f"{label} 공간 모형 · 32MiB 보존 후 {step['after_floor_bytes']:+,} 바이트")

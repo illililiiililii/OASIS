@@ -2,7 +2,7 @@
 from hashlib import sha256
 import json
 import sys
-from check_a011_controls import R4,R6,R8,R11,R12,R13,DRAINED,MIX,WAVE,TRIALS,receipts,summary
+from check_a011_controls import R4,R6,R8,R11,R12,R13,R15,DRAINED,MIX,WAVE,TRIALS,receipts,summary
 from check194_route import ROOT,TAGS,frames
 
 
@@ -10,7 +10,7 @@ def inspect(version,ref,*,tuner=False):
     prefix=TAGS[64]
     if tuner:
         from check_a011_tuner import TAG,audit
-        if version not in (R11,R12,R13,DRAINED,MIX):raise ValueError('only paired R11 through R13 tuner')
+        if version not in (R11,R12,R13,R15,DRAINED,MIX):raise ValueError('only paired R11-R13 or R15 tuner')
         evidence=audit(version)
         assert evidence['same_session'] and evidence['exact_565']==42
         prefix=TAG
@@ -29,7 +29,7 @@ def inspect(version,ref,*,tuner=False):
 
 
 def timeline(version,number,ref,r,clock,pin,*,tuner=False,isolated_clock=False,attach=False):
-    allowed=(R11,R12,R13,DRAINED,MIX) if tuner else (R4,R6,R8,R11,R12,R13,DRAINED,MIX,WAVE)
+    allowed=(R11,R12,R13,R15,DRAINED,MIX) if tuner else (R4,R6,R8,R11,R12,R13,R15,DRAINED,MIX,WAVE)
     if isolated_clock:
         from check_a011_controls import rejected_clock
         if version!=R13 or tuner:raise ValueError('isolated R13 menu only')
@@ -40,7 +40,7 @@ def timeline(version,number,ref,r,clock,pin,*,tuner=False,isolated_clock=False,a
     if not __debug__ or version not in allowed or (ATTACH_R13 if attach else rejected_clock(ROOT) if isolated_clock else TRIALS[version][2 if tuner else 1])!=number:
         raise ValueError('matched recording required')
     assert r['tls'] and r['media'] and clock['tick_hz']==32768 and not clock['terminal_time_error']
-    if version in (R11,R12,R13,DRAINED,MIX,WAVE):
+    if version in (R11,R12,R13,R15,DRAINED,MIX,WAVE):
         if r['video']!=42 or not r['navi']['same_session'] or not r['goodbye'] or not r['exit_seen']:
             raise ValueError(f'incomplete {version.split("-")[-1]} session or return')
     assert r['audio_sent']==66 and r['guide']==12 and r['capture']['source']=='dma'

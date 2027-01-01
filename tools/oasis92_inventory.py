@@ -1,4 +1,4 @@
-"""Offline Gate 0 reference for the .061 R14 enhanced APP. No device operations."""
+"""Offline Gate 0 reference for the .061 R14 and R15 enhanced APP. No device operations."""
 import json
 from hashlib import sha256
 from pathlib import Path
@@ -83,10 +83,18 @@ def interruption(raw):
             return 'stock'
         return 'r15' if actual[p]==target[p] else 'unrecognized'
 
+    # The normal manager renames the old executable during replacement.
+    # In the R15 journal .up shares the old data chain, not a second copy.
+    # The inventory can identify contents, never physical independence.
+    backup = actual.get('/application/ucomh_new.up')
+    backup_body = ('absent' if backup is None else
+                   'stock' if backup == stock[MANAGER] else
+                   'r15' if backup == target[MANAGER] else 'unrecognized')
     manager = state(MANAGER)
     values = [state(p) for p in edits]
     other = stock.keys()-edits
     return dict(manager=manager, rb=state(RB), side=state(side),
+                manager_backup_body=backup_body, independent_recovery_proven=False,
                 stock_edits=values.count('stock'), r15_edits=values.count('r15'),
                 missing_edits=values.count('absent'), unknown_edits=values.count('unrecognized'),
                 retained_differences=sum(state(p)!='stock' for p in other),
