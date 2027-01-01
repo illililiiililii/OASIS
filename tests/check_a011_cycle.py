@@ -51,11 +51,22 @@ def validate(run,action,js,stock,target,prior):
         trace=lab.file_hash(run/action/'oem.mmc')
         got['tail']=analyze(js,trace)
         if side=='restore':
-            got['release']=audit_applied(js,target,trace)
             version,profile,cycle=run.name.rsplit('-',2)
             assert profile in PROFILES and cycle in ('cycle1','cycle2')
-            verify_release(run/action/'release.json',got['release'],trace,version)
-    if run.name.rsplit('-',2)[0]=='A011-R14' and step in ('applied','cold'):
+            if version=='A011-R15':
+                from oasis_a011_release import require_side93
+                from check_oasis93_stage import RUN
+                assert run==RUN
+                proof=got['release']=audit_applied(js,target,trace,side93=True)
+                require_side93(proof['events'])
+                assert proof['trace']==trace and proof['until']==max(
+                    max(v['fat1'],v['fat2']) for v in proof['events'].values())
+                assert json.loads((run/action/'release.json').read_bytes())=={
+                    k:proof[k] for k in ('events','until')}
+            else:
+                got['release']=audit_applied(js,target,trace)
+                verify_release(run/action/'release.json',got['release'],trace,version)
+    if run.name.rsplit('-',2)[0] in ('A011-R14','A011-R15') and step in ('applied','cold'):
         from check_a011_r14_close import applied,cold,reread
         detail=json.loads((run/action/'report.json').read_bytes())
         if step=='applied':

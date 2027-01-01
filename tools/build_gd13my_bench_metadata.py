@@ -33,9 +33,9 @@ def derive(source, archive, *, retained_return=False, side_return=False, a009_st
         lines.append(line)
     ini = b''.join(lines)
     if a010_return is not None:
-        if a010_return not in ('retain118', 'full119', 'factory6pc', 'select12pc') or any((retained_return, side_return, a009_stock_return)):
+        if a010_return not in ('retain118', 'full119', 'factory6pc', 'select12pc', 'r15side11pc') or any((retained_return, side_return, a009_stock_return)):
             raise ValueError('Require one exact A010 PC restoration profile')
-        retained_return = a010_return in ('retain118','factory6pc','select12pc')
+        retained_return = a010_return in ('retain118','factory6pc','select12pc','r15side11pc')
         a009_stock_return = a010_return == 'full119'
     if sum((retained_return, side_return, a009_stock_return)) > 1:
         raise ValueError('Ambiguous return profile')
@@ -64,6 +64,14 @@ def derive(source, archive, *, retained_return=False, side_return=False, a009_st
                 raise ValueError('private enhanced .061 rollback fixture required')
             pins=('a8904b983feafc6695b649219fce8656bcda8d89337a75ea92b717a687909db2',
                   '89b6ecf36b84fe6b298c3f28196630356dbb4ebeea9d3fdd10568298e31af8fe')
+        if a010_return=='r15side11pc':
+            # The R15 enhanced test never overwrites OEM RBMedia. Roll back its
+            # eleven edited originals and reclaim only seven named NAVI additions.
+            home=Path('D:/GD13MY-Dev-Interim/Workspace/astra88/A011-R15-restore11-PC-HOLD/archive')
+            if archive!=home or archive.resolve()!=home or not __debug__:
+                raise ValueError('private R15 rollback fixture required')
+            pins=('2b0c805689563fb39ab1fbcbd7a66d930687f7cc6e4c5f926e459777285323d2',
+                  'cd0ba893cbc284c4e141e4aa45c88bb72fe087c47c136d6c24f5a874b9cf4605')
         for name, pin in zip(ARCHIVE_NAMES, pins, strict=True):
             reference(archive / name, pin)
         if b'[del]' in ini.lower():
@@ -72,6 +80,8 @@ def derive(source, archive, *, retained_return=False, side_return=False, a009_st
         if a010_return:
             # Only the two additional libraries owned by the PC SW bundle.
             files += (b'i30sf9.dll', b'i30lc50.dll')
+        if a010_return=='r15side11pc':
+            files += (b'oasisav.gcf',)
         if side_return:
             files += (b'oasNaviGui_lit.gcf',)
         ini = ini.rstrip(b'\r\n') + b'\r\n\r\n[del]\r\ninstall=1\r\nfilecount=%d\r\n' % len(files)

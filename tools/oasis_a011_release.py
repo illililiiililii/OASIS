@@ -23,6 +23,20 @@ def expected_chains(version):
     return {'/application/navi/'+k:n for k,n in counts.items()}
 
 
+SIDE93='/application/navi/oasisav.gcf'
+
+
+def require_side93(events):
+    """No six-file fallback for the RB-preserving virtual update."""
+    previous=expected_chains('A011-R14')
+    if not isinstance(events,dict) or set(events)!=set(previous)|{SIDE93}:
+        raise ValueError('missing R15 release evidence')
+    item=events[SIDE93]
+    if not isinstance(item,dict) or type(item.get('clusters')) is not int or item['clusters']!=33498:
+        raise ValueError('wrong R15 resource allocation')
+    require_chains('A011-R14',{p:events[p] for p in previous})
+
+
 def require_chains(version,events):
     expected=expected_chains(version)
     if (not isinstance(events,dict) or set(events)!=set(expected) or

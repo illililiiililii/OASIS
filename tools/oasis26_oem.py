@@ -121,6 +121,9 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
              WORK/'astra88/enhanced89firstW':(1988,128,1048576),
              WORK/'astra88/enhanced89slimW':(1760,127,245760)}.get(RUN)
     runs=a011_runs()
+    side93=RUN==WORK/'astra88/A011-R15-enhanced-cycle1'
+    if side93:
+        runs[RUN]=('A011-R15','enhanced')
     a011=RUN in runs
     if RUN.name.startswith('A011-') and not a011:
         raise ValueError('unrecognized virtual A011 destination')
@@ -129,6 +132,7 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
         enhanced=edition=='enhanced'
         up=f'{revision}-{edition}-PC-HOLD'
         back='A010-select12pc-PC-HOLD' if enhanced else 'A010-factory6pc-PC-HOLD'
+        if side93:back='A011-R15-restore11-PC-HOLD'
         assert RUN.resolve()==RUN and root==WORK/'astra88'/(back if restore else up)
         assert name==('restore-' if restore else 'install-')+(stage or 'cold')
         if RUN.name.endswith('-cycle2'):
@@ -156,7 +160,7 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
             profile='factory89'
             menu=Path('docs/research/gd13my-hardware-acceleration/oasis89/menu-factory89.png')
             reference(profile,menu)
-        if RUN==WORK/'astra88/A011-R13-enhanced-cycle2' or (a011 and revision=='A011-R14'):
+        if RUN==WORK/'astra88/A011-R13-enhanced-cycle2' or (a011 and revision in ('A011-R14','A011-R15')):
             command+=['-m','check_a011_cold_settle',profile,menu]
         else:
             command+=['tools/av11_cold.py',profile,menu]
@@ -201,6 +205,9 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
                     ref=window['reference']
                     assert ref['ranges']==128 and (ref['at'],ref['complete'],ref['last_seen'])==profile
         else:
+            if side93 and restore:
+                from oasis_a011_release import require_side93
+                require_side93(json.loads((folder/'release.json').read_bytes())['events'])
             if root in (WORK/'astra88/A010-factory6pc-PC-HOLD',WORK/'astra88/A010-select12pc-PC-HOLD'):
                 released=json.loads((folder/'release.json').read_bytes())
                 expected_clusters=5687
@@ -218,7 +225,7 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
                 assert cap[k]['data_capacity_bytes']-max(cap[k]['peak_used_bytes'])>=minimum*2**20
     else:
         reference(profile,folder/'oem.png')
-        if RUN==WORK/'astra88/A011-R13-enhanced-cycle2' or (a011 and revision=='A011-R14'):
+        if RUN==WORK/'astra88/A011-R13-enhanced-cycle2' or (a011 and revision in ('A011-R14','A011-R15')):
             from check_a011_cold_settle import validate
             validate(report['stock_menu'])
         assert report['usb_storage'] is None and report['stock_menu'].get('menu_rendered')

@@ -20,10 +20,15 @@ def args_for(args):
         return args[args.index(name)+1]
     path=Path(value('--frame')).parent
     assert path.resolve(strict=True)==path and path.name in ('install-prepared','restore-prepared','restore-applied')
-    (version,profile),=[(v,p) for v in REVISIONS for p in ('base','enhanced')
-                        if path.parent==HOME/f'{v}-{p}-cycle1' or
-                        (v in lab.A011_REPEAT and path.parent==HOME/f'{v}-{p}-cycle2')]
-    data=record(profile,version)
+    if path.parent==HOME/'A011-R15-enhanced-cycle1':
+        from check_oasis93_stage import receipt
+        data=receipt()
+        version,profile=data['version'],data['profile']
+    else:
+        (version,profile),=[(v,p) for v in REVISIONS for p in ('base','enhanced')
+                            if path.parent==HOME/f'{v}-{p}-cycle1' or
+                            (v in lab.A011_REPEAT and path.parent==HOME/f'{v}-{p}-cycle2')]
+        data=record(profile,version)
     restoring=path.name.startswith('restore-')
     usb=HOME/(data['rollback'] if restoring else f'{version}-{profile}-PC-HOLD')
     assert Path(value('--staged-usb'))==usb and usb.resolve()==usb
@@ -58,7 +63,11 @@ def gate_for(path,profile,data,version):
         assert prior['first_return']==proof
         js=first+js[1:]
     assert [Path(sys.argv[i+1]) for i,s in enumerate(sys.argv) if s=='--update-journal']==[p for p,_ in js]
-    gate=Release(plan(js,json.loads(manifest.read_bytes())))
+    side=version=='A011-R15'
+    gate=Release(plan(js,json.loads(manifest.read_bytes()),side93=side),side93=side)
+    if side:
+        from oasis_a011_release import require_side93
+        require_side93({k:dict(clusters=len(v['chain'])) for k,v in gate.owners.items()})
     assert sum(len(row['chain']) for row in gate.owners.values())==data['owned_clusters']
     return gate
 

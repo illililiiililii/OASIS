@@ -6,7 +6,10 @@ from oasis88_package import OWNED, DOC
 from oasis29_interlock import WORDS, START
 
 
-def plan(js,expected):
+from oasis_a011_release import SIDE93
+
+
+def plan(js,expected,*,side93=False):
     with ExitStack() as stack:
         stack.enter_context(lab.hold(lab.STOCK,lab.MEDIA,js))
         image=v.AppPartitionOverlay(stack.enter_context(lab.MEDIA.open('rb')),
@@ -22,7 +25,7 @@ def plan(js,expected):
         with mount(image,parts,data,0) as fs:
             folder,=[p for p in fs.walk.dirs('/') if p.casefold()=='/application/navi']
             parent=list(fs.fs.get_cluster_chain(fs._get_dir_entry(folder).get_cluster()))
-            entries={p:entry(fs,p) for p in sorted(OWNED)}
+            entries={p:entry(fs,p) for p in sorted(OWNED|{SIDE93} if side93 else OWNED)}
         result={}
         for name,(digest,chain,slot) in entries.items():
             assert digest==expected[name] and chain
@@ -74,9 +77,9 @@ def check_marker(before,after,marker,step):
 
 class Release:
     """Require the complete adjacent deletion/FAT prefix before the first APP data."""
-    def __init__(self,proof):
+    def __init__(self,proof,*,side93=False):
         self.owners=proof['owners']
-        assert __debug__ and set(self.owners)==OWNED
+        assert __debug__ and set(self.owners)==(OWNED|{SIDE93} if side93 else OWNED)
         self.raw={int(k):bytes.fromhex(v) for k,v in proof['initial'].items()}
         self.raw.update({k+FAT:r for k,r in self.raw.items() if RES<=k<RES+FAT})
         self.left=set(self.owners)
@@ -156,12 +159,12 @@ def audit(kind):
     return audit_applied(js[:-1],expected(kind),old['tail']['trace'])
 
 
-def audit_applied(js,inventory,trace):
+def audit_applied(js,inventory,trace,*,side93=False):
     if not __debug__ or not js or js[-1][0].parent.name!='restore-applied':
         raise ValueError('checked restore application trace required')
-    proof=plan(js[:-1],{k:v.hex() for k,v in inventory.items()})
+    proof=plan(js[:-1],{k:v.hex() for k,v in inventory.items()},side93=side93)
     seq=[]
-    gate=Release(proof)
+    gate=Release(proof,side93=side93)
     f=js[-1][0].parent/'oem.mmc'
     with lab.read_share(f):
         assert lab.file_hash(f)==trace
@@ -174,7 +177,7 @@ def audit_applied(js,inventory,trace):
     # Every missing write, early data and every duplicated FAT half must fail
     # before APP data could be accepted. Work on in-memory traces exclusively.
     def rejects(ops):
-        probe=Release(proof)
+        probe=Release(proof,side93=side93)
         try:
             for op in ops:
                 probe.confirm(*op)

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 93 · 2027-01-02 01:11~04:11 KST. A011-R15 개선형/복원11 PC-HOLD 각각 44파일 대조. `tests/check_oasis93_cycle.py`가 astra88/A011-R15-enhanced-cycle1에서 정상 메뉴 시험 중. 중복 기동 금지. R14 보관본·인증 환경 보존, USB·실차·물리 DSP HOLD.
+
 - OASIS 92 · [PC 현장 보관 종합보고](research/gd13my-hardware-acceleration/oasis92/REPORT.md). 75건과 독립 재독, 별도 수집기·후방 비교·검산 완료. PC-HOLD, 실기 미승인. 다음 현장 자료는 보관 폴더 밖에 분리한다.
 
 - OASIS 92 · [현장 준비](research/gd13my-hardware-acceleration/oasis92/FIELD.md). tools/oasis92_visit.py와 tests/test_oasis92_visit.py. 현장 로그만으로 설치 허가·물리 DSP·복구 가능성을 판정하지 않는다.

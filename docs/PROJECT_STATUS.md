@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+- OASIS 93 R15 PC 시험 후보. 순정 RBMedia 미포함으로 원위치 보존을 시도. 전용 oasisav.gcf와 기존 6개 선반환 필수. 정적 APP 119→126→119, 여유 4251/4276클러스터. 33건 회귀 통과, 실제 메뉴·후방 미판정.
+
 - OASIS 92 · R14 현장용 3개 패키지 검산, 75건 통과. 사용자 세션 첫 영상 1건. [한계와 결과](research/gd13my-hardware-acceleration/oasis92/REPORT.md). 복원 지연·독립 복구 HOLD.
 
 - OASIS 92 · R14 개선형 125개와 순정 119개를 구별하는 현장용 PC 분석기 추가. 설치 및 물리 시험 HOLD. [기록](research/gd13my-hardware-acceleration/oasis92/FIELD.md)

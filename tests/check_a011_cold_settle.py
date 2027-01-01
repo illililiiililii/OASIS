@@ -116,6 +116,8 @@ def validate(marks,final=None):
 
 def expected_inputs(root,profile):
     base=Path(__file__).resolve().parents[2]/'Workspace/astra88'
+    if root==base/'A011-R15-enhanced-cycle1' and profile in ('candidate','rollback'):
+        return 3 if profile=='candidate' else 6
     if root==base/'A011-R13-enhanced-cycle2' and profile in ('candidate','rollback'):
         return 9 if profile=='candidate' else 12
     for edition,install in (('enhanced','candidate'),('base','factory89')):
@@ -137,7 +139,7 @@ def main():
             args.count('--update-journal')!=count or
             '--stop-after' in args or '--usb-disk' in args):
         raise ValueError('fixed repeat cold only')
-    deferred=root.name.startswith('A011-R14-')
+    deferred=root.name.startswith(('A011-R14-','A011-R15-'))
     class Confirmed(bench.OemMediaRun):
         def cold_menu_confirmed(self,ticks):
             if deferred and 'settings_polled' in self.stock_menu:
