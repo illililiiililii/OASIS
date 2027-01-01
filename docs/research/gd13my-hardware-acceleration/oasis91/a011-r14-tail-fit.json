@@ -1,0 +1,142 @@
+{
+  "physical": false,
+  "release": false,
+  "installed": false,
+  "control": "A011-R13",
+  "matched": [
+    18,
+    12,
+    18,
+    12
+  ],
+  "pools": "686184cfdff67df6a2ecba7525a9b2fb071a318bd8e1870864385cdb0938d41f",
+  "range": [
+    0,
+    90000,
+    50
+  ],
+  "incomplete": 0,
+  "meets_tail": 44,
+  "retained": 0,
+  "examples": [
+    [
+      20500,
+      {
+        "tails": [
+          58672,
+          37854
+        ],
+        "rejected": 7
+      }
+    ],
+    [
+      22650,
+      {
+        "tails": [
+          56522,
+          33554
+        ],
+        "rejected": 5
+      }
+    ]
+  ],
+  "conflicts": [
+    [
+      0,
+      "/application/navi/i30sf9.dll",
+      42
+    ],
+    [
+      0,
+      "/application/navi/i30usb.dll",
+      4
+    ],
+    [
+      1,
+      "/application/av/gddmedia.exe",
+      24
+    ],
+    [
+      1,
+      "/application/bgnavi.bmp",
+      3
+    ],
+    [
+      1,
+      "/application/bt/dhabiggui_lit.gcf",
+      44
+    ],
+    [
+      1,
+      "/application/ucomh_new.exe",
+      22
+    ],
+    [
+      2,
+      "/application/bt/dhabiggui_lit.gcf",
+      44
+    ],
+    [
+      3,
+      "/application/bt/bthabigp.exe",
+      12
+    ],
+    [
+      3,
+      "/application/bt/dhabiggui_lit.gcf",
+      44
+    ]
+  ],
+  "orders": {
+    "20500": {
+      "steps": [
+        2112,
+        0,
+        0,
+        0
+      ],
+      "first_feasible": null,
+      "full_search": true
+    },
+    "21500": {
+      "steps": [
+        1536,
+        0,
+        0,
+        0
+      ],
+      "first_feasible": null,
+      "full_search": true
+    },
+    "22000": {
+      "steps": [
+        1536,
+        0,
+        0,
+        0
+      ],
+      "first_feasible": null,
+      "full_search": true
+    },
+    "22500": {
+      "steps": [
+        1440,
+        0,
+        0,
+        0
+      ],
+      "first_feasible": null,
+      "full_search": true
+    },
+    "23000": {
+      "steps": [
+        1440,
+        0,
+        0,
+        0
+      ],
+      "first_feasible": null,
+      "full_search": true
+    }
+  }
+}
