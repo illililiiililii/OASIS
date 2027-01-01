@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 26M 지도 준비 후 후방과 2235 종료 확인. 정상 복원 전후 RBMedia·최종 기록을 비교한다.
+
 - 2233과 Enhanced26을 검산하고 기존 cycle1 저널로 restore-prepared부터 이어간다. 16GiB 여유 유지, 예약 중지 유지.
 
 - 정상 install-cold 검증 후 check_a011_aa_rear --run-r14, check_a011_controls --r14, check_a011_tuner --r14 전용 경로를 사용한다. 승인된 실폰 미감지.

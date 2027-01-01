@@ -157,8 +157,25 @@ def audit(*,integrated=False):
     assert all(session[k] for k in ('tls','asc','media','restart','exit_seen','goodbye','lcd'))
     for ack,surface,(wire,screen) in zip(session['ack'],session['surfaces'],frames(),strict=True):
         assert ack['h264_sha256']==wire and surface['sha256']==screen and surface['ok']
-    return dict(version=rev,physical=False,phone=False,trial=number,trace=sha256(raw).hexdigest(),
+    result=dict(version=rev,physical=False,phone=False,trial=number,trace=sha256(raw).hexdigest(),
                 route=route,exact_565=42,simultaneous_audio=False,release=False)
+    if integrated:
+        ticks=[x['tick'] for x in session['surfaces']]
+        _,start,clear,resume,end=[x['tick'] for x in route['events']]
+        assert len(ticks)==42 and ticks[29]<=start<clear<=resume<=ticks[30]<=ticks[-1]<=end
+        calls=session['wave_submissions']
+        assert calls and all(c['result']==0 and c['end']>=c['begin'] for c in calls)
+        assert any(c['nonzero'] for c in calls)
+        def gap(part):
+            assert all(a<b for a,b in zip(part,part[1:]))
+            return max(b-a for a,b in zip(part,part[1:]))
+        result.update(tick_hz=32768,across_reverse_ticks=ticks[30]-ticks[29],
+                      max_gap_before_ticks=gap(ticks[:30]),max_gap_after_ticks=gap(ticks[30:]),
+                      resume_to_surface_ticks=ticks[30]-resume,submissions=len(calls),
+                      nonzero=sum(bool(c['nonzero']) for c in calls),guide=session['guide'],
+                      audio_units=session['audio_sent'],receiver=session['renderer']['receiver'],
+                      cold=session['renderer']['cold'],closed=sha256((root/'closed89.json').read_bytes()).hexdigest())
+    return result
 
 
 def run(args):
