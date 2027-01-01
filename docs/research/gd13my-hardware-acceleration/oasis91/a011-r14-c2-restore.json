@@ -1,0 +1,223 @@
+{
+  "version": "A011-R14",
+  "physical": false,
+  "release": false,
+  "profile": "enhanced",
+  "cycle": "cycle2",
+  "origin": "4928fb1e353034bb8753e23680fb5437465ef012cc66a9dfe39db2ee6caf594d",
+  "rows": [
+    {
+      "pin": "acbe38c6c81cfc928d5dc0104c27d5797f156cf1dd964a7a2b2e1fd514fed3f8",
+      "overlay_sectors": [
+        4,
+        0,
+        10023
+      ],
+      "settings_count": 18,
+      "app_count": 119,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "phase": "install-prepared",
+      "receipt": "6fdc5db1ad62bcdac22dcac7d371100e139516cbc85d35ec419fc028c62c4365",
+      "verified": 44
+    },
+    {
+      "pin": "bf90422923af473039ca22b13b7b22ac2f440e3f464f38985f8e2b3a3d2b2206",
+      "overlay_sectors": [
+        306156,
+        0,
+        0
+      ],
+      "settings_count": 18,
+      "app_count": 125,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "phase": "install-applied",
+      "receipt": "8a8a8e7b3fa0ce6454524623cf172790ccb4354c51b8e9cec75b0836749cc25a",
+      "media": {
+        "free": 72242,
+        "runs": [
+          [
+            169971,
+            36871
+          ],
+          [
+            210133,
+            8918
+          ],
+          [
+            219613,
+            123
+          ],
+          [
+            221831,
+            20486
+          ],
+          [
+            243284,
+            19116
+          ],
+          [
+            264448,
+            51993
+          ],
+          [
+            316448,
+            2339
+          ],
+          [
+            322420,
+            1
+          ],
+          [
+            322422,
+            12920
+          ]
+        ],
+        "extents": 9
+      },
+      "app_peak_bytes": 165590528,
+      "completion": {
+        "commands": 10177,
+        "post_marker": 19,
+        "freed_per_fat": [
+          967,
+          967
+        ],
+        "return_ticks": 247511
+      },
+      "volume_sha256": "4786bcc618aa6cbb7729d5b6c059841bf1a8224e3e77be9d41d641c9d6472e27"
+    },
+    {
+      "pin": "86496f0853fc8a366ae448e44acd8979ab091642b7ce157fe8116e17e7f1d8ad",
+      "overlay_sectors": [
+        0,
+        0,
+        874
+      ],
+      "settings_count": 18,
+      "app_count": 125,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "phase": "install-cold",
+      "receipt": "8537d7f479c0d77a4714a88395cdaed90655f2cb28072c7378c35a9b66525a20",
+      "terminal_poll": {
+        "ticks": 16817033,
+        "writes": 3212
+      },
+      "deferrals": [],
+      "completion": {
+        "commands": 3212,
+        "first_menu": 16742578,
+        "confirmed": 16816770,
+        "later_writes": 24,
+        "settings_sha256": "b37dac5f0fe9478707a412373cf27906f6d8cd28f42b11733663a05aa003fd8c"
+      },
+      "volume_sha256": "4786bcc618aa6cbb7729d5b6c059841bf1a8224e3e77be9d41d641c9d6472e27"
+    },
+    {
+      "pin": "73bd21f10ec059b6f7f39ed8b35114dc48fae012b1bc9fd435b5e78f005aa2b1",
+      "overlay_sectors": [
+        4,
+        0,
+        10207
+      ],
+      "settings_count": 18,
+      "app_count": 125,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "phase": "restore-prepared",
+      "receipt": "2e06cddb6ab7182d3591263a4013ecf0eed9681fefe71fd600b292e923159a19",
+      "verified": 44
+    },
+    {
+      "pin": "c8f0212f16cdd8c610e785a129e9234d18cdffbc4046c828338864d9b4c3ea28",
+      "overlay_sectors": [
+        307767,
+        0,
+        0
+      ],
+      "settings_count": 18,
+      "app_count": 119,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "phase": "restore-applied",
+      "receipt": "ffd2421540a923cdea3a429360349de5361e333048792e77997a1af9faa64dde",
+      "media": {
+        "free": 70795,
+        "runs": [
+          [
+            93953,
+            73598
+          ],
+          [
+            168588,
+            315
+          ],
+          [
+            168908,
+            37934
+          ],
+          [
+            210133,
+            8918
+          ],
+          [
+            219613,
+            123
+          ],
+          [
+            221831,
+            31879
+          ]
+        ],
+        "extents": 6
+      },
+      "app_peak_bytes": 165575168,
+      "release_until": 115,
+      "completion": {
+        "commands": 10176,
+        "post_marker": 23,
+        "freed_per_fat": [
+          969,
+          969
+        ],
+        "return_ticks": 247532
+      },
+      "volume_sha256": "deaa35ffc8cb9fcb2699d866ae01de5191ff2bbf76c51a8e255e3e886a47a15c"
+    },
+    {
+      "pin": "80b77b22e52d10f3d4b6ce1db5c86cc30138aafdac8615bd21435485220e9054",
+      "overlay_sectors": [
+        0,
+        0,
+        900
+      ],
+      "settings_count": 18,
+      "app_count": 119,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "phase": "restore-cold",
+      "receipt": "b47c4ba586745b1e92623c0167c31e01226317360b99bcadcdb4f6e8c3db8fc7",
+      "terminal_poll": {
+        "ticks": 17206341,
+        "writes": 3318
+      },
+      "deferrals": [],
+      "completion": {
+        "commands": 3318,
+        "first_menu": 17061363,
+        "confirmed": 17206078,
+        "later_writes": 44,
+        "settings_sha256": "228b0f3fe706153fc81ec9594489f06623d6cb369b18fd31404fd45844ca18d6"
+      },
+      "volume_sha256": "deaa35ffc8cb9fcb2699d866ae01de5191ff2bbf76c51a8e255e3e886a47a15c"
+    }
+  ]
+}
