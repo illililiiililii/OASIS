@@ -1,0 +1,221 @@
+{
+  "version": "A011-R14",
+  "physical": false,
+  "phone": false,
+  "release": false,
+  "public_binding_equal": true,
+  "pc52_input": "a1d26bfa8097f483297bb7df3d3369dbb28b486c70fa9bbd082bf8b4cfde199d",
+  "pc52_identity_staged": false,
+  "cases": {
+    "PC52-bt-navi95-no-staging": {
+      "driver": "77c21b8df191f02a4b9f0a0f87b8ff0176de9571417a4d82cc32a8d3eace6a6e",
+      "size": 261632,
+      "trials": [
+        {
+          "case": "version",
+          "events": [
+            "Switch",
+            "Version",
+            "AuthRequired",
+            "Ready"
+          ],
+          "file_reads": 2,
+          "transfers_closed": 2,
+          "version_writes": 1
+        },
+        {
+          "case": "version-disconnect",
+          "events": [
+            "Switch",
+            "Failure"
+          ],
+          "file_reads": 0,
+          "transfers_closed": 1,
+          "version_writes": 1
+        },
+        {
+          "case": "version",
+          "events": [
+            "Switch",
+            "Version",
+            "AuthRequired",
+            "Ready"
+          ],
+          "file_reads": 2,
+          "transfers_closed": 2,
+          "version_writes": 1
+        }
+      ],
+      "media": false,
+      "tls_started": false
+    },
+    "A011-R13-base": {
+      "driver": "d539045fd11543e78264a06cfac30180b94d4fe6b63d09e894aa963c80174ed6",
+      "size": 254976,
+      "trials": [
+        {
+          "case": "version",
+          "events": [
+            "Switch",
+            "Version",
+            "AuthRequired",
+            "Ready"
+          ],
+          "file_reads": 2,
+          "transfers_closed": 2,
+          "version_writes": 1
+        },
+        {
+          "case": "version-disconnect",
+          "events": [
+            "Switch",
+            "Failure"
+          ],
+          "file_reads": 0,
+          "transfers_closed": 1,
+          "version_writes": 1
+        },
+        {
+          "case": "version",
+          "events": [
+            "Switch",
+            "Version",
+            "AuthRequired",
+            "Ready"
+          ],
+          "file_reads": 2,
+          "transfers_closed": 2,
+          "version_writes": 1
+        }
+      ],
+      "media": false,
+      "tls_started": false
+    },
+    "A011-R13-enhanced": {
+      "driver": "d539045fd11543e78264a06cfac30180b94d4fe6b63d09e894aa963c80174ed6",
+      "size": 254976,
+      "trials": [
+        {
+          "case": "version",
+          "events": [
+            "Switch",
+            "Version",
+            "AuthRequired",
+            "Ready"
+          ],
+          "file_reads": 2,
+          "transfers_closed": 2,
+          "version_writes": 1
+        },
+        {
+          "case": "version-disconnect",
+          "events": [
+            "Switch",
+            "Failure"
+          ],
+          "file_reads": 0,
+          "transfers_closed": 1,
+          "version_writes": 1
+        },
+        {
+          "case": "version",
+          "events": [
+            "Switch",
+            "Version",
+            "AuthRequired",
+            "Ready"
+          ],
+          "file_reads": 2,
+          "transfers_closed": 2,
+          "version_writes": 1
+        }
+      ],
+      "media": false,
+      "tls_started": false
+    },
+    "A011-R14-base": {
+      "driver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+      "size": 254976,
+      "trials": [
+        {
+          "case": "version",
+          "events": [
+            "Switch",
+            "Version",
+            "AuthRequired",
+            "Ready"
+          ],
+          "file_reads": 2,
+          "transfers_closed": 2,
+          "version_writes": 1
+        },
+        {
+          "case": "version-disconnect",
+          "events": [
+            "Switch",
+            "Failure"
+          ],
+          "file_reads": 0,
+          "transfers_closed": 1,
+          "version_writes": 1
+        },
+        {
+          "case": "version",
+          "events": [
+            "Switch",
+            "Version",
+            "AuthRequired",
+            "Ready"
+          ],
+          "file_reads": 2,
+          "transfers_closed": 2,
+          "version_writes": 1
+        }
+      ],
+      "media": false,
+      "tls_started": false
+    },
+    "A011-R14-enhanced": {
+      "driver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+      "size": 254976,
+      "trials": [
+        {
+          "case": "version",
+          "events": [
+            "Switch",
+            "Version",
+            "AuthRequired",
+            "Ready"
+          ],
+          "file_reads": 2,
+          "transfers_closed": 2,
+          "version_writes": 1
+        },
+        {
+          "case": "version-disconnect",
+          "events": [
+            "Switch",
+            "Failure"
+          ],
+          "file_reads": 0,
+          "transfers_closed": 1,
+          "version_writes": 1
+        },
+        {
+          "case": "version",
+          "events": [
+            "Switch",
+            "Version",
+            "AuthRequired",
+            "Ready"
+          ],
+          "file_reads": 2,
+          "transfers_closed": 2,
+          "version_writes": 1
+        }
+      ],
+      "media": false,
+      "tls_started": false
+    }
+  }
+}
