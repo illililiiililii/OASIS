@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 두 번째 복원 준비 PID 38996 종료 및 해시 확인 후 적용·콜드, 13개 저널의 26M 검증. 설치본과 복원본 판정 분리.
+
 - 두 번째 복원 적용·콜드까지 검산. check_a011_user_data A011-R14 restore cycle2 8537d7f479c0d77a4714a88395cdaed90655f2cb28072c7378c35a9b66525a20 및 두 번째 복원 후방 확인.
 
 - 재설치 적용 PID 39888의 verified 결과와 공간을 확인하고 install-cold cycle2. 후방·복구 실기 HOLD.
