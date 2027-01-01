@@ -30,7 +30,14 @@ def phase_report(root, phase, *, snapshot=None, edition=None):
     label=PHASE[phase]
     target=ref[label]
     stock_rb=True
-    if edition is not None:
+    if edition == 'a011-r14-enhanced':
+        from oasis92_inventory import enhanced
+        profile = enhanced()
+        if label == 'a009_app':
+            target = profile
+            stock_rb = False
+            label = edition
+    elif edition is not None:
         from oasis88_field import reference
         profile=reference(edition)
         if label=='a009_app':

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 92 · [현장 준비](research/gd13my-hardware-acceleration/oasis92/FIELD.md). tools/oasis92_visit.py와 tests/test_oasis92_visit.py. 현장 로그만으로 설치 허가·물리 DSP·복구 가능성을 판정하지 않는다.
+
 - R14 실폰 두 번 재확인. 인증 전 오류 중복으로 실패하던 PC 뷰어의 수동 USB 반환을 수정하고 실폰에서 검증했다. 일반 USB 복귀 완료. AUDIO.md 및 a011-r14-handback.json 참조.
 
 - R14 AA 등록 준비. AA_RECEIVER_REGISTRATION.md 참조. 새 공개 인증서 검증과 개선형 APP 조립 경로 구현. 격리 ARM 4세션 영상 48/48 ACK. 실제 발급·등록 및 삼성폰 인증은 미완료.

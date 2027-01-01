@@ -1,0 +1,74 @@
+{
+  "/application/av/gddmedia.exe": {
+    "bytes": 635904,
+    "sha256": "07d99e3cbb95f9ed06ba3a83266b0b123ff71a91934d341b00b842c84675eae8"
+  },
+  "/application/av/libsystem.dll": {
+    "bytes": 27648,
+    "sha256": "eff356fa853088b5e94a8b638eb2f2a74ff4a3da6214ee405ef626a2d9d11a56"
+  },
+  "/application/av/libvideo.dll": {
+    "bytes": 41984,
+    "sha256": "95a201507f584a829767ffd3db8ae78e6a1c41662b3e9e44aaf393d5494e66b1"
+  },
+  "/application/av/rbmedia_lit.gcf": {
+    "bytes": 78216449,
+    "sha256": "10e26e34c6aa86e7fc7040f3d7ec6a39b267e7c9a1a8865b300873bbcedbbfab"
+  },
+  "/application/bgnavi.bmp": {
+    "bytes": 768070,
+    "sha256": "2760970a4c1f38c45368a8796e4078c0599dd9ec99e44c1dd1de72e92592869d"
+  },
+  "/application/bt/bthabigp.exe": {
+    "bytes": 646656,
+    "sha256": "975a836d3f0b9eb9d638bf403292c014a6b0ec2c615364eec6eae27b9b6df941"
+  },
+  "/application/bt/dhabiggui_lit.gcf": {
+    "bytes": 16616099,
+    "sha256": "acbb6565add929d8d31f75c41cbb8911ae75e8b5d43996e74642d0650953643c"
+  },
+  "/application/navi/gddnavi.exe": {
+    "bytes": 6205952,
+    "sha256": "a89b543d6bd077a197dfa5cb1d70494de752076f1950e40b960b516ff93bb058"
+  },
+  "/application/navi/i30aa.exe": {
+    "bytes": 16384,
+    "sha256": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f"
+  },
+  "/application/navi/i30ddraw.dll": {
+    "bytes": 7680,
+    "sha256": "6426e5f4be92c1fce20b900cb199ba52236a12acd0b80b80e57c8becbcdfb7c9"
+  },
+  "/application/navi/i30lc50.dll": {
+    "bytes": 904704,
+    "sha256": "d4f1b7dd2a3da3f1e7dcb0ccc51f31702c356ea75e6ea1fa4785978a17754483"
+  },
+  "/application/navi/i30nav.dll": {
+    "bytes": 33792,
+    "sha256": "2edcd96d3bb46234aeacf846023075606d335ff72df32e8282827e24c492fd48"
+  },
+  "/application/navi/i30sf9.dll": {
+    "bytes": 1713152,
+    "sha256": "7195abcaf2ba82e7b1680b2d8632a4a02cdf8b1d67ad112231633bc3ae2fade0"
+  },
+  "/application/navi/i30usb.dll": {
+    "bytes": 254976,
+    "sha256": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad"
+  },
+  "/application/navi/lccode_korean_lit.lcs": {
+    "bytes": 62822,
+    "sha256": "cce48ebc7bfd58883f9d479600335afeab477a5bd909350b35bb8a918f906336"
+  },
+  "/application/navi/nfdnavigui_lit.gcf": {
+    "bytes": 45917912,
+    "sha256": "638bb257d1e89428d4229ae235ef799ab25356a6203ffac5b70b394ad78da962"
+  },
+  "/application/navi/resource.rsc": {
+    "bytes": 1197075,
+    "sha256": "c302f47e4b826e58432403b15b1f661d5bee07cdc33063bb4794713cbb086420"
+  },
+  "/application/ucomh_new.exe": {
+    "bytes": 496128,
+    "sha256": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45"
+  }
+}
