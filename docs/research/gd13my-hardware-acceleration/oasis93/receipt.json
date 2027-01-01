@@ -1,0 +1,88 @@
+{
+  "kit": "OASIS93_FIELD_PC-HOLD",
+  "packaging_commit": "3e1e8653e3444870026ca426214419cc6f4c9e9b",
+  "kit_audit_commit": "7b61b1f8ed870bd1456cdd4d223140f49cd1bf9c",
+  "kit_sha256_json": "a194cb5565240cf816c3e241e1845fdede8f6dc35e75da437d65cd3a75c7e4e2",
+  "verifier_sha256": "04460eb244546a9b560682e66e26bbf0e7fa95cf55c10c288053df266849d518",
+  "indexed_files": 272,
+  "indexed_logical_bytes": 7919868039,
+  "wrong_index_rejected": true,
+  "roles": {
+    "enhanced": "A011-R15",
+    "rollback": "A011-R15 enhanced only",
+    "base": "A011-R14 unchanged, PC only"
+  },
+  "audit_files": "bundle.json",
+  "post_seal_model_outside_kit": "repeat-model.json",
+  "regression": [
+    {
+      "modules": [
+        "test_a011_motion",
+        "test_a011_clock_pixels",
+        "test_a011_clock_return",
+        "test_a011_manager_window",
+        "test_a011_completion",
+        "test_a011_r14_close",
+        "test_a011_release",
+        "test_a011_tail_plan",
+        "test_a011_r14_capture",
+        "test_oasis93_retention",
+        "test_oasis93_side",
+        "test_oasis93_visit",
+        "test_oasis92_visit",
+        "test_oasis92_timing",
+        "test_oasis86_visit",
+        "test_a011_controls",
+        "test_a011_camera",
+        "test_a011_aa_rear",
+        "test_a011_archive",
+        "test_a011_cold_settle",
+        "test_a011_composition",
+        "test_a011_early_space",
+        "test_a011_lineage",
+        "test_a011_r14_recheck",
+        "test_a011_r14_pair",
+        "test_a011_r14_hold",
+        "test_a011_rejoin_gap",
+        "test_a011_restart_blocks",
+        "test_a011_restore_receipt",
+        "test_a011_restore_window",
+        "test_a011_restored_sectors",
+        "test_a011_user_data",
+        "test_a011_wave_boundary",
+        "test_oasis86_bench",
+        "test_oasis61_field",
+        "test_oasis88_field",
+        "test_gd13my_field_log"
+      ],
+      "tests": 232,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "modules": [
+        "test_oasis93_repeat"
+      ],
+      "tests": 3,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "virtual_menu_cycles": 1,
+  "phone_sessions_this_run": 0,
+  "laboratory_sessions": [
+    "2243",
+    "2244",
+    "2245"
+  ],
+  "unchanged_assertions": {
+    "camera_map": "FAIL",
+    "screen_1742": "FAIL"
+  },
+  "hardware_verified": false,
+  "installation": "HOLD",
+  "physical_usb_written": false,
+  "release": false
+}

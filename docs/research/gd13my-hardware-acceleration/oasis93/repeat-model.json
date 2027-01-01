@@ -1,0 +1,31 @@
+{
+  "source": "ac14b988fe5e1b92aeeec7b47847ff589e35750c8ca656e23197853831d875d6",
+  "physical": false,
+  "release": false,
+  "first_cycle": {
+    "install": {
+      "head": 1509,
+      "clusters": 967,
+      "fat_sectors_per_copy": 9,
+      "predicted_commands": 21,
+      "observed": 21
+    },
+    "restore": {
+      "head": 323923,
+      "clusters": 969,
+      "fat_sectors_per_copy": 9,
+      "predicted_commands": 21,
+      "observed": 21
+    }
+  },
+  "next_install_if_same_manager_and_cleanup_order": {
+    "head": 201645,
+    "clusters": 967,
+    "fat_sectors_per_copy": 8,
+    "predicted_commands": 19
+  },
+  "second_cycle_executed": false,
+  "marker_cluster_known": false,
+  "power_off_permission": false,
+  "completion_verified_for_next_cycle": false
+}
