@@ -410,7 +410,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     drained=full_mix=wave_only=attach_a011=False
     if menu_a011:
         from check111_controls import Controls,TAGS
-        from check_a011_controls import TRIALS,TUNERS,IDLE_R13,REAR_R13,PAINT_R13,LAYERS_R13,ATTACH_R13,rejected_clock,R4,R7,R8,R9,R10,R11,R12,R13,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
+        from check_a011_controls import TRIALS,TUNERS,IDLE_R13,REAR_R13,PAINT_R13,LAYERS_R13,WARNING_R14,ATTACH_R13,rejected_clock,R4,R7,R8,R9,R10,R11,R12,R13,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
         from check178_dmb import Notice,TAG as tuner_prefix
         versions=[v for v,(_,panel,_) in TRIALS.items() if tag==TAGS[64]+panel]
         versions.extend(v for n,v in TUNERS.items() if tag==tuner_prefix+n)
@@ -421,9 +421,12 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             versions.append(R13)
         paint_a011=tag==TAGS[64]+PAINT_R13
         layers_a011=tag==TAGS[64]+LAYERS_R13
-        rear_a011=paint_a011 or layers_a011 or tag==TAGS[64]+REAR_R13
+        warning_a011=tag==TAGS[64]+WARNING_R14
+        rear_a011=warning_a011 or paint_a011 or layers_a011 or tag==TAGS[64]+REAR_R13
         if rear_a011:
-            if layers_a011:
+            if warning_a011:
+                from check_a011_aa_warning import Warning as Rear
+            elif layers_a011:
                 from check_a011_aa_layers import Layers as Rear
             elif paint_a011:
                 from check_a011_aa_paint import Paint as Rear
@@ -440,7 +443,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         PROFILE,NUMBER,TUNER=TRIALS[version]
         if isolated_clock:NUMBER=rejected_clock(ROOT)
         if attach_a011:NUMBER=ATTACH_R13
-        if rear_a011:NUMBER=LAYERS_R13 if layers_a011 else PAINT_R13 if paint_a011 else REAR_R13
+        if rear_a011:NUMBER=WARNING_R14 if warning_a011 else LAYERS_R13 if layers_a011 else PAINT_R13 if paint_a011 else REAR_R13
         if tag.startswith(tuner_prefix):
             TUNER=tag.removeprefix(tuner_prefix)
             if TUNERS.get(TUNER)!=version:raise ValueError('isolated tuner required')
@@ -697,7 +700,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         if rows92:
             assert virtual_video and hold and kind=='drain92' and packed and not home
         if menu_a011:
-            card.initial_sectors,proof=installed_overlay(image,js,app,files,dll,version=version,attach=attach_a011)
+            card.initial_sectors,proof=installed_overlay(image,js,app,files,dll,version=version,attach=attach_a011,warning=warning_a011)
         else:
             card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
                                                color=color,packed=packed,rows92=rows92,

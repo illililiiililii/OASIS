@@ -51,6 +51,9 @@ PANELS[ATTACH_R13]=R13
 LAYERS_R13='2230'
 assert LAYERS_R13 not in PANELS and LAYERS_R13 not in TUNERS
 PANELS[LAYERS_R13]=R13
+WARNING_R14='2231'
+assert WARNING_R14 not in PANELS and WARNING_R14 not in TUNERS
+PANELS[WARNING_R14]=R13
 
 
 def rejected_clock(root):
@@ -128,7 +131,8 @@ def driver_clusters(version):
     return {R4:493,R6:493,R7:494,R8:495,R9:495,R10:497,R11:497,R12:497,R13:498}[version]
 
 
-def overlay(image,js,app,files,dll,*,version=R4,attach=False):
+def overlay(image,js,app,files,dll,*,version=R4,attach=False,warning=False):
+    if warning and (version!=R13 or attach):raise ValueError('isolated warning only')
     if attach and version!=R13:raise ValueError('R13 attach only')
     if not __debug__ or not isinstance(image,v.AppPartitionOverlay):
         raise ValueError('volatile laboratory overlay required')
@@ -173,12 +177,28 @@ def overlay(image,js,app,files,dll,*,version=R4,attach=False):
         prefix=driver.rsplit('/',1)[0]+'/'
         assert prefix.casefold()==PREFIX
         before=placement(fs)
+        if warning:
+            from check_a011_r14_warning import build,PIN
+            from check_a011_aa_warning import evidence
+            evidence()
+            av=paths[RADIO]
+            assert app[RADIO].hex()==RADIO10
+            def av_chain(volume):
+                entry=volume._get_dir_entry(av)
+                assert entry.filesize==635904
+                return list(volume.fs.get_cluster_chain(entry.get_cluster()))
+            chain=av_chain(fs)
+            trial=build()
+            assert len(chain)==len(set(chain))==len(trial)//512
         if extended:original=ownership(image,parts,sectors,fs)
         panel=fs.readbytes(paths[NAV])
         template=FOOTER[0].read_bytes()
         assert digest(template).hex()==FOOTER[1] and len(panel)==6205952
         assert template.startswith(panel) and not any(template[len(panel):])
     with mount(image,parts,sectors,0,True) as fs:
+        if warning:
+            with fs.openbin(av,'r+') as fp:
+                assert fp.write(trial)==len(trial)
         with fs.openbin(driver,'r+') as stream:
             assert stream.write(dll)==len(dll)
         for name,data in files.items():
@@ -186,6 +206,9 @@ def overlay(image,js,app,files,dll,*,version=R4,attach=False):
             fs.writebytes(prefix+name,data)
     with mount(image,parts,sectors,0) as fs:
         expected=app|{DRIVER:digest(dll)}|{PREFIX+k:digest(v) for k,v in files.items()}
+        if warning:
+            expected[RADIO]=bytes.fromhex(PIN)
+            assert av_chain(fs)==chain
         assert read_files(fs)==expected
         after=placement(fs,int(extended))
         if extended:
@@ -204,6 +227,7 @@ def overlay(image,js,app,files,dll,*,version=R4,attach=False):
     assert layout['driver_clusters']==len(after[0]) and layout['media_extents']==len(runs(before[1]))
     assert layout['media']==app[TARGET].hex()
     if attach:layout=dict(layout,ram_trial='attach-2229')
+    if warning:layout=dict(layout,ram_trial='warning-2231',av_trial=PIN)
     return sectors,layout
 
 

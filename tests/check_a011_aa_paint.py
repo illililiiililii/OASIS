@@ -92,15 +92,16 @@ def launch():
          worker194=True,menu_a011=True)
 
 
-def diagnose(*,layers=False):
+def diagnose(*,layers=False,warning=False):
     """Observe the trace even on a failed gate. Keep the strict verdict and original exit."""
     from check_a011_aa_rear import assess,STOCK_PRIMARY,STOCK_KEY_PIXELS,summary
     from check_a011_clock_return import elapsed
     from check194_route import frames
     from PIL import Image
     prior()
-    from check_a011_controls import LAYERS_R13
-    number=LAYERS_R13 if layers else PAINT_R13
+    from check_a011_controls import LAYERS_R13,WARNING_R14
+    assert not (layers and warning)
+    number=WARNING_R14 if warning else LAYERS_R13 if layers else PAINT_R13
     root=ROOT/(TAGS[64]+number)
     pins={}
     def read(name):
@@ -115,7 +116,11 @@ def diagnose(*,layers=False):
     result=assess(rows)
     session=json.loads(read('closed89.json'))
     route=session['navi']
-    assert session['renderer']==summary(receipts(R13))
+    expected=summary(receipts(R13))
+    if warning:
+        from check_a011_r14_warning import PIN
+        expected=dict(expected,ram_trial='warning-2231',av_trial=PIN)
+    assert session['renderer']==expected
     clock=elapsed(json.loads(read('clock89.json')))
     events=route['events']
     assert [r['name'] for r in events]==['home','before','camera','released','back']
