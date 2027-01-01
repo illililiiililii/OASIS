@@ -1,0 +1,38 @@
+{
+  "physical": false,
+  "release": false,
+  "applied": false,
+  "scope": "in-memory order only, not power-safe",
+  "current": {
+    "pins": [
+      "bfff6b7b04dea3b126ac95b30218b33cf1679cbcd1fde1f8aa291de917cbe837",
+      "9ff0bed632c44dd3046c28630eda378ef79a9c42bfd51c531a9ded6a1d92edbe"
+    ],
+    "budget": {
+      "peak": 323427,
+      "margin": 4251
+    },
+    "gaps": {
+      "gddmedia.exe before oasisav.gcf": 15,
+      "gddmedia.exe before libsystem.dll": 1,
+      "gddmedia.exe before libvideo.dll": 2,
+      "libsystem.dll before libvideo.dll": 1,
+      "gddnavi.exe before i30usb.dll": 7,
+      "gddnavi.exe before i30aa.exe": 5,
+      "gddnavi.exe before i30nav.dll": 6
+    }
+  },
+  "proposed": {
+    "pins": [
+      "450b82316893ea0cd2ab6b00ac60c5719d6345127359f03a920e37cbb846dfa2",
+      "bb3b04a0fcf3630052d0ab691001d46a833ba321e02c6274352b950d75e3ba16"
+    ],
+    "budget": {
+      "peak": 323401,
+      "margin": 4277
+    },
+    "gaps": {}
+  },
+  "early_delete_on_restore_still_required": true,
+  "unchanged_file_hashes": 18
+}

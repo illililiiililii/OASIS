@@ -1,5 +1,7 @@
 # 다음 작업
 
+- restore-applied 직후 check_oasis93_window restore, cold 후 check_oasis93_retention restore. RAM 재배열본을 실제 시험본으로 취급 금지. 후방 및 AA는 현재 고정본만 측정.
+
 - 순정 메뉴 적용 후 R15 설치본 후방·AA 복귀를 우선하고, USB 명령 수 및 마커 이후 쓰기 횟수는 실제 기록으로 판정한다.
 
 - R15 applied 수령 직후 check_oasis93_window로 양방향 위험 구간 산출. 총 명령 수와 마커 삭제 뒤 기록 종료를 구분할 것.

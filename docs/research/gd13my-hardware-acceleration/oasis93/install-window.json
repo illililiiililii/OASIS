@@ -1,0 +1,65 @@
+{
+  "phase": "install-applied",
+  "physical": false,
+  "release": false,
+  "trace": "6fc8986e6834b5c0584b646a324dafb6d1b13a0d659c5a0fcb48e391c6189006",
+  "commands": 5046,
+  "events": [
+    {
+      "after": 0,
+      "matching": [
+        "stock_av",
+        "stock_manager"
+      ]
+    },
+    {
+      "after": 13,
+      "matching": [
+        "stock_av"
+      ]
+    },
+    {
+      "after": 90,
+      "matching": [
+        "r15_manager",
+        "stock_av"
+      ]
+    },
+    {
+      "after": 92,
+      "matching": [
+        "r15_manager"
+      ]
+    },
+    {
+      "after": 137,
+      "matching": [
+        "r15_av",
+        "r15_manager"
+      ]
+    },
+    {
+      "after": 5024,
+      "matching": [
+        "r15_av",
+        "r15_manager",
+        "r15_side"
+      ]
+    }
+  ],
+  "removed_marker": 5025,
+  "manager_unmatched": [
+    [
+      13,
+      89
+    ]
+  ],
+  "r15_av_without_side": [
+    [
+      137,
+      5023
+    ]
+  ],
+  "bootable": null,
+  "independent_recovery_proven": false
+}
