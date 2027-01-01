@@ -46,3 +46,51 @@ def side93():
             sha256(image).hexdigest()!='3fe8c46c05861ee0ca81a2a36a5e7b4b2b751d5da56505f19752c90856b650be'):
         raise ValueError('R15 inventory mismatch')
     return profile
+
+
+def interruption(raw):
+    """Diagnose a completed Gate scan of a mixed volume, never authorize retry.
+
+    Do not export unrecognized filenames, hashes or log text. Only the exact
+    manager body is evidence of byte identity, never proof it still starts.
+    """
+    from gates47_results import inventory,compare_bytes,MANAGER,RB
+    if not __debug__:
+        raise RuntimeError('require checked local analysis')
+    report = compare_bytes(raw)
+    lines = raw.decode('ascii').splitlines()
+    if (report['status']!='OK' or report['credential_name_count']
+            or sum(s.startswith('install.a_') for s in lines)!=1
+            or any(s.startswith(('UNREAD ','FAIL ','END ','REG_LIMIT','CREDENTIAL_NAME'))
+                   for s in lines[:-1])):
+        raise ValueError('no complete APP scan')
+    start, = [i for i,s in enumerate(lines) if s.startswith('BEFORE_APP_SCAN ')]
+    end, = [i for i,s in enumerate(lines) if s.startswith('APP_SUMMARY ')]
+    actual = inventory(lines)
+    if end-start!=1+len(actual) or not all(s.startswith('APP ') for s in lines[start+1:end]):
+        raise ValueError('unbound APP data')
+    stock = baseline()['stock_app']
+    target = side93()
+    side = '/application/navi/oasisav.gcf'
+    added = target.keys()-stock.keys()
+    edits = {p for p in stock if stock[p]!=target[p]}
+    assert len(added)==7 and len(edits)==11 and side in added and MANAGER in edits
+
+    def state(p):
+        if p not in actual:
+            return 'absent'
+        if actual[p]==stock.get(p):
+            return 'stock'
+        return 'r15' if actual[p]==target[p] else 'unrecognized'
+
+    manager = state(MANAGER)
+    values = [state(p) for p in edits]
+    other = stock.keys()-edits
+    return dict(manager=manager, rb=state(RB), side=state(side),
+                stock_edits=values.count('stock'), r15_edits=values.count('r15'),
+                missing_edits=values.count('absent'), unknown_edits=values.count('unrecognized'),
+                retained_differences=sum(state(p)!='stock' for p in other),
+                additions=sum(state(p)=='r15' for p in added),
+                unknown_additions=sum(state(p)=='unrecognized' for p in added),
+                extra_count=len(actual.keys()-target.keys()), bootable=None, safe_to_retry=False,
+                activation='HOLD', manager_body_known=manager in ('stock','r15'))

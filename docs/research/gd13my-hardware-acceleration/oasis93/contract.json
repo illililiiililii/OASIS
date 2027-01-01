@@ -1,0 +1,95 @@
+{
+  "release": false,
+  "physical": false,
+  "logical_interruptions_only": true,
+  "enhanced": {
+    "archive": [
+      "bfff6b7b04dea3b126ac95b30218b33cf1679cbcd1fde1f8aa291de917cbe837",
+      "9ff0bed632c44dd3046c28630eda378ef79a9c42bfd51c531a9ded6a1d92edbe"
+    ],
+    "app": 126,
+    "changes": 18,
+    "contract": {
+      "rom": "061fc6f8451141395ffcfed0e110f238f62215d1ccb5f29a58ea83fbb1fac9c9",
+      "imports": {
+        "i30aa.exe": 46,
+        "i30nav.dll": 62,
+        "i30usb.dll": 54,
+        "i30ddraw.dll": 12,
+        "i30sf9.dll": 2,
+        "i30lc50.dll": 2
+      },
+      "checked": 178,
+      "sw_providers": [
+        "i30lc50.dll",
+        "i30sf9.dll"
+      ],
+      "identity_in_payload": false,
+      "field_eligible": false,
+      "physical_test": false
+    },
+    "stages": {
+      "install": {
+        "peak": 323427,
+        "margin": 4251
+      },
+      "restore": {
+        "peak": 323402,
+        "margin": 4276
+      },
+      "missing_release": {
+        "peak": 356900,
+        "margin": -29222
+      }
+    },
+    "driver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+    "source": "A011-R15",
+    "install_faults": {
+      "incomplete": 18,
+      "damaged": 126,
+      "marker_required": 1,
+      "wrong_hash": 126
+    },
+    "restore_faults": {
+      "incomplete": 18,
+      "damaged": 119,
+      "marker_required": 1,
+      "wrong_hash": 119
+    }
+  },
+  "base": {
+    "archive": [
+      "b9ae24a7f63a15e2fcbc2ab3e907df0f733e850b5f6f1b124e714ec824ef902b",
+      "efd9f33c381931835ec7a2ac27796461ae31818979e582fd28fa10fc2eb35dc1"
+    ],
+    "app": 125,
+    "changes": 12,
+    "contract": {
+      "rom": "061fc6f8451141395ffcfed0e110f238f62215d1ccb5f29a58ea83fbb1fac9c9",
+      "imports": {
+        "i30aa.exe": 46,
+        "i30nav.dll": 62,
+        "i30usb.dll": 54,
+        "i30ddraw.dll": 12,
+        "i30sf9.dll": 2,
+        "i30lc50.dll": 2
+      },
+      "checked": 178,
+      "sw_providers": [
+        "i30lc50.dll",
+        "i30sf9.dll"
+      ],
+      "identity_in_payload": false,
+      "field_eligible": false,
+      "physical_test": false
+    },
+    "stages": {
+      "install": {
+        "peak": 326406,
+        "margin": 1272
+      }
+    },
+    "driver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+    "source": "A011-R14"
+  }
+}

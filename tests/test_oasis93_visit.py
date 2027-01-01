@@ -40,6 +40,22 @@ class Return(unittest.TestCase):
         self.assertIsNone(current['rb_placement'])
         self.assertNotIn('verified',review(self.root)['inputs']['install-post'])
 
+    def test_lost_manager_and_unrecognized_data(self):
+        from gates47_results import MANAGER,RB
+        modified=side93()
+        del modified[MANAGER]
+        modified['/application/extraneous.user']=modified[RB]
+        self.phase('return-pre',modified)
+        target=self.read()
+        d=target['inputs']['return-pre']['interruption']
+        self.assertEqual(d['manager'],'absent')
+        self.assertFalse(d['manager_body_known'])
+        self.assertEqual(d['extra_count'],1)
+        self.assertIsNone(d['bootable'])
+        self.assertNotIn('extraneous',str(d))
+        self.assertFalse(d['safe_to_retry'])
+        self.assertIn('자동 재시도 금지',brief(target))
+
     def test_incomplete_return(self):
         stock=baseline()['stock_app']
         test=side93()
@@ -53,6 +69,9 @@ class Return(unittest.TestCase):
         for phase in PHASE:
             self.assertNotIn('verified',data['inputs'][phase])
             self.assertIn('incomplete_or_wrong_phase_inventory',data['inputs'][phase]['blockers'])
+        delta=data['inputs']['return-post']['interruption']
+        self.assertEqual((delta['manager'],delta['side'],delta['stock_edits']),('stock','r15',11))
+        self.assertEqual(delta['additions'],1)
         self.assertIsNone(data['restored_space_delta_bytes'])
         with self.assertRaises(ValueError):
             review(self.root,edition='auto')

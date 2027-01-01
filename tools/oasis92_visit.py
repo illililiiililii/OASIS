@@ -135,6 +135,12 @@ def snapshot(folder, phase, *, edition=EDITION):
     item, raw = inventory_snapshot(folder, phase, edition=edition)
     if raw is not None:
         item['registry_hints'] = hardware(raw)
+        if edition=='a011-r15-enhanced' and 'verified' not in item:
+            from oasis92_inventory import interruption
+            try:
+                item['interruption'] = interruption(raw)
+            except ERRORS:
+                item['blockers'].append('cannot_establish_interrupted_state')
     return item, raw
 
 
@@ -254,6 +260,10 @@ def brief(data):
         verified = current.get('verified', {}).get('files')
         label = f'APP {verified}개 대조' if verified else '파일 확인 불가'
         rows.append(f'{title}   {label}')
+        if 'interruption' in current:
+            h = current['interruption']
+            rows.append(f"  관리자 본문 {h['manager']} · RBMedia {h['rb']} · 별도 리소스 {h['side']}"
+                        f" · 추가 파일 {h['additions']}/7 · 자동 재시도 금지")
     delta = data.get('restored_space_delta_bytes')
     if delta is not None:
         rows.append(f"복원 후 DiskA 여유 변화 {delta['free']:+,} 바이트 · 배치 별도 확인")
