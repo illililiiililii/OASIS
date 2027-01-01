@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R15 설치본의 AA 모의 후방·미디어 전환은 실폰 경로와 구분. 사용자 창과 인증 폴더 보존.
+
 - restore-applied 직후 check_oasis93_window restore, cold 후 check_oasis93_retention restore. RAM 재배열본을 실제 시험본으로 취급 금지. 후방 및 AA는 현재 고정본만 측정.
 
 - 순정 메뉴 적용 후 R15 설치본 후방·AA 복귀를 우선하고, USB 명령 수 및 마커 이후 쓰기 횟수는 실제 기록으로 판정한다.

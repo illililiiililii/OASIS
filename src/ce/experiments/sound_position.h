@@ -40,9 +40,22 @@ static inline PositionDecision position_step(PositionWatches *w,Audio54 *audio,
             cal.session && report.session==cal.session;
     int media=report.source==POSITION_MEDIA && !report.session;
     SleepPosition none={0},speech;
+    /* Hang-up does not release the HFP position. Until the call read-back
+     * completes, a coincident media report cannot authorize a restore.
+     * Still process explicit edits and invalidate a changed position. */
+    int held=w->call.phase!=CALL_EMPTY;
+    int edit=report.user_edit && !hfp;
+    SleepWatch *watch=&w->media.watch;
+    if (held && media && watch->phase && report.axes.valid==1 &&
+        report.axes.owner==in.owner && report.axes.stamp==now &&
+        now!=watch->stamp && now-watch->stamp<0x80000000U) {
+        /* Fence a repeated read in the same clock tick after call release. */
+        watch->stamp=now;
+        if (!sleep_expected(watch,report.axes)) edit=1;
+    }
     /* sleep_step evaluates plan54 exactly once for this AV event. */
-    d.media=sleep_step(&w->media,audio,in,change,media ? report.axes : none,
-                       report.user_edit && !hfp,front,reduction,now,
+    d.media=sleep_step(&w->media,audio,in,change,media && !held ? report.axes : none,
+                       edit,front,reduction,now,
                        &d.plan,&d.music_gain,&d.pair);
     d.call=call_after_plan(&w->call,audio,in,known,cal,hfp ? report.axes : none,
                            now,started,report.user_edit && !media,&d.plan,&speech);

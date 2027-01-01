@@ -51,11 +51,31 @@ int exercise(void)
     if(d.pair.valid || w.call.phase!=CALL_OBSERVED)return 9;
     STEP(POSITION_UNKNOWN,0,front,0,SLEEP_NO_TOUCH,0);
     if(d.pair.valid || w.media.watch.phase!=SLEEP_OBSERVED)return 10;
+    /* A fresh media read can arrive between hang-up and the HFP return.
+     * It must not complete an OFF while the return path still has a lease. */
+    STEP(POSITION_MEDIA,0,front,0,SLEEP_NO_TOUCH,0);
+    if(d.pair.valid || !w.media.restore_pending || w.call.phase!=CALL_OBSERVED)return 19;
     STEP(POSITION_HFP,91,target,0,SLEEP_NO_TOUCH,0);
     if(d.call!=CALL_RESTORE || !d.pair.valid || d.pair.fader!=base.fader ||
        d.pair.balance!=base.balance || !w.media.restore_pending)return 11;
+    STEP(POSITION_MEDIA,0,front,0,SLEEP_NO_TOUCH,0);
+    if(d.pair.valid || !w.media.restore_pending || w.call.phase!=CALL_WAIT_RESTORE)return 20;
+    PositionWatches held=w;
+    Audio54 pending=a;
+    STEP(POSITION_MEDIA,0,old,0,SLEEP_NO_TOUCH,0);
+    if(d.pair.valid || w.media.watch.phase || w.media.restore_pending)return 21;
+    w=held; a=pending;
+    STEP(POSITION_MEDIA,0,front,1,SLEEP_NO_TOUCH,0);
+    if(d.pair.valid || w.media.watch.phase || w.media.restore_pending)return 22;
+    w=held; a=pending;
+    STEP(POSITION_MEDIA,0,front,0,SLEEP_NO_TOUCH,0);
+    if(d.pair.valid || !w.media.restore_pending)return 23;
+    --t;
     STEP(POSITION_HFP,91,base,0,SLEEP_NO_TOUCH,0);
     if(d.call!=CALL_RESTORED || d.pair.valid || w.call.phase || !w.media.restore_pending)return 12;
+    --t;
+    STEP(POSITION_MEDIA,0,front,0,SLEEP_NO_TOUCH,0);
+    if(d.pair.valid || !w.media.restore_pending)return 24;
     STEP(POSITION_HFP,91,front,0,SLEEP_NO_TOUCH,0);
     if(d.pair.valid || !w.media.restore_pending)return 13;
     STEP(POSITION_MEDIA,91,front,0,SLEEP_NO_TOUCH,0);
@@ -74,5 +94,24 @@ int exercise(void)
     w=saved; a=baseline; in.owner++;
     STEP(POSITION_MEDIA,0,front,0,SLEEP_NO_TOUCH,0);
     if(w.media.watch.phase || d.pair.valid)return 18;
+    /* Restart only the volatile model and retain the emulated user hive.
+     * No press, owner or saved axes may cross this boundary. */
+    if(change()!=SLEEP_ENABLE || !settings55.sleep_preview || writes!=1)return 25;
+    w=(PositionWatches){0}; a=(Audio54){0}; settings55=(Settings55){0};
+    settings55.routing61=read_route61();
+    if(settings55.routing61!=16 || settings55.sleep_preview)return 26;
+    in.owner=old.owner;
+    STEP(POSITION_MEDIA,0,front,0,SLEEP_NO_TOUCH,0);
+    if(d.pair.valid || a.state.sleep || !a.state.privacy_intent)return 27;
+    in.call=1;
+    STEP(POSITION_HFP,91,base,0,SLEEP_NO_TOUCH,1);
+    if(d.call!=CALL_PREVIEW || d.pair.balance!=target.balance)return 28;
+    STEP(POSITION_HFP,91,target,0,SLEEP_NO_TOUCH,0);
+    if(w.call.phase!=CALL_OBSERVED || d.pair.valid)return 29;
+    if(!choose61(2) || read_route61() || writes!=2)return 30;
+    STEP(POSITION_HFP,91,target,0,SLEEP_NO_TOUCH,0);
+    if(d.call!=CALL_RESTORE || !d.pair.valid || d.pair.balance!=base.balance)return 31;
+    STEP(POSITION_HFP,91,base,0,SLEEP_NO_TOUCH,0);
+    if(d.call!=CALL_RESTORED || d.pair.valid || w.call.phase)return 32;
     return 0;
 }

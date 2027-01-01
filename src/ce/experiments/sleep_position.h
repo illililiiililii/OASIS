@@ -28,6 +28,13 @@ static inline void sleep_forget(SleepWatch *s)
     *s=(SleepWatch){0};
 }
 
+static inline int sleep_expected(const SleepWatch *s,SleepPosition current)
+{
+    return current.amp==s->original.amp && current.balance==s->original.balance &&
+           (current.fader==s->requested ||
+            (s->phase==SLEEP_WAIT_ORIGINAL && current.fader==s->original.fader));
+}
+
 static inline int sleep_safe(const Audio54 *a,O53Input in)
 {
     return a->epoch && a->epoch==in.owner && a->state.owner==in.owner &&
@@ -67,14 +74,11 @@ static inline int sleep_observe(SleepWatch *s,const Audio54 *a,O53Input in,
     if (current.valid!=1 || current.owner!=in.owner || !age || age>=0x80000000U)
         return SLEEP_IGNORE;
     s->stamp=current.stamp;
-    if (current.amp==s->original.amp && current.balance==s->original.balance) {
+    if (sleep_expected(s,current)) {
         /* A temporary route may happen to report the requested position.
          * Consume its stamp so a redraw cannot confirm it after return.
          * Unexpected edits still invalidate the saved position below. */
-        if ((in.call || in.warning || in.reverse) &&
-            (current.fader==s->requested ||
-             (s->phase==SLEEP_WAIT_ORIGINAL && current.fader==s->original.fader)))
-            return SLEEP_IGNORE;
+        if (in.call || in.warning || in.reverse) return SLEEP_IGNORE;
         if (current.fader==s->requested) {
             if (s->phase==SLEEP_WAIT_POSITION) s->phase=SLEEP_OBSERVED;
             return SLEEP_MATCH;
