@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R15 개선형 지도→후방 비교 진행 중. 2243 가상 AA 화면은 astra62/mtls89renderFooter174x2243/nav-before.png와 nav-back.png. 실폰 TMAP 화면으로 분류 금지.
+
 - 복원 후 MatchedA011R15EnhancedUndo26 실행 중. 기존 폴더 덮어쓰기·중복 시험 금지. 다음은 AA 후방 2243 및 개선형 후방. 실제 설치 HOLD.
 
 - 실제 복원 뒤 할당량과 권한 재확인. R15 01·03은 다른 버전과 혼합 금지.
