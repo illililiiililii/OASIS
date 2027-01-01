@@ -1,0 +1,77 @@
+[
+  {
+    "tag": "2225",
+    "pins": [
+      "029d91a1c6da5f7b9ecfe21b6dff29288f943c84d74410163979b7b40590e5a8",
+      "67cf33e62c9baa8e2004b06434992129a32c77c12f7a11c0f9d20f6c0a0ad9ed"
+    ],
+    "matched": {
+      "delay": null,
+      "resets": [
+        {
+          "id": 2,
+          "ticks_after_dma": 91,
+          "pending": 0,
+          "nonzero": 0,
+          "dma_nonzero": false
+        },
+        {
+          "id": 36,
+          "ticks_after_dma": 4,
+          "pending": 0,
+          "nonzero": 0,
+          "dma_nonzero": false
+        },
+        {
+          "id": 67,
+          "ticks_after_dma": 4,
+          "pending": 0,
+          "nonzero": 0,
+          "dma_nonzero": false
+        }
+      ]
+    },
+    "full_bytes": 588620,
+    "captured_bytes": 588620,
+    "discarded": 0,
+    "full_hash": "f16be8e493081556476bceb2f3dbff29146eec2255f76c3820e11a12e36b5f48",
+    "session": true,
+    "acks": 42,
+    "physical": false,
+    "release": false
+  },
+  {
+    "tag": "2235",
+    "pins": [
+      "b7cd4c4abe9111c7681f79f994f6cb3c45ceb50760dc979863e21c00aa56186d",
+      "b3acb39bd64f4da7e20555e7bc396b7ac629913f7387d8db1dceda6cfa4f299d"
+    ],
+    "matched": {
+      "delay": 64,
+      "resets": [
+        {
+          "id": 2,
+          "ticks_after_dma": 123,
+          "pending": 0,
+          "nonzero": 0,
+          "dma_nonzero": false
+        },
+        {
+          "id": 64,
+          "ticks_after_dma": 4,
+          "pending": 9056,
+          "nonzero": 0,
+          "dma_nonzero": false
+        }
+      ]
+    },
+    "full_bytes": 570508,
+    "captured_bytes": 561452,
+    "discarded": 9056,
+    "full_hash": "adf056e7d372c8cdc8ec6db4ad36a3338c16f25a40fa43f91b669ccc9430ce76",
+    "session": true,
+    "acks": 42,
+    "physical": false,
+    "release": false
+  }
+]

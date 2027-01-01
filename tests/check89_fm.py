@@ -51,6 +51,8 @@ class FM(Touch46):
         radio.receive=observe
 
     def launch_ready(self,pic):
+        # A pending LCD publication must not replace the first failure or restart AA.
+        if self.stop_reason:return False
         now=self.clock_ticks()
         if not hasattr(self,'first_home_tick'):self.first_home_tick=now
         state=[self.micom.radio.status_reports,
@@ -59,6 +61,7 @@ class FM(Touch46):
             self.snapshots.append([now,*state])
         if now-self.first_home_tick>10*v.GUEST_TICKS_PER_SECOND:
             self.stop_reason='absent-initial-station'
+            print('initial station timeout',self.snapshots,self.tuner_events,flush=True)
             self.report_key('absent-initial-station')
             self.closing.set()
             return False

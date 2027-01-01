@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 정상 메뉴 복원 준비 9c6d9430 완료. 개선형 restore-applied PID 29652. 성공 후 restore-cold 및 119파일 재검산, 26M 복원본과 2차 설치로 진행.
+
 - 2237은 FM 수신 후 CE 1353ms·UTC 5000ms 거부. 2238은 자동 시험 동시 실행을 피한 기존 0x00f 조건으로 시간·TLS 변경 없이 비교. 복원·재설치 및 26M 후방 검산 계속.
 
 - check_a011_r14_receipts cycle1 restore 및 cycle2 restore의 검산 JSON을 각각 a011-r14-c1-restore.json, a011-r14-c2-restore.json으로 저장 후 MatchedA011R14EnhancedUndoRepeat26 판정.

@@ -1,0 +1,316 @@
+{
+  "trial": "2238",
+  "session": "d944733202811874dbba98c73fb9a7b03ae9e0b2f09e332614569b5333b1454a",
+  "report": {
+    "reference": "137-2",
+    "trial": "2238",
+    "legacy_body_match": false,
+    "opaque_body": "051f36020f51563a7730af89ab33600d76fee0d61c74c999e0fc65a0ffe51191",
+    "changed_pixels": 48,
+    "underlay_visible": 0,
+    "events": [
+      {
+        "tick": 17824031,
+        "name": "home",
+        "video": 0,
+        "parks": 0,
+        "returns": 0,
+        "focus": [],
+        "image": "3eb7c28f5268ee10ed39cd94e6cf57691941b63f7465d985d0790b98bfb43cd4"
+      },
+      {
+        "tick": 18504301,
+        "name": "before",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1
+        ],
+        "image": "54fcb0643370dcda256da823660037967000030c0d4249105cdfc9f2fb48412c"
+      },
+      {
+        "tick": 18513965,
+        "name": "map",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "504418dda5d905212ed91b11347b157f7342278b82748b3d7ac5e876f4b3ab4e"
+      },
+      {
+        "tick": 18529132,
+        "name": "map-home",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "504418dda5d905212ed91b11347b157f7342278b82748b3d7ac5e876f4b3ab4e"
+      },
+      {
+        "tick": 18552084,
+        "name": "home-fm",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "b37582065ef2ceb27dad90393bc743cc8d831915d9e7222288a0b5da5f15d429"
+      },
+      {
+        "tick": 18567586,
+        "name": "opened",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "639253bde8dedd9c6dfc6a2ed682434091a97de86325d6866b24746ba1a33d02"
+      },
+      {
+        "tick": 18600940,
+        "name": "fm",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "876c48af758001aaec2bd19dd8631f4e6808414faaaed619f00e999960afa13a"
+      },
+      {
+        "tick": 18654897,
+        "name": "dmb",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "0483f262b8a1e21d70929701b07832ce3e89d3011f27571e2db320bf2f7b1f4a"
+      },
+      {
+        "tick": 18695969,
+        "name": "fm-one",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "fcaa9dc99742c970f6a32c803ea377ab5d9f579ede025fbdd26c620ee91bc177"
+      },
+      {
+        "tick": 18698251,
+        "name": "fm-nav",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "fcaa9dc99742c970f6a32c803ea377ab5d9f579ede025fbdd26c620ee91bc177"
+      },
+      {
+        "tick": 18717377,
+        "name": "fm-map-home",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "504418dda5d905212ed91b11347b157f7342278b82748b3d7ac5e876f4b3ab4e"
+      },
+      {
+        "tick": 18743014,
+        "name": "home-aa",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "b37582065ef2ceb27dad90393bc743cc8d831915d9e7222288a0b5da5f15d429"
+      },
+      {
+        "tick": 18770328,
+        "name": "granted",
+        "video": 30,
+        "parks": 1,
+        "returns": 1,
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "image": "6d642b714d263e0e3afbe84c88d239d9dc46bac9449e56d4dbee5c88a3f37fc1"
+      },
+      {
+        "tick": 18889392,
+        "name": "back",
+        "video": 42,
+        "parks": 1,
+        "returns": 1,
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "image": "dee6146fe0d77f8aa2941f52de4cf0c9ea8c14de3a8c916f704bcce645e499ff"
+      }
+    ],
+    "records": [
+      {
+        "name": "opened",
+        "body": "e5435e66e4bd426936e1ac3f3725054874160536d054b89820cd200648190469",
+        "first": 18567586,
+        "tick": 18567586,
+        "selected": false,
+        "locks": [
+          0,
+          7
+        ],
+        "first_ms": 473.083
+      },
+      {
+        "name": "fm",
+        "body": "e5435e66e4bd426936e1ac3f3725054874160536d054b89820cd200648190469",
+        "first": 18568123,
+        "tick": 18600940,
+        "selected": true,
+        "locks": [
+          0,
+          9
+        ],
+        "first_ms": 16.388
+      },
+      {
+        "name": "dmb",
+        "body": "051f36020f51563a7730af89ab33600d76fee0d61c74c999e0fc65a0ffe51191",
+        "first": 18620336,
+        "tick": 18654897,
+        "selected": false,
+        "locks": [
+          0,
+          9
+        ],
+        "first_ms": 591.919
+      },
+      {
+        "name": "fm-one",
+        "body": "e5435e66e4bd426936e1ac3f3725054874160536d054b89820cd200648190469",
+        "first": 18662615,
+        "tick": 18695969,
+        "selected": true,
+        "locks": [
+          0,
+          9
+        ],
+        "first_ms": 235.535
+      }
+    ],
+    "same_session": true,
+    "video_ack": 42,
+    "guide": 12,
+    "rf_signal": false,
+    "phone": false,
+    "installed": {
+      "trial": "59d5ba5852b56398e5616c8cf0e95d4da8d3dd4a58a6e6ee56d8780a77c9d55f",
+      "physical": false,
+      "version": "A011-R14",
+      "profile": "enhanced",
+      "cold": "cad232c27377aa6da7a76516544d7abb5e90b1e2e9f202314e43c7e91ad64dd6",
+      "receiver": "temporary laboratory",
+      "unchanged": 124,
+      "driver_clusters": 498,
+      "media_extents": 5,
+      "media": "10e26e34c6aa86e7fc7040f3d7ec6a39b267e7c9a1a8865b300873bbcedbbfab",
+      "aac": "d4f1b7dd2a3da3f1e7dcb0ccc51f31702c356ea75e6ea1fa4785978a17754483",
+      "ui": "a89b543d6bd077a197dfa5cb1d70494de752076f1950e40b960b516ff93bb058"
+    },
+    "exact_565": 42
+  },
+  "dma_bytes": 549120,
+  "pcm_bytes": 597676,
+  "pcm": "0db69e09265e0997017d497b7028f853286b278fa60627d4a1ebb6bf3ea8adb0",
+  "resets": [
+    {
+      "id": 2,
+      "ticks_after_dma": 101,
+      "pending": 0,
+      "nonzero": 0,
+      "dma_nonzero": false
+    },
+    {
+      "id": 67,
+      "ticks_after_dma": 4,
+      "pending": 0,
+      "nonzero": 0,
+      "dma_nonzero": false
+    }
+  ],
+  "physical": false,
+  "phone": false,
+  "release": false,
+  "previous_timeout": {
+    "trial": "2236",
+    "screen": "e46996c95a299c98c51a7601198284b9d41fd192184472b6b1650e24443ef6d5",
+    "radio_received": false,
+    "passed": false
+  },
+  "previous_clock": {
+    "trial": "2237",
+    "passed": false,
+    "pin": "9a66e7524af6c17b801ed8ca99caad184e052fa886cd2f1eb89f4af60b9c26ed",
+    "clock": {
+      "tick_hz": 32768,
+      "samples": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          44335,
+          4317689400,
+          5000,
+          119505000
+        ]
+      ],
+      "elapsed_utc_ms": [
+        [
+          1353,
+          5000
+        ]
+      ],
+      "terminal_time_error": true,
+      "discovery": false,
+      "idle_in": null
+    }
+  },
+  "clock": {
+    "ticks": 44333,
+    "wall_ns": 1758958500,
+    "driver_ms": 1353,
+    "utc_ms": 2000,
+    "delta_ms": 647
+  }
+}

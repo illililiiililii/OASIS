@@ -19,9 +19,13 @@ def idle_receipt():
     return IDLE_R8
 
 
-def audit(version=R4,*,idle=False):
+def audit(version=R4,*,idle=False,retired=False):
     if idle and version!=R8:raise ValueError('idle trial is for R8 only')
     TUNER=idle_receipt() if idle else TRIALS[version][2]
+    if retired:
+        from check_a011_controls import R14,TUNER_CAPTURE_R14
+        if idle or version!=R14:raise ValueError('R14 media trial only')
+        TUNER=TUNER_CAPTURE_R14
     if TUNER is None:raise ValueError('menu-only trial')
     from check194_route import frames
     folder=ROOT/(TAG+TUNER)
