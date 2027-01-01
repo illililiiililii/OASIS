@@ -56,6 +56,28 @@ class Return(unittest.TestCase):
         self.assertFalse(d['safe_to_retry'])
         self.assertIn('자동 재시도 금지',brief(target))
 
+    def test_capacity_seventh_deletion_and_same_total(self):
+        from oasis92_visit import r15_space
+        def sample(n):
+            return dict(verified={'files':126},gate={'volumes':{'DiskA':dict(
+                block=512,total=262144000,available=n,free=n)}})
+        need=(65536+356900-319746)*512
+        stages={'return-pre':sample(need)}
+        self.assertFalse(r15_space(stages)['issues'])
+        stages['return-pre']=sample(need-512)
+        stages['return-post']=sample(need-512-(322419-319746)*512)
+        risk=r15_space(stages)
+        self.assertEqual(risk['issues'],['return-pre:r15_side_release_space_risk'])
+        self.assertEqual(risk['steps']['return-pre']['side_not_released_bytes'],-512)
+        self.assertGreater(risk['steps']['return-pre']['after_floor_bytes'],0)
+        self.assertIsNone(risk['release_confirmed'])
+        stages['return-post']=sample(need-512)
+        self.assertIn('return:r15_space_delta_review',r15_space(stages)['issues'])
+        for v in (need+1,-512,True):
+            stages['return-pre']=sample(v)
+            self.assertNotIn('return-pre',r15_space(stages)['steps'])
+        self.assertFalse(r15_space({})['safe_to_retry'])
+
     def test_incomplete_return(self):
         stock=baseline()['stock_app']
         test=side93()

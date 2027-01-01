@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 실제 복원 뒤 할당량과 권한 재확인. R15 01·03은 다른 버전과 혼합 금지.
+
 - R15 설치본의 AA 모의 후방·미디어 전환은 실폰 경로와 구분. 사용자 창과 인증 폴더 보존.
 
 - restore-applied 직후 check_oasis93_window restore, cold 후 check_oasis93_retention restore. RAM 재배열본을 실제 시험본으로 취급 금지. 후방 및 AA는 현재 고정본만 측정.

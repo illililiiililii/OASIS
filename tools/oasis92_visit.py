@@ -162,6 +162,57 @@ def hardware(raw):
                 exact_soc_confirmed=False, measured_clock=False)
 
 
+def r15_space(data):
+    """Negative screening only, not a physical allocation or deletion guarantee.
+
+    The virtual menu cycle allocated 322419 -> 319746 clusters. See the two
+    conservative restore peaks in oasis93/contract.json. One extra directory
+    cluster or an unrecognized geometry must remain visible to the operator.
+    """
+    out = {'release_confirmed': None, 'physical_layout_known': False,
+           'safe_to_retry': False, 'issues': [], 'steps': {}}
+    free = {}
+    for phase in PHASE:
+        item = data.get(phase, {})
+        if not item.get('verified'):
+            continue
+        block = item['gate']['volumes']['DiskA']
+        if (block.get('block') != 512 or block.get('total') != 262144000
+                or not all(type(block.get(k)) is int and block[k] % 512 == 0 for k in ('free','available'))
+                or not 0 <= block['available'] <= block['free'] <= block['total']):
+            out['issues'].append(phase+':unknown_r15_geometry')
+            continue
+        free[phase] = block['free']
+        if phase not in ('install-pre','return-pre'):
+            continue
+        install = phase == 'install-pre'
+        occupied = 322419 if install else 319746
+        peak = 323427 if install else 323402
+        usable = min(block['available'], block['free'])
+        step = out['steps'][phase] = {
+            'available': usable, 'floor_bytes': 65536*512,
+            'model_delta_bytes': (peak-occupied)*512,
+            'after_floor_bytes': usable-(65536+peak-occupied)*512,
+        }
+        if step['after_floor_bytes'] < 0:
+            out['issues'].append(phase+':below_r15_model_reserve')
+        if not install:
+            # Model just the seventh missing deletion. Other failures could
+            # cost more. Even a positive value never permits a retry.
+            step['side_not_released_bytes'] = usable-(65536+356900-occupied)*512
+            if step['side_not_released_bytes'] < 0:
+                out['issues'].append(phase+':r15_side_release_space_risk')
+    expected = (322419-319746)*512
+    for prefix, change in (('install',expected), ('return',-expected)):
+        pre,post = prefix+'-pre',prefix+'-post'
+        if pre in free and post in free:
+            actual = free[post]-free[pre]
+            out['steps'][pre].update(free_change=actual,model_change=change)
+            if actual != change:
+                out['issues'].append(prefix+':r15_space_delta_review')
+    return out
+
+
 def restored_space(data):
     stages = ('install-pre', 'return-post')
     if not all('verified' in data.get(k, {}) for k in stages):
@@ -212,6 +263,9 @@ def review(folder, *, edition=EDITION):
             issues.extend(phase + ':' + flag for flag in observations(root/'sheets'/(phase+'.json'), phase))
         except ERRORS:
             issues.append(phase + ':worksheet_unconfirmed')
+    if edition == 'a011-r15-enhanced':
+        out['r15_space'] = r15_space(data)
+        issues.extend(out['r15_space']['issues'])
     out['restored_space_delta_bytes'] = restored_space(data)
     if any((out['restored_space_delta_bytes'] or {}).values()):
         issues.append('restored_space_changed')
@@ -264,6 +318,13 @@ def brief(data):
             h = current['interruption']
             rows.append(f"  관리자 본문 {h['manager']} · RBMedia {h['rb']} · 별도 리소스 {h['side']}"
                         f" · 추가 파일 {h['additions']}/7 · 자동 재시도 금지")
+    for phase,step in data.get('r15_space',{}).get('steps',{}).items():
+        label = '설치' if phase=='install-pre' else '복원'
+        rows.append(f"{label} 공간 모형 · 32MiB 보존 후 {step['after_floor_bytes']:+,} 바이트")
+        if 'side_not_released_bytes' in step:
+            rows.append(f"  7번째 파일 선삭제 실패 시 {step['side_not_released_bytes']:+,} 바이트 · 삭제 여부 미확인")
+        if 'free_change' in step:
+            rows.append(f"  여유 변화 {step['free_change']:+,} · 가상 기준 {step['model_change']:+,} 바이트")
     delta = data.get('restored_space_delta_bytes')
     if delta is not None:
         rows.append(f"복원 후 DiskA 여유 변화 {delta['free']:+,} 바이트 · 배치 별도 확인")
