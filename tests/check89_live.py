@@ -17,7 +17,7 @@ from unicorn.arm_const import UC_ARM_REG_LR
 
 
 A011_SCENARIOS=(('R1','a011-'),)+tuple((f'R{i}',f'a011r{i}-') for i in range(2,15))
-A011_PREFIXES=tuple(prefix for _,prefix in A011_SCENARIOS)
+A011_PREFIXES=tuple(prefix for _,prefix in A011_SCENARIOS)+('a011r15-',)
 A011_ENHANCED=frozenset(prefix+'enhanced' for prefix in A011_PREFIXES)|{'a011r14-enhanced-reinstall'}
 
 
@@ -243,8 +243,19 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             rb=runs(describe(fs,compact=profile=='slim89')[0])
             if panel in ('gc','path'):
                 from oasis88_package import TARGET
-                name,=[p for p in fs.walk.files() if p.casefold()==TARGET]
+                active=TARGET
+                if profile=='a011r15-enhanced':
+                    from check_oasis93_side import SIDE,MEDIA
+                    assert rb==[(14812,152767)] and app[SIDE].hex()==MEDIA
+                    active=SIDE
+                name,=[p for p in fs.walk.files() if p.casefold()==active]
                 watched=fs.readbytes(name)
+                if active!=TARGET:
+                    assert sha256(watched).hexdigest()==MEDIA and len(watched)==17150657
+                    chain93=list(fs.fs.get_cluster_chain(fs._get_dir_entry(name).get_cluster()))
+                    assert len(chain93)==len(set(chain93))==33498
+                    assert not any(14812<=c<14812+152767 for c in chain93)
+                    rb=runs(chain93)
         before=config(image,parts,sectors)
         assert sha256(before).hexdigest()==PREF and before[1631]==18 and len(before)==8118
         image.seek(0)

@@ -131,8 +131,8 @@ def performance(raw):
     return out
 
 
-def snapshot(folder, phase):
-    item, raw = inventory_snapshot(folder, phase, edition=EDITION)
+def snapshot(folder, phase, *, edition=EDITION):
+    item, raw = inventory_snapshot(folder, phase, edition=edition)
     if raw is not None:
         item['registry_hints'] = hardware(raw)
     return item, raw
@@ -169,19 +169,21 @@ def restored_space(data):
     return {f: b[f]-a[f] for f in ('available','free')}
 
 
-def review(folder):
+def review(folder, *, edition=EDITION):
+    if edition not in (EDITION, 'a011-r15-enhanced'):
+        raise ValueError('choose a fixed build')
     if not __debug__:
         raise RuntimeError('assertions required')
     root = _local(folder)
     names = {p.name for p in root.iterdir()}
-    out = dict(edition=EDITION, installation='HOLD', physical_origin='unverified',
+    out = dict(edition=edition, installation='HOLD', physical_origin='unverified',
                soc=None, cpu_mhz=None, dsp=None, rb_placement=None, usb_mbps=None,
                inputs={}, issues=[], benchmark_kit_attested=False)
     issues, data = out['issues'], out['inputs']
     snapshots = {}
 
     def capture(phase):
-        item, raw = snapshot(root / phase, phase)
+        item, raw = snapshot(root / phase, phase, edition=edition)
         snapshots[phase] = item, raw
         return item
 
@@ -244,7 +246,8 @@ def review(folder):
 
 
 def brief(data):
-    rows = ['A011-R14 · 실기 설치 보류 · 로그 출처와 독립 복구 수단 별도 확인']
+    version = 'R15' if data['edition']=='a011-r15-enhanced' else 'R14'
+    rows = [f'A011-{version} · 실기 설치 보류 · 로그 출처와 독립 복구 수단 별도 확인']
     signals = data['inputs']
     for phase, title in zip(PHASE, ('G1 순정', 'G2 설치 후', 'G3 복원 전', 'G4 복원 후')):
         current = signals.get(phase, {})
@@ -275,9 +278,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('--brief', action='store_true')
+    parser.add_argument('--r15', action='store_true', help='expect the R15 side-resource PC trial')
     args = parser.parse_args()
     try:
-        data = review(args.folder)
+        data = review(args.folder, edition='a011-r15-enhanced' if args.r15 else EDITION)
     except ERRORS:
         print('HOLD - invalid or incomplete local evidence')
         return 1

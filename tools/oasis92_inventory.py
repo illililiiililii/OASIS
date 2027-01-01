@@ -24,3 +24,25 @@ def enhanced():
             sha256(image).hexdigest() != INSTALLED):
         raise ValueError('R14 installed inventory mismatch')
     return profile
+
+
+def side93():
+    """R15 AV side resource. The stock RB hash alone cannot identify a rollback."""
+    stock = baseline()['stock_app']
+    profile = enhanced()
+    rb = '/application/av/rbmedia_lit.gcf'
+    side = '/application/navi/oasisav.gcf'
+    if side in profile or profile[rb] == stock[rb]:
+        raise ValueError('unexpected R14 layout')
+    profile[rb] = stock[rb]
+    for name, size, pin in (
+        (side, 17150657, '8d91bfeea3ca4787756926b348cfcfe7528efbb194b483b3740873a067a2bf6c'),
+        ('/application/av/gddmedia.exe', 635904, 'b4cc1a8fc9c591b01e991be7e1a46009061ab08d2da90e8ef36f597cffcc647e'),
+        ('/application/navi/nfdnavigui_lit.gcf', 28139349, 'b387fe745259089adbce5580c93104cd87c5a8c26f24f0ee1d58c74c31dd8d01')
+    ):
+        profile[name] = dict(bytes=size, sha256=pin)
+    image = json.dumps({k:v['sha256'] for k,v in profile.items()}, sort_keys=True, indent=2).encode()
+    if (len(profile)!=126 or sum(profile[k]==v for k,v in stock.items())!=108 or
+            sha256(image).hexdigest()!='3fe8c46c05861ee0ca81a2a36a5e7b4b2b751d5da56505f19752c90856b650be'):
+        raise ValueError('R15 inventory mismatch')
+    return profile

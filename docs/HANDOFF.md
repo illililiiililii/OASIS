@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 93 R15 후방 검증 경로와 현장 분석기 추가. 85109 시험 종료 또는 현재 단계 확인 후 진행. `check96_rear MatchedA011R15EnhancedUndo26` 및 `MatchedA011R15Enhanced26`, `check_a011_aa_rear --run-r15`는 해당 정상 메뉴 콜드 영수증 필수. 후방 실측이나 실폰 성공으로 간주하지 않는다.
+
 - OASIS 93 · 2027-01-02 01:11~04:11 KST. A011-R15 개선형/복원11 PC-HOLD 각각 44파일 대조. `tests/check_oasis93_cycle.py`가 astra88/A011-R15-enhanced-cycle1에서 정상 메뉴 시험 중. 중복 기동 금지. R14 보관본·인증 환경 보존, USB·실차·물리 DSP HOLD.
 
 - OASIS 92 · [PC 현장 보관 종합보고](research/gd13my-hardware-acceleration/oasis92/REPORT.md). 75건과 독립 재독, 별도 수집기·후방 비교·검산 완료. PC-HOLD, 실기 미승인. 다음 현장 자료는 보관 폴더 밖에 분리한다.

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from check111_controls import Controls,TAGS,ROOT
 from check89_guest import Guest,main,v
 from check89_navikey import marker
-from check_a011_controls import REAR_R13,R13,REAR_R14,R14,receipts,summary
+from check_a011_controls import REAR_R13,R13,REAR_R14,R14,REAR_R15,R15,receipts,summary
 from oasis74_camera import state
 from oasis75_camera import FirstField,acquisition,STOCK_KEY_PIXELS,STOCK_PRIMARY
 
@@ -127,9 +127,15 @@ class InstalledR14(Rear):
     recording=TAGS[64]+REAR_R14
 
 
-def audit(*,integrated=False):
+class InstalledR15(Rear):
+    recording=TAGS[64]+REAR_R15
+
+
+def audit(*,integrated=False,side93=False):
     from check194_route import frames
-    rev,number=(R14,REAR_R14) if integrated else (R13,REAR_R13)
+    if side93 and not integrated:
+        raise ValueError('R15 requires the full audio and timing audit')
+    rev,number=(R15,REAR_R15) if side93 else (R14,REAR_R14) if integrated else (R13,REAR_R13)
     root=ROOT/(TAGS[64]+number)
     assert root.resolve(strict=True)==root
     raw=(root/'aa-rear.jsonl').read_bytes()
@@ -179,6 +185,14 @@ def audit(*,integrated=False):
 
 
 def run(args):
+    if __debug__ and args in (['--audit-r15'],['--run-r15']):
+        if args==['--run-r15']:
+            if (ROOT/InstalledR15.recording).exists():raise ValueError('preserve R15 trial')
+            receipts(R15)
+            main(InstalledR15.recording,'retire','stages',guest=InstalledR15,home=True,renderer=64,
+                 route170=True,worker194=True,menu_a011=True)
+        print(json.dumps(audit(integrated=True,side93=True),indent=2,allow_nan=False))
+        return
     if __debug__ and args in (['--audit-r14'],['--run-r14']):
         if args==['--run-r14']:
             if (ROOT/InstalledR14.recording).exists():raise ValueError('preserve installed R14 trial')

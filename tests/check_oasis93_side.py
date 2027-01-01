@@ -18,6 +18,7 @@ ATLAS = '/application/navi/nfdnavigui_lit.gcf'
 SIDE = '/application/navi/oasisav.gcf'
 OWN = OWNED | {SIDE}
 MEDIA = '8d91bfeea3ca4787756926b348cfcfe7528efbb194b483b3740873a067a2bf6c'
+RADIO_PIN = 'b4cc1a8fc9c591b01e991be7e1a46009061ab08d2da90e8ef36f597cffcc647e'
 PREVIOUS = '/DiskA/Application/AV/RBMedia_lit.gcf'
 CURRENT = '/DiskA/Application/NAVI/oasisav.gcf'
 
@@ -78,7 +79,7 @@ def media_path(blob):
     new = CURRENT.encode('utf-16le')+bytes(2)
     assert len(new) <= len(old) and blob.count(old) == 1 and new not in blob
     result = blob.replace(old,new.ljust(len(old),b'\0'))
-    assert len(result) == len(blob) and result.count(new) == 1
+    assert len(result) == len(blob) and result.count(new) == 1 and sha256(result).hexdigest() == RADIO_PIN
     return result
 
 

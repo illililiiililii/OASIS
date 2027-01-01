@@ -11,6 +11,7 @@ from check194_extent import checked_image
 from check89_renderer import FOOTER
 from check_a011_cycle import HOME
 
+R15='A011-R15'
 # Laboratory-only R12 variant, never a package revision or a new journal.
 DRAINED='R12-media-head-ram'
 MIX='R12-full-mix-ram'
@@ -26,6 +27,7 @@ TRIALS={R4:('a011r4-enhanced','2114','2115'),
         R12:('a011r12-enhanced','2194','2195'),
         R13:('a011r13-enhanced','2224','2225'),
         R14:('a011r14-enhanced','2234','2235'),
+        R15:('a011r15-enhanced','2244','2245'),
         DRAINED:('a011r12-enhanced','2204','2205'),
         MIX:('a011r12-enhanced','2214','2215'),
         WAVE:('a011r12-enhanced','2216',None)}
@@ -61,6 +63,9 @@ PANELS[DISPATCH_R14]=R13
 REAR_R14='2233'
 assert REAR_R14 not in PANELS and REAR_R14 not in TUNERS
 PANELS[REAR_R14]=R14
+REAR_R15='2243'
+assert REAR_R15 not in PANELS and REAR_R15 not in TUNERS
+PANELS[REAR_R15]=R15
 TUNER_TIMEOUT_R14='2236'
 TUNER_CLOCK_R14='2237'
 TUNER_CAPTURE_R14='2238'
@@ -105,13 +110,18 @@ def receipts(version=R4):
     else:
         src=ROOT/UNIT
         assert src.resolve(strict=True)==src
-        assert sha256(src.read_bytes().replace(b'\r\n',b'\n')).hexdigest()==PROJECTION_PIN[version]
+        assert sha256(src.read_bytes().replace(b'\r\n',b'\n')).hexdigest()==PROJECTION_PIN[R14 if version==R15 else version]
     directory=HOME/(version+'-enhanced-cycle1')
     path=directory/'install-cold.json'
     if not path.is_file() or path.resolve()!=path:
         raise ValueError(f'verified {version} enhanced cold boot required')
     receipt=json.loads(path.read_bytes())
-    info=record('enhanced',version)
+    if version==R15:
+        from check_oasis93_stage import receipt as expected
+        info=expected()
+        assert receipt['install-cold']['media']['runs']==[[14812,152767]]
+    else:
+        info=record('enhanced',version)
     assert receipt['version']==version and receipt['profile']=='enhanced' and receipt['physical'] is False
     assert receipt['pins']==info['pins'] and receipt['rollback_pins']==info['rollback_pins']
     assert receipt['install-cold']['cold_menu'] and not receipt['install-cold']['overlay_sectors'][0]
@@ -124,11 +134,20 @@ def guard(app,js,receipt):
     assert len(js)==4 and js[0][1]==receipt['seed']['pin']
     for (path,pin),step in zip(js[1:],('install-prepared','install-applied','install-cold'),strict=True):
         assert path==HOME/(version+'-enhanced-cycle1')/step/'writes.bin' and pin==receipt[step]['pin']
-    src=folder('enhanced',version)/'installed.json'
+    if version==R15:
+        from check_oasis93_stage import UP
+        src=UP/'installed.json'
+    else:
+        src=folder('enhanced',version)/'installed.json'
     assert src.resolve()==src and sha256(src.read_bytes()).hexdigest()==receipt['pins'][1]
-    assert len(app)==125 and {k:h.hex() for k,h in app.items()}==json.loads(src.read_bytes())
+    assert len(app)==(126 if version==R15 else 125) and {k:h.hex() for k,h in app.items()}==json.loads(src.read_bytes())
     assert app[NAV].hex()==UI and app[AAC].hex()==NEW
-    if version==R14:
+    if version==R15:
+        from check_oasis93_side import RADIO_PIN,SIDE,MEDIA
+        from check_a011_r14 import PIN
+        assert app[PREFIX+'i30nav.dll'].hex()==DISPLAY10 and app[DRIVER].hex()==PIN
+        assert app[RADIO].hex()==RADIO_PIN and app[BT].hex()==BT8 and app[SIDE].hex()==MEDIA
+    elif version==R14:
         from check_a011_r14 import PIN
         from check_a011_r14_warning import DISPATCH_PIN
         assert app[PREFIX+'i30nav.dll'].hex()==DISPLAY10 and app[DRIVER].hex()==PIN
@@ -145,7 +164,7 @@ def guard(app,js,receipt):
 
 
 def driver_clusters(version):
-    return {R4:493,R6:493,R7:494,R8:495,R9:495,R10:497,R11:497,R12:497,R13:498,R14:498}[version]
+    return {R4:493,R6:493,R7:494,R8:495,R9:495,R10:497,R11:497,R12:497,R13:498,R14:498,R15:498}[version]
 
 
 def overlay(image,js,app,files,dll,*,version=R4,attach=False,warning=False):
@@ -165,7 +184,7 @@ def overlay(image,js,app,files,dll,*,version=R4,attach=False,warning=False):
     elif attach:
         from check_a011_source import checked_attach
         checked_attach(dll)
-    elif version==R14:
+    elif version in (R14,R15):
         from check_a011_source import checked_r14
         checked_r14(dll)
     elif version==R13:
@@ -262,10 +281,17 @@ def summary(receipt):
         original=receipt.copy()
         del original['ram_trial']
         return summary(original)|dict(ram_trial=receipt['ram_trial'],driver_clusters=498,installed_driver_clusters=497)
+    if version==R15:
+        from check_oasis93_stage import UP,digest
+        src=UP/'installed.json'
+        assert src.resolve(strict=True)==src and digest(src)==receipt['pins'][1]
+        media=json.loads(src.read_bytes())[TARGET]
+    else:
+        media=record('enhanced',version)['files'][TARGET]
     return dict(trial=FOOTER[1],physical=False,version=version,profile='enhanced',
-                cold=receipt['install-cold']['pin'],receiver='temporary laboratory',unchanged=124,
+                cold=receipt['install-cold']['pin'],receiver='temporary laboratory',unchanged=125 if version==R15 else 124,
                 driver_clusters=driver_clusters(version),media_extents=receipt['install-cold']['media']['extents'],
-                media=record('enhanced',version)['files'][TARGET],aac=NEW,ui=UI)
+                media=media,aac=NEW,ui=UI)
 
 
 def audit_menu(version=R4):
