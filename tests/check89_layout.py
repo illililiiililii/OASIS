@@ -73,7 +73,7 @@ def describe(fs,*,compact=False):
 
 def relocate(image,parts,sectors,mode,reference):
     """Controls are only for a fixed virtual FAT32 geometry and a complete stock APP."""
-    if not __debug__ or mode not in ('linear','cuts','shift89','early89','restore90') or len(reference)!=119:
+    if not __debug__ or mode not in ('linear','cuts','shift89','early89','restore90','tail14') or len(reference)!=119:
         raise ValueError('unsupported layout fixture')
     lo,hi=parts[0]['lba']
     assert lo==lab.DISK_START_LBA+2048 and hi-lo+1==524288
@@ -84,9 +84,13 @@ def relocate(image,parts,sectors,mode,reference):
         chain,entry,parent=describe(fs)
         old=set(chain)
         free=lambda c: c in old or fs.fs.fat[c]==0
-        region=next(cs for ok,g in groupby(range(2,END),key=free)
-                    if ok and len(cs:=list(g))>=BLOCKS)
-        new=plan(chain,region[0],mode)
+        if mode=='tail14':
+            from check_a011_r14_tail_control import plan as swap_tail
+            new=swap_tail(chain)
+        else:
+            region=next(cs for ok,g in groupby(range(2,END),key=free)
+                        if ok and len(cs:=list(g))>=BLOCKS)
+            new=plan(chain,region[0],mode)
     sec=volume.sector
     b=sec(lo)
     assert unpack_from('<HBHB',b,11)==(512,1,3072,2) and unpack_from('<I',b,36)[0]==4608
@@ -117,6 +121,11 @@ def relocate(image,parts,sectors,mode,reference):
     source=Partition(image,(lo,hi),sectors)
     for c,d in zip(chain,new,strict=True):
         write(data(d),source.sector(lo+data(c)))
+    if mode=='tail14':
+        assert new[0]==chain[0] and set(new)==old
+        for lba in delta.keys()|sectors.keys():
+            if not lo+3072<=lba<lo+DATA and lba-lo-DATA+2 not in old:
+                assert delta.get(lba)==sectors.get(lba) or (lba==lo+k and sec(lba)==source.sector(lba))
     with mount(image,parts,delta,0) as fs:
         assert read_files(fs)==reference and describe(fs)[0]==new
     blob=b''.join(sec(i) for i in range(lo,hi+1))

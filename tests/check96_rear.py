@@ -21,6 +21,10 @@ def boot(key):
             from check97_rollback_layout import TEST,expected_layout
             assert key==TEST and scenarios.PROFILES[key]==('normalenhanced','linear','26','path')
             expected_layout()
+        elif key in scenarios.RAM_TAIL14:
+            from check_a011_camera import repeat14_ready
+            assert scenarios.PROFILES[key]==('a011r14-enhanced-repeat-undo','tail14','26','path')
+            repeat14_ready()
         elif key in scenarios.EARLY13:
             assert scenarios.PROFILES[key]==scenarios.EARLY13[key]
             assert scenarios.PROFILES[key][1:]==('original','20','path')

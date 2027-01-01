@@ -158,9 +158,9 @@ class Origin89(Capture88):
 
 def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
     if profile.startswith(A011_PREFIXES):
-        from check89_sync import A011_MATCH,EARLY13
+        from check89_sync import A011_MATCH,EARLY13,RAM_TAIL14
         if (not replay or trace!='trace' or not tag.startswith('compare89sync') or
-                (A011_MATCH|EARLY13).get(tag.removeprefix('compare89sync'))!=(profile,mode,at,panel)):
+                (A011_MATCH|EARLY13|RAM_TAIL14).get(tag.removeprefix('compare89sync'))!=(profile,mode,at,panel)):
             raise ValueError('only matched A011 runs from installed or restored journals')
     if profile=='rollback102':
         from check102_return import KEY
@@ -186,7 +186,7 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             pass
         machine=Scripted
     if panel not in ('none','panel','gc','path'):raise ValueError('invalid sampler')
-    if (not __debug__ or mode not in ('original','linear','cuts','shift89','early89','hot','basic','compact','front','boot','media95','restore90') or trace not in ('plain','trace','native','meter','fast')
+    if (not __debug__ or mode not in ('original','linear','cuts','shift89','early89','hot','basic','compact','front','boot','media95','restore90','tail14') or trace not in ('plain','trace','native','meter','fast')
         or at not in ('20','26') or not tag.startswith('compare89') or not tag.isalnum()):
         raise ValueError('invalid PC experiment')
     normal90=(mode=='restore90' and replay and panel=='path' and at=='20' and
@@ -198,7 +198,9 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
              (profile,trace,panel)==('enhanced','trace','path'))
     linear97=(replay and (profile,mode,at,trace,panel,tag)==
               ('normalenhanced','linear','26','trace','path','compare89syncMatched97A010UndoLinear26'))
-    assert linear97 or normal90 or media95 or mode=='original' or (profile=='visit' and mode in ('linear','cuts','shift89','early89')) or (profile,mode) in (('enhanced','hot'),('enhanced','compact'),('enhanced','front'),('enhanced','boot'),('base','basic'))
+    tail14=(replay and (profile,mode,at,trace,panel,tag)==
+            ('a011r14-enhanced-repeat-undo','tail14','26','trace','path','compare89syncMatchedR14RollbackTail26'))
+    assert tail14 or linear97 or normal90 or media95 or mode=='original' or (profile=='visit' and mode in ('linear','cuts','shift89','early89')) or (profile,mode) in (('enhanced','hot'),('enhanced','compact'),('enhanced','front'),('enhanced','boot'),('base','basic'))
     assert lab.disk_usage(lab.WORK).free>10<<30 and all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000

@@ -50,6 +50,9 @@ def audit(key):
     if key==LINEAR97:
         from check97_rollback_layout import same_input,expected_layout
         same_input(meta,expected_layout())
+    elif key=='MatchedR14RollbackTail26':
+        from check_a011_r14_tail_control import validate
+        validate(meta)
     elif key==MEDIA_CONTROL96:
         check_pair(meta)
     else:

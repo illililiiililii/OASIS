@@ -79,6 +79,8 @@ A011_MATCH[R14_REPEAT_REAR]=('a011r14-enhanced-repeat-undo','original','26','pat
 R14_REINSTALL='MatchedA011R14EnhancedReinstall26'
 A011_MATCH[R14_REINSTALL]=('a011r14-enhanced-reinstall','original','26','path')
 MATCH96.update(A011_MATCH)
+from check_a011_r14_tail_control import SPEC as RAM_TAIL14
+MATCH96.update(RAM_TAIL14)
 # A distinct earlier gear input. Never use these to satisfy a 26M observation.
 EARLY13={'EarlierR13Stock20':('stock','original','20','path'),
          'EarlierR13Enhanced20':('a011r13-enhanced','original','20','path'),

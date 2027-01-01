@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R14 두 번째 복원 RAM 대조 완료. FAT 추가 읽기 252→0, 첫 영상 6.393→2.560초. 정상 메뉴 복원본에는 미반영. CAMERA.md와 a011-r14-tail-ram.json 참조.
+
 - R14 동일 소스 개선형 재빌드와 별도 재독 완료. astra88/A011-R14-enhanced-recheck-PC-HOLD. 시험 신원 유지, 설치본 AA 미등록.
 
 - R14 재개. PC52 bt-navi95와 R13·R14 양형 수신기 5개를 재대조했다. 과거 실폰 성공은 별도 등록 조건이며 설치본 단독은 AuthRequired.

@@ -1,0 +1,35 @@
+{
+  "version": "A011-R14",
+  "physical": false,
+  "release": false,
+  "installed": false,
+  "model": "A011-R13",
+  "modeled_not_timed": true,
+  "eligible": [
+    3456,
+    2304
+  ],
+  "retained": [
+    3072,
+    9984,
+    5760,
+    5760
+  ],
+  "offsets": [
+    119217,
+    131558
+  ],
+  "repeated_orders": [
+    {
+      "cycle1": [
+        89,
+        89
+      ],
+      "cycle2": [
+        252,
+        0
+      ],
+      "count": 5760
+    }
+  ]
+}
