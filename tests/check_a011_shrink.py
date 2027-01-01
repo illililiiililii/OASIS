@@ -89,7 +89,7 @@ def screen(d,n):
     return dict(steps=counts,first_feasible=None,full_search=True)
 
 
-def compact():
+def compact(limits=(10,18,28,56)):
     from struct import pack_into,unpack_from
     from check89_artsize import pair
     from oasis89_native_gcf import native,unpack,PROTECTED,index_layout
@@ -112,7 +112,8 @@ def compact():
     assert tuple(order[:len(PRIORITY)])==PRIORITY
     # A small set of the largest savings outside the entire pinned working set.
     ranked=sorted(savings,key=lambda i:(-savings[i],i))
-    for limit in (10,18,28,56):
+    for limit in limits:
+        if not 0<limit<=len(ranked):raise ValueError('invalid count')
         ids=ranked[:limit]
         out=bytearray(r13[:head])
         for i in order:
