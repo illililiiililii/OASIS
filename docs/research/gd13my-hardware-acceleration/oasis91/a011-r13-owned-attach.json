@@ -1,0 +1,240 @@
+{
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "authenticated": false,
+  "model": "two callbacks sharing a CE named event, no hardware timing",
+  "source": "fc58835027f6886cea752400a051a69d2accac29c4fef27b263642c25ee5a8ac",
+  "versions": {
+    "installed": {
+      "dll": "d539045fd11543e78264a06cfac30180b94d4fe6b63d09e894aa963c80174ed6",
+      "size": 254976,
+      "overlap": [
+        [
+          "pipe",
+          0,
+          1,
+          0
+        ],
+        [
+          "pipe",
+          1,
+          1,
+          0
+        ],
+        [
+          "send-Switch",
+          0,
+          1,
+          0
+        ],
+        [
+          "send-Switch",
+          1,
+          1,
+          0
+        ],
+        [
+          "send-Version",
+          0,
+          1,
+          0
+        ],
+        [
+          "send-Version",
+          1,
+          1,
+          0
+        ],
+        [
+          "send-Ready",
+          0,
+          1,
+          0
+        ],
+        [
+          "send-Ready",
+          1,
+          1,
+          0
+        ]
+      ],
+      "duplicate_writes": 8,
+      "reentry": 3,
+      "owner_handles": 0
+    },
+    "drain": {
+      "dll": "cedd5413874a7c3d812979ae03395730a9133d1385bf5ffc8744c46f07de27ea",
+      "size": 254976,
+      "overlap": [
+        [
+          "pipe",
+          0,
+          1,
+          2
+        ],
+        [
+          "pipe",
+          1,
+          1,
+          2
+        ],
+        [
+          "send-Switch",
+          0,
+          1,
+          2
+        ],
+        [
+          "send-Switch",
+          1,
+          1,
+          2
+        ],
+        [
+          "send-Version",
+          0,
+          1,
+          2
+        ],
+        [
+          "send-Version",
+          1,
+          1,
+          2
+        ],
+        [
+          "send-Ready",
+          0,
+          1,
+          2
+        ],
+        [
+          "send-Ready",
+          1,
+          1,
+          2
+        ],
+        [
+          "poll-Failure",
+          0,
+          1,
+          2
+        ],
+        [
+          "poll-Failure",
+          1,
+          1,
+          2
+        ],
+        [
+          "poll-Ready",
+          0,
+          1,
+          2
+        ],
+        [
+          "poll-Ready",
+          1,
+          1,
+          2
+        ]
+      ],
+      "duplicate_writes": 12,
+      "reentry": 3,
+      "owner_handles": 0
+    },
+    "owned": {
+      "dll": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+      "size": 254976,
+      "overlap": [
+        [
+          "pipe",
+          0,
+          0,
+          0
+        ],
+        [
+          "pipe",
+          1,
+          0,
+          0
+        ],
+        [
+          "send-Switch",
+          0,
+          0,
+          0
+        ],
+        [
+          "send-Switch",
+          1,
+          0,
+          0
+        ],
+        [
+          "send-Version",
+          0,
+          0,
+          0
+        ],
+        [
+          "send-Version",
+          1,
+          0,
+          0
+        ],
+        [
+          "send-Ready",
+          0,
+          0,
+          0
+        ],
+        [
+          "send-Ready",
+          1,
+          0,
+          0
+        ],
+        [
+          "poll-Failure",
+          0,
+          0,
+          0
+        ],
+        [
+          "poll-Failure",
+          1,
+          0,
+          0
+        ],
+        [
+          "poll-Ready",
+          0,
+          0,
+          0
+        ],
+        [
+          "poll-Ready",
+          1,
+          0,
+          0
+        ]
+      ],
+      "duplicate_writes": 0,
+      "reentry": 3,
+      "owner_handles": 0
+    }
+  },
+  "prior_cases": 50,
+  "mixed": {
+    "excluded": 32,
+    "disconnect": 16,
+    "timeout": 16,
+    "next_ready": 32,
+    "remaining_events": 0,
+    "remaining_transfers": 0,
+    "remaining_allocations": 0,
+    "remaining_pipes": 0
+  }
+}

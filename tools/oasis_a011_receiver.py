@@ -424,11 +424,32 @@ def drain_guard(client,body):
     return result
 
 
-def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False,full_mix=False,version_event=False,switch_event=False,drain_event=False):
+OWNED_ATTACH='fc58835027f6886cea752400a051a69d2accac29c4fef27b263642c25ee5a8ac'
+
+def owned_guard(client):
+    """Candidate only. Acquire before waiting and hold through the terminal notification."""
+    if digest(client)!=DRAINED_ATTACH:raise ValueError('owner requires known drain source')
+    check=b'        if (data && prior_result_consumed(&link)) {\n#ifdef OASIS_SINGLE_ATTACH27'
+    before=b'#endif\n#ifdef I30_FIELD_DIAGNOSTICS\n            i30_field_open(&link.diag);'
+    if client.count(check)!=1 or client.count(before)!=1:raise ValueError('ambiguous owner boundary')
+    code=client.replace(check,b'        if (data) {\n#ifdef OASIS_SINGLE_ATTACH27')
+    code=code.replace(before,b'''            if (!prior_result_consumed(&link)) {
+                CloseHandle(owner);
+                CloseHandle(link.stop);
+                return 0;
+            }
+'''+before)
+    result=b'#define OASIS_SINGLE_ATTACH27 1\n'+code
+    if digest(result)!=OWNED_ATTACH:raise ValueError('unexpected owner composition')
+    return result
+
+
+def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False,full_mix=False,version_event=False,switch_event=False,drain_event=False,owned=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if owned and not drain_event:raise ValueError('owner requires drain')
     if drain_event and not switch_event:raise ValueError('drain requires START guard')
     if switch_event and not version_event:raise ValueError("switch event requires R13")
     if version_event and (not version_return or contact_return or space_read or media_head or full_mix):
@@ -488,6 +509,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if version_event:output[CLIENT]=version_event_guard(output[CLIENT],data[VERSION_EVENT])
     if switch_event:output[CLIENT]=switch_event_guard(output[CLIENT],data[SWITCH_EVENT])
     if drain_event:output[CLIENT]=drain_guard(output[CLIENT],data[DRAIN_EVENT])
+    if owned:output[CLIENT]=owned_guard(output[CLIENT])
     for name,raw in output.items():
         (dst/name).write_bytes(raw)
         if (dst/name).read_bytes()!=raw:

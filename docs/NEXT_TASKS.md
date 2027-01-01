@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R13 PC 시험 보관본 작성 중. 먼저 a011-r13-hold-bundle-archive.out 및 err, PID 27500 확인. 진행 중이면 중복 실행 금지. 완성 후 --verify 재독 및 종료 판정만 한다.
+
 - 동결한 PC HOLD 검산은 check_a011_hold_bundle --verify-folder로 한다. 재복사 금지. 독립 작업 종료 시 여유 확인 후 --archive, 별도 --verify를 순서대로 진행한다.
 
 - 2229 재실행 없이 이전 결과 대기와 장치 단일 소유권의 순서를 확인한다. 2224 시각 거부 및 후방 첫 화면 실패 기록 유지.
