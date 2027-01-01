@@ -28,6 +28,7 @@ R10='A011-R10'
 R11='A011-R11'
 R12='A011-R12'
 R13='A011-R13'
+R14='A011-R14'
 INPUT13='d539045fd11543e78264a06cfac30180b94d4fe6b63d09e894aa963c80174ed6'
 INPUT12='21d93b8c8c04c73ac0add74fc50b9d60bd1f72f2a504aa0dd654ebae98989c2b'
 INPUT11='0dbae43a11e70e23cfcd5e39bc0e9d43729a27fe4bce621b397bd9c476fad091'
@@ -45,7 +46,7 @@ DISPLAY7='fb9b5fc7c1ae5cd306b79e9f13634c75ab46cd9fa1310273ed79baac9f6b2560'
 INPUT8='b8158d74ed8cb2cc7d4782a762c91090ce632441e742b41bdfe495b6ca05d7b9'
 GROWTH7=1
 DISPLAY='3329a4cadbdb54698ef3c7e4a3992ed3acff2d173f3c446b7f96486f2ae75ea3'
-PREVIOUS={R2:VERSION,R3:R2,R4:R3,R5:R4,R6:R5,R7:R6,R8:R7,R9:R8,R10:R9,R11:R10,R12:R11,R13:R12}
+PREVIOUS={R2:VERSION,R3:R2,R4:R3,R5:R4,R6:R5,R7:R6,R8:R7,R9:R8,R10:R9,R11:R10,R12:R11,R13:R12,R14:R13}
 PROJECTION_PIN={
     R5:'989ca09645271748627276b3fedd2bfcfa602f1a9fac450cf398eb38640d4595',
     R4:'a9546157296828db55e29e42e1f05b9f876c64befb2567274b789afd3cc53f5a',
@@ -54,7 +55,7 @@ PROJECTION_PIN={
     R2:'be5e5f516b5470ac644a81c74ad151a4bb876d1dfbd89f36f4c5e472453f7cc6',
 }
 PROJECTION_PIN[R6]=PROJECTION_PIN[R5]
-PROJECTION_PIN[R13]=PROJECTION_PIN[R12]=PROJECTION_PIN[R11]=PROJECTION_PIN[R10]=PROJECTION_PIN[R9]=PROJECTION_PIN[R8]=PROJECTION_PIN[R7]=PROJECTION_PIN[R6]  # input to the pinned private composition
+PROJECTION_PIN[R14]=PROJECTION_PIN[R13]=PROJECTION_PIN[R12]=PROJECTION_PIN[R11]=PROJECTION_PIN[R10]=PROJECTION_PIN[R9]=PROJECTION_PIN[R8]=PROJECTION_PIN[R7]=PROJECTION_PIN[R6]  # input to the pinned private composition
 PREFIX='/application/navi/'
 PROFILES=('base','enhanced')
 
@@ -124,17 +125,27 @@ def sizing13():
 
 
 def verify_handoff(raw,version=R6):
-    if version not in (R6,R7,R8,R9,R10,R11,R12,R13):
+    if version not in (R6,R7,R8,R9,R10,R11,R12,R13,R14):
         raise ValueError('matched handoff release required')
     size,pin=(33280,DISPLAY7) if version in (R7,R8,R9) else (33280,DISPLAY)
-    if version in (R10,R11,R12,R13):size,pin=33792,DISPLAY10
+    if version in (R10,R11,R12,R13,R14):size,pin=33792,DISPLAY10
     assert len(raw)==size and checksum(raw)==pin
     assert all((name+'\r\n\0').encode('utf-16le') in raw for name in ('O62 park','O62 resume'))
 
 
 def check_delta(version,profile,before,after,changed):
     display=version==R6
-    if version in (R11,R12,R13):
+    if version==R14:
+        from check_a011_r14 import DRIVER,PIN
+        from check_a011_r14_warning import DISPATCH_PIN as warning
+        updates={DRIVER:PIN}
+        assert profile in PROFILES and before['files'][DRIVER]==INPUT13
+        assert before['files'][PREFIX+'i30nav.dll']==DISPLAY10
+        if profile=='enhanced':
+            assert before['files'][BT]==BT8 and before['files'][RADIO]==RADIO10
+            updates[RADIO]=warning
+        assert changed==updates.keys() and after['files']==before['files']|updates
+    elif version in (R11,R12,R13):
         old,new={R11:(INPUT10,INPUT11),R12:(INPUT11,INPUT12),R13:(INPUT12,INPUT13)}[version]
         assert profile in PROFILES
         driver=PREFIX+'i30usb.dll'
@@ -240,17 +251,20 @@ def assemble(profile,original,shared,version=VERSION):
     assert stock|hashes(base)==source and hashes(base).keys()==changed|OWNED
     patches=shared.copy()
     if enhanced:
-        if version in (R8,R9,R10,R11,R12,R13):
+        if version in (R8,R9,R10,R11,R12,R13,R14):
             from check_a011_bt_owner import blobs
             previous,patched=blobs()
             assert checksum(previous)==source[BT]==BT7 and checksum(patched)==BT8
             assert len(patched)==len(previous)==646656
             patches[BT]=patched
-        if version in (R10,R11,R12,R13):
+        if version in (R10,R11,R12,R13,R14):
             from check_a011_radio import blobs as radio_blobs
             radio,guarded,nav,bt=radio_blobs()
             assert checksum(radio)==source[RADIO]==RADIO9 and checksum(guarded)==RADIO10
             assert checksum(nav)==UI and checksum(bt)==BT8 and len(guarded)==635904
+            if version==R14:
+                from check_a011_r14_warning import build as rear_build
+                guarded=rear_build(dispatch=True)
             patches[RADIO]=guarded
         padded=FOOTER[0].read_bytes()
         assert checksum(padded)==FOOTER[1] and not any(padded[6205952:])
@@ -295,6 +309,9 @@ def stage(profile,pair,expected,source,version=VERSION):
     dest=folder(profile,version)
     assert dest.resolve()==dest and disk_usage(HOME).free>16<<30
     dest.mkdir()
+    if version==R14:
+        from check_a011_r14_stage import compress_empty
+        compress_empty(dest)
     archive=dest/'archive'
     archive.mkdir()
     for name,b in zip(ARCHIVE_NAMES,pair,strict=True):
@@ -315,6 +332,7 @@ def stage(profile,pair,expected,source,version=VERSION):
 
 
 def build(version=VERSION):
+    if version==R14:raise ValueError('separate R14 evidence gate required')
     if not __debug__ or any(folder(p,version).exists() for p in PROFILES):
         raise ValueError('require two unused PC destinations and enabled assertions')
     assert disk_usage(HOME).free>16<<30

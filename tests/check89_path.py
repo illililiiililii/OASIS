@@ -23,6 +23,10 @@ SITES89={
 
 def pin(app,profile=None):
     key=app[APP].hex()
+    if profile=='a011r14-enhanced':
+        from check_a011_r14_warning import DISPATCH_PIN
+        if key!=DISPATCH_PIN:raise ValueError('wrong R14 AV')
+        return FILL
     if profile in ('a011r10-enhanced','a011r11-enhanced','a011r12-enhanced','a011r13-enhanced'):
         from check_a011_pair import RADIO10
         if key!=RADIO10:raise ValueError('wrong installed A011 radio revision')

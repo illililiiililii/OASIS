@@ -129,6 +129,9 @@ def run(profile,action,version=VERSION,cycle='cycle1'):
     replay=dest/'consent.json'
     if action==ORDER[0]:
         dest.mkdir()
+        if version=='A011-R14':
+            from check_a011_r14_stage import compress_empty
+            compress_empty(dest)
         with replay.open('x') as out:json.dump(playback,out,indent=2)
     assert replay.resolve(strict=True)==replay and json.loads(replay.read_bytes())==playback
     lab.RUN=dest

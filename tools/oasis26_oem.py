@@ -102,7 +102,7 @@ def phase(name, journals, stage, root, *, ordered=False, restore=None):
 
 # The launcher, transport, and journal validator must agree on which
 # revisions support a second complete virtual menu cycle.
-A011_REPEAT=('A011-R4','A011-R5','A011-R6','A011-R7','A011-R8','A011-R9','A011-R10','A011-R11','A011-R12','A011-R13')
+A011_REPEAT=('A011-R4','A011-R5','A011-R6','A011-R7','A011-R8','A011-R9','A011-R10','A011-R11','A011-R12','A011-R13','A011-R14')
 
 
 def a011_runs():

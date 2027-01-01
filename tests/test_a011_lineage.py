@@ -129,13 +129,13 @@ class Repeat(TestCase):
 
     def test_repeat_allowlist_matches_the_launcher_and_excludes_old_preflight(self):
         from check_a011_readback import REVISIONS
-        expected={f'A011-R{i}' for i in range(4,14)}
+        expected={f'A011-R{i}' for i in range(4,15)}
         self.assertEqual(set(chain.lab.A011_REPEAT),expected)
         self.assertTrue(expected<=REVISIONS.keys())
         runs=chain.lab.a011_runs()
         self.assertEqual({pair for dest,pair in runs.items() if dest.name.endswith('-cycle2')},
                          {(v,p) for v in expected for p in ('base','enhanced')})
-        for v in ('A011-R1','A011-R2','A011-R3','A011-R14','A011-R99'):
+        for v in ('A011-R1','A011-R2','A011-R3','A011-R15','A011-R99'):
             with self.assertRaisesRegex(ValueError,'one named PC profile'):
                 run('enhanced','preflight',v,'cycle2')
 

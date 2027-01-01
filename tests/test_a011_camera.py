@@ -58,7 +58,7 @@ class CameraInputs(unittest.TestCase):
         import json
         from check96_acquisition import DOC
         expected={f'MatchedA011R{rev}{profile}{suffix}26'
-                  for rev in range(1,14) for profile in ('Base','Enhanced') for suffix in ('','Undo')}
+                  for rev in range(1,15) for profile in ('Base','Enhanced') for suffix in ('','Undo')}
         expected.add('MatchedA011R13EnhancedUndoRepeat26')
         self.assertEqual(set(r1.A011_MATCH),expected)
         for key,(name,*_) in r1.A011_MATCH.items():
@@ -68,11 +68,12 @@ class CameraInputs(unittest.TestCase):
                 path=DOC/('rear96Matched96'+tag+'26.json')
                 row=json.loads(path.read_bytes())
                 row['profile']=name
-                if name in ('a011r10-enhanced','a011r11-enhanced','a011r12-enhanced','a011r13-enhanced'):
+                if name in ('a011r10-enhanced','a011r11-enhanced','a011r12-enhanced','a011r13-enhanced','a011r14-enhanced'):
                     from check_a011_pair import RADIO10
+                    from check_a011_r14_warning import DISPATCH_PIN
                     with self.assertRaises(AssertionError):
                         r1.control(key,row,DOC)
-                    row['dispatcher']=RADIO10
+                    row['dispatcher']=DISPATCH_PIN if name=='a011r14-enhanced' else RADIO10
                 self.assertEqual(r1.control(key,row,DOC)['key'],row['key'])
                 for bad in (dict(dispatcher='0'*64),dict(inputs=[]),dict(profile=name+'-other')):
                     with self.assertRaises(AssertionError):
@@ -87,6 +88,11 @@ class CameraInputs(unittest.TestCase):
             for foreign in (old,{APP:bytes(32)}):
                 with self.assertRaises(ValueError):
                     pin(foreign,name)
+        from check_a011_r14_warning import DISPATCH_PIN
+        revised={APP:bytes.fromhex(DISPATCH_PIN)}
+        self.assertEqual(pin(revised,'a011r14-enhanced'),FILL)
+        for binary,profile in ((new,'a011r14-enhanced'),(revised,'a011r13-enhanced')):
+            with self.assertRaises(ValueError):pin(binary,profile)
         for name in (None,'a011r9-enhanced','a011r11-base','a011r11-enhanced-undo','a011r12-base','a011r12-enhanced-undo','a011r13-base','a011r13-enhanced-undo'):
             with self.assertRaises(ValueError):
                 pin(new,name)
@@ -117,7 +123,8 @@ class CameraInputs(unittest.TestCase):
         from check89_live import A011_ENHANCED
         self.assertIn('a011r10-enhanced',A011_ENHANCED)
         self.assertNotIn('a011r10-enhanced-undo',A011_ENHANCED)
-        for name in ('a011r1-enhanced','a011r14-base','a011r10-enhanced-extra'):
+        self.assertEqual(r1.revision('a011r14-base'),'A011-R14')
+        for name in ('a011r1-enhanced','a011r15-base','a011r10-enhanced-extra'):
             with self.assertRaises(ValueError):
                 r1.revision(name)
         import check_a011_wait as delay
