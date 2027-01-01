@@ -1,0 +1,20 @@
+{
+  "version": "A011-R13",
+  "physical": false,
+  "release": false,
+  "installation_approved": false,
+  "build": "bc7e0eac570133f5f74be53aaeaae12621861a34",
+  "scope": "--verify",
+  "listing": "3a06df861fb9fbe185bd23119168f1f59714987886877e931fa1d6da182bcdbb",
+  "folder_files": 198,
+  "unique": 2670742820,
+  "archive": {
+    "files": 198,
+    "directories": 36,
+    "logical": 7921001031,
+    "single_instance": 2670742820,
+    "archive_bytes": 2670780776,
+    "sha256": "0c06870870d3b8a5501732d838a3c5a9d3d33f3fea06f595752692bad8709db9"
+  },
+  "free": 17402396672
+}

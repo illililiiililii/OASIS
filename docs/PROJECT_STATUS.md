@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+- R13 시험 보관본 완성. PC READY 1/6, FIELD READY HOLD. 기존 USB 작성·차량 설치·물리 DSP 금지 유지. READY.md 및 a011-r13-hold-bundle-verified.json 참조. 남은 D 여유 약 16.21 GiB.
+
 - 단일 소유권 ARM 실험 후 종료. 26 USB·10 설정, 혼합 재연결 96건과 경계 50건, 메뉴 순서 64건 유지. 실폰 및 배포 통합 미검증.
 
 - R13 PC 시험 폴더 01~09 고정. 목록 3a06df86… 확인. 후방·독립 복구 HOLD, PC READY 1/6. 2229는 RAM 전용이다.
