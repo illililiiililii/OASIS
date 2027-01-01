@@ -1,0 +1,32 @@
+{
+  "installation": "HOLD",
+  "physical": false,
+  "release": false,
+  "stock": 119,
+  "enhanced": {
+    "revision": "A011-R15",
+    "files": 44,
+    "manifest": "fc4d8d5da4233851767909399b66cef7851a41c096b9c24faa927c5e7eee76bc",
+    "app": 126,
+    "receiver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+    "imports": 178
+  },
+  "rollback": {
+    "files": 44,
+    "replaced": 11,
+    "removed": 7,
+    "manifest": "4b034331585768b54755528c3f98181478e89129c352f5d30010cae5acd46be2",
+    "restored": 119
+  },
+  "base": {
+    "revision": "A011-R14",
+    "files": 44,
+    "manifest": "acb4a5cc3d5f1b80b41353a279f86f608d58352cb0d3085cc79e50ce6740fcd0",
+    "app": 125,
+    "receiver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+    "imports": 178
+  },
+  "gate_files": 3,
+  "benchmark_files": 7,
+  "offline_modules": 21
+}
