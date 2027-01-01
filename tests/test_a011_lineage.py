@@ -41,6 +41,13 @@ class Repeat(TestCase):
         self.last=self.a/'restore-cold.json'
         self.last.write_text(json.dumps(self.row))
 
+    def test_r14_cannot_borrow_other_restore_receipts(self):
+        with patch.object(chain,'prefix',return_value=([],{'receipt':chain.R13_RETURN})):
+            with self.assertRaisesRegex(ValueError,'wrong R14'):
+                chain.check_inputs(self.b,'enhanced',chain.R14,ORDER[0],[])
+            with self.assertRaisesRegex(ValueError,'unrecognized first'):
+                chain.audit_start('enhanced',chain.R14,'cycle2')
+
     def check(self,js,step=ORDER[0]):
         chain.check_inputs(self.b,'enhanced',R4,step,js)
 

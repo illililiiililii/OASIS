@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 import sys
 
-from check_a011_camera import milestones
+from check_a011_camera import milestones,R14
 from check_a011_lineage import HOME,ORDER,R13,R13_RETURN,SECOND_RETURN,SEED,read_receipt,verify_origin
 from check_a011_rear_seek import observe
 from check_a011_rear_set import delta,return_pixels,same_contact
@@ -14,22 +14,42 @@ CASES=(('rear96Matched96Stock26','Matched96Stock26','stock'),
        ('a011-r13-repeat-undo-camera','MatchedA011R13EnhancedUndoRepeat26','a011r13-enhanced-repeat-undo'))
 
 
-def contexts():
+CASES14=tuple(tuple(v.replace('r13','r14').replace('R13','R14') for v in row) for row in CASES)
+
+
+def inputs14():
+    from check_a011_r14_receipts import verify
+    pins=[]
+    for i in (1,2):
+        saved=DOC/f'a011-r14-c{i}-restore.json'
+        audit=verify(f'cycle{i}','restore')
+        assert saved.resolve(strict=True)==saved and json.loads(saved.read_bytes())==audit
+        assert audit['origin']==(pins[0] if i==2 else None)
+        pins.append(audit['rows'][-1]['receipt'])
+    assert len(set(pins+[R13_RETURN,SECOND_RETURN]))==4
+    return pins
+
+
+def contexts(version=R13,*,verified_pins=None):
+    if version not in (R13,R14):raise ValueError('unknown menu return')
+    cases=CASES if version==R13 else CASES14
+    receipts=[R13_RETURN,SECOND_RETURN] if version==R13 else inputs14()
     if not __debug__:raise ValueError('full checks required')
+    if verified_pins is not None:verified_pins.extend(receipts)
     chain=[SEED[1]]
     proof=None
     first=None
     result=[]
-    for i,(_,key,profile) in enumerate(CASES):
+    for i,(_,key,profile) in enumerate(cases):
         root=ROOT/('rear96'+key)/('compare89sync'+key)
         path=root/'input89.json'
         assert path.resolve(strict=True)==path
         raw=path.read_bytes()
         info=json.loads(raw)
         if i:
-            folder=HOME/(R13+'-enhanced-cycle'+str(i))
-            row,pin=read_receipt(folder,'restore-cold','enhanced',R13)
-            assert pin==(R13_RETURN if i==1 else SECOND_RETURN)
+            folder=HOME/(version+'-enhanced-cycle'+str(i))
+            row,pin=read_receipt(folder,'restore-cold','enhanced',version)
+            assert pin==receipts[i-1]
             verify_origin(row,proof)
             chain.extend(row[p]['pin'] for p in ORDER)
             end=row['restore-cold']
@@ -87,10 +107,12 @@ def before_contact(row,measure):
                 exact_sequence=expected==observed)
 
 
-def compare():
+def compare(version=R13):
+    cases=CASES if version==R13 else CASES14
     rows=[]
     results=[]
-    for (name,key,profile),context in zip(CASES,contexts(),strict=True):
+    pins=[]
+    for (name,key,profile),context in zip(cases,contexts(version,verified_pins=pins),strict=True):
         walk,row=observe(name)
         assert (row['profile'],row['key'],row['context'])==(profile,key,context)
         rows.append(row)
@@ -100,7 +122,7 @@ def compare():
         assert events['full']==measure['full']==walk['full']
         assert events['first8']==walk['first8']==measure['first8']==row['first8']
         assert events['black_dma']==measure['black'] and walk['mmc']==measure['mmc']
-        if name!=CASES[0][0]:
+        if name!=cases[0][0]:
             saved=json.loads((DOC/(name+'.json')).read_bytes())
             assert not saved['release'] and saved['observation']==row and saved['milestones_32768hz'][-1]==events
             assert saved['delta_ticks']['full']==measure['full']-results[0]['timing']['full']
@@ -113,11 +135,11 @@ def compare():
         return dict(ticks=delta(results[a]['timing'],results[b]['timing']),
                     pre_art_gap=results[a]['walk']['pre_art_gap']-results[b]['walk']['pre_art_gap'],
                     black=rows[a]['black_dma']-rows[b]['black_dma'])
-    return dict(version=R13,physical=False,release=False,hz=32768,returns=[R13_RETURN,SECOND_RETURN],
+    return dict(version=version,physical=False,release=False,hz=32768,returns=pins,
                 cases=results,first_vs_stock=difference(1,0),second_vs_stock=difference(2,0),
                 second_vs_first=difference(2,1))
 
 
 if __name__=='__main__':
-    if sys.argv[1:]:raise ValueError('fixed R13 recordings only')
-    print(json.dumps(compare(),indent=2,allow_nan=False))
+    if sys.argv[1:] not in ([],['--r14']):raise ValueError('fixed recordings only')
+    print(json.dumps(compare(R14 if sys.argv[1:] else R13),indent=2,allow_nan=False))

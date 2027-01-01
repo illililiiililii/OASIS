@@ -6,7 +6,9 @@ import sys
 
 from audit_gd13my_oem_app import verify_chain_accounting,verify_allocation
 from check87_cycle import PREF, AppPartitionOverlay, mount, read_files
-from check_a011_early_space import COLD, R12, R13
+from check_a011_early_space import COLD as PREVIOUS, R12, R13
+from check_a011_pair import R14
+COLD=PREVIOUS|{R14:'e0a47fed27aae7337f13d6ccb79213ccc3028ef95784e35e3aec101778c35af5'}
 from check_a011_lineage import audit_start,verify_origin,check_install_pin
 from check_a011_restore_receipt import HOME, ORDER, lab, read_receipt
 
@@ -95,7 +97,7 @@ def run(version,side,cycle='cycle1',repeat=None):
                 data[offset:offset+512]=sector
             overlays.update(user)
             owned=settings(data)
-            if cycle=='cycle2' and phase in ('install-cold','restore-cold'):
+            if (cycle=='cycle2' or version==R14) and phase in ('install-cold','restore-cold'):
                 from check_a011_cold_settle import validate
                 report=root/phase/'report.json'
                 assert report.resolve(strict=True)==report

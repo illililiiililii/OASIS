@@ -4,7 +4,9 @@ import json
 from check87_cycle import SEED,lab
 from check98_repeat import ORDER
 from check_a011_readback import record,R4,R5,R6,R7,R8,R9,PROFILES
-from check_a011_pair import HOME,R13
+from check_a011_pair import HOME,R13,R14
+
+R14_RETURN='4928fb1e353034bb8753e23680fb5437465ef012cc66a9dfe39db2ee6caf594d'
 
 R13_RETURN='498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb'
 
@@ -51,14 +53,15 @@ def audit_start(profile,version,cycle):
     dest=HOME/f'{version}-{profile}-{cycle}'
     if cycle=='cycle1':
         return dest,[SEED],None,None
-    if (version,profile)!=(R13,'enhanced'):
+    if version not in (R13,R14) or profile!='enhanced':
         raise ValueError('unreviewed return')
+    required=R14_RETURN if version==R14 else R13_RETURN
     js,proof=prefix(dest,profile,version)
-    if proof['receipt']!=R13_RETURN:
+    if proof['receipt']!=required:
         raise ValueError('unrecognized first return')
     first,digest=read_receipt(HOME/f'{version}-{profile}-cycle1',ORDER[-1],profile,version)
     cold=first['restore-cold']
-    if (digest!=R13_RETURN or cold['raw']!=first['restore-applied']['raw'] or
+    if (digest!=required or cold['raw']!=first['restore-applied']['raw'] or
             cold['raw']['differing'] or cold['raw']['members']!=119 or
             cold['raw']['owned']!=322419 or cold['overlay_sectors'][1]):
         raise ValueError('wrong restored APP')
@@ -106,6 +109,8 @@ def require_cold(dest,current):
 def check_inputs(dest,profile,version,step,journals):
     """Called with the journal files held and hashed before launching the observer."""
     expected,proof=prefix(dest,profile,version)
+    if version==R14 and profile=='enhanced' and proof['receipt']!=R14_RETURN:
+        raise ValueError('wrong R14 first return')
     i=ORDER.index(step)
     if i:
         current,_=read_receipt(dest,ORDER[i-1],profile,version)
