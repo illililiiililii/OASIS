@@ -4,7 +4,7 @@ from hashlib import sha256
 import sys
 import wave
 from check89_guest import Transfers89
-from check_a011_controls import R14,TUNER_CAPTURE_R14,TUNER_TIMEOUT_R14,TUNER_CLOCK_R14,receipts
+from check_a011_controls import R14,R15,TRIALS,TUNER_CAPTURE_R14,TUNER_TIMEOUT_R14,TUNER_CLOCK_R14,receipts
 from check_a011_tuner import ROOT,TAG,Notice,main,controls,audit
 from check_a011_r14_audio_tail import audit as prior,replay
 from gd13my_guest_audio import PcmCapture
@@ -18,7 +18,7 @@ class RetiredMedia(Transfers89):
     def start(self):
         if (not __debug__ or self.source!='dma' or self.guidance117 or not self.settings.exact_capture
                 or not self.settings.capture_only or type(self.output) is not PcmCapture
-                or self.output.path.parent!=ROOT/(TAG+TUNER_CAPTURE_R14)):
+                or self.output.path.parent not in {ROOT/(TAG+TUNER_CAPTURE_R14),ROOT/(TAG+TRIALS[R15][2])}):
             raise ValueError('single isolated capture only')
         self.retired=[]
         self.remaining_bytes=8<<20
@@ -52,9 +52,12 @@ class RetiredMedia(Transfers89):
             assert f.readframes(f.getnframes())==b''.join(self.retired)
 
 
-def verify():
-    report=audit(R14,retired=True)
-    root=ROOT/(TAG+TUNER_CAPTURE_R14)
+def verify(version=R14):
+    if version not in (R14,R15):
+        raise ValueError('fixed R14/R15 captured media only')
+    report=audit(version,retired=version==R14)
+    trial=TUNER_CAPTURE_R14 if version==R14 else TRIALS[R15][2]
+    root=ROOT/(TAG+trial)
     raw=(root/'closed89.json').read_bytes()
     s=json.loads(raw)
     bus=(root/'bus44100.pcm').read_bytes()
@@ -68,7 +71,7 @@ def verify():
     assert len(complete)==4*s['capture']['source_span_frames']
     assert s['goodbye'] and s['exit_seen'] and s['tls'] and s['stop']=='guest_stopped'
     assert all(c['result']==0 for c in s['wave_submissions'])
-    return dict(trial=TUNER_CAPTURE_R14,session=sha256(raw).hexdigest(),report=report,
+    return dict(trial=trial,session=sha256(raw).hexdigest(),report=report,
                 dma_bytes=len(bus),pcm_bytes=len(complete),pcm=sha256(complete).hexdigest(),
                 resets=resets,physical=False,phone=False,release=False)
 

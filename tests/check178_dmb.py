@@ -62,7 +62,13 @@ def check(n):
     if n in TUNERS:
         from check_a011_controls import receipts,summary
         assert session['renderer']==summary(receipts(TUNERS[n]))
-        assert session['renderer']['media']==PINS[MEDIA95]
+        if TUNERS[n]=='A011-R15':
+            from check_oasis93_side import MEDIA
+            from oasis92_inventory import side93
+            assert session['renderer']['media']==side93()[TARGET]['sha256']
+            assert session['renderer']['av_side']==MEDIA
+        else:
+            assert session['renderer']['media']==PINS[MEDIA95]
     else:
         assert session['renderer']['notice178']==dict(physical=False,sha256=PINS[SOURCE89],pixels=48,sectors=12)
     assert not report['body_pass'] and report['records'][2]['body']==BODY

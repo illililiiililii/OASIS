@@ -57,4 +57,11 @@ if __name__=='__main__':
         receipts(version)
         main(TAG+TUNER,'retire','stages',guest=Notice,home=True,renderer=64,
              route170=True,worker194=True,menu_a011=True)
-    print(json.dumps(audit(version,idle=idle),indent=2,allow_nan=False))
+    if version=='A011-R15':
+        from check_a011_r14_capture import verify
+        from check_a011_clock_return import elapsed
+        result=verify(version)
+        result['clock']=elapsed(json.loads((ROOT/(TAG+TUNER)/'clock89.json').read_bytes()))
+    else:
+        result=audit(version,idle=idle)
+    print(json.dumps(result,indent=2,allow_nan=False))

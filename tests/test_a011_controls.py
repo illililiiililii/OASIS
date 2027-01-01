@@ -74,6 +74,21 @@ class Menu(unittest.TestCase):
         self.assertNotIn(panel.R14,panel.RAM_TRIALS)
         self.lineage(panel.R13,panel.R14)
 
+    def test_r15_keeps_owner_and_separates_stock_media(self):
+        self.route(panel.R15,'--r15',('a011r15-enhanced','2244','2245'))
+        self.assertEqual(panel.PANELS[panel.REAR_R15],panel.R15)
+        self.assertEqual(panel.driver_clusters(panel.R15),498)
+        self.assertNotIn(panel.R15,panel.RAM_TRIALS)
+        from check89_path import pin,APP,FILL
+        from check_a011_r14_warning import DISPATCH_PIN
+        from check_oasis93_side import RADIO_PIN
+        actual={APP:bytes.fromhex(RADIO_PIN)}
+        self.assertEqual(pin(actual,'a011r15-enhanced'),FILL)
+        with self.assertRaises(ValueError):
+            pin(actual,'a011r14-enhanced')
+        with self.assertRaises(ValueError):
+            pin({APP:bytes.fromhex(DISPATCH_PIN)},'a011r15-enhanced')
+
     def test_ram_trial_is_not_a_new_package_or_installed_r12(self):
         self.route(panel.DRAINED,'--media-head',('a011r12-enhanced','2204','2205'))
         self.assertEqual(panel.driver_clusters(panel.R12),497)

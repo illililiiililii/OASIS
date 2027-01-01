@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R15 ATTACH는 R14 수신기와 동일. `check_a011_aa_rear --run-r15`, `check_a011_tuner --r15` 및 `check_a011_controls --r15` 별도 2243·2245·2244 출력을 검사한다. 실제 실행 전 해당 설치 콜드 영수증 필수. 순정 gFile ARM으로 추가 압축 685개 검산. R15 회귀 136건 통과.
+
 - R15 후보와 R14 공통 기본형의 ARM 참조 각 178건 대조. `tests/check_oasis93_contract.py`와 [결과](research/gd13my-hardware-acceleration/oasis93/contract.json). 가상 준비 단계 진행 중. 설치 관리자가 누락된 Gate 자료는 본문 미확인으로 정지, 자동 재시도 금지.
 
 - OASIS 93 R15 후방 검증 경로와 현장 분석기 추가. 85109 시험 종료 또는 현재 단계 확인 후 진행. `check96_rear MatchedA011R15EnhancedUndo26` 및 `MatchedA011R15Enhanced26`, `check_a011_aa_rear --run-r15`는 해당 정상 메뉴 콜드 영수증 필수. 후방 실측이나 실폰 성공으로 간주하지 않는다.

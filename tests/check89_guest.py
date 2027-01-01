@@ -831,9 +831,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             assert type(machine).poll_irq is v.kernel.KernelRun.poll_irq and 'poll_irq' not in vars(machine)
             machine.poll_irq=reader(machine)
         output=Transfers89 if bus else Capture89
-        if tuner_a011 and version==R14:
+        if tuner_a011 and version in (R14,R15):
             from check_a011_controls import TUNER_CAPTURE_R14
-            if number==TUNER_CAPTURE_R14:
+            if number==(TUNER_CAPTURE_R14 if version==R14 else TRIALS[R15][2]):
                 from check_a011_r14_capture import RetiredMedia
                 assert output is Transfers89 and metered and not guidance117
                 output=RetiredMedia

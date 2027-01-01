@@ -90,7 +90,7 @@ DRIVER=PREFIX+'i30usb.dll'
 
 
 def options(args,*,tuner=False):
-    choices={():R4,('--r6',):R6,('--r7',):R7,('--r8',):R8,('--r9',):R9,('--r10',):R10,('--r11',):R11,('--r12',):R12,('--r13',):R13,('--r14',):R14,('--media-head',):DRAINED,('--full-mix',):MIX}
+    choices={():R4,('--r6',):R6,('--r7',):R7,('--r8',):R8,('--r9',):R9,('--r10',):R10,('--r11',):R11,('--r12',):R12,('--r13',):R13,('--r14',):R14,('--r15',):R15,('--media-head',):DRAINED,('--full-mix',):MIX}
     if not tuner:choices[('--mix-wave',)]=WAVE
     audit=args[:1]==['--audit']
     key=tuple(args[1:] if audit else args)
@@ -288,10 +288,15 @@ def summary(receipt):
         media=json.loads(src.read_bytes())[TARGET]
     else:
         media=record('enhanced',version)['files'][TARGET]
+    extra={}
+    if version==R15:
+        from check_oasis93_side import MEDIA,SIDE
+        assert json.loads(src.read_bytes())[SIDE]==MEDIA
+        extra['av_side']=MEDIA
     return dict(trial=FOOTER[1],physical=False,version=version,profile='enhanced',
                 cold=receipt['install-cold']['pin'],receiver='temporary laboratory',unchanged=125 if version==R15 else 124,
                 driver_clusters=driver_clusters(version),media_extents=receipt['install-cold']['media']['extents'],
-                media=media,aac=NEW,ui=UI)
+                media=media,aac=NEW,ui=UI,**extra)
 
 
 def audit_menu(version=R4):

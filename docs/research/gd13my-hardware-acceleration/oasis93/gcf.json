@@ -1,0 +1,79 @@
+{
+  "version": "A011-R15",
+  "physical": false,
+  "release": false,
+  "arm": {
+    "nav": {
+      "records": 2222,
+      "arm_checked": 100,
+      "max_live": 1117896,
+      "fault_id": 973,
+      "faults": {
+        "crc": [
+          -6,
+          -3,
+          0,
+          1051761
+        ],
+        "short": [
+          -6,
+          -3,
+          0,
+          1051761
+        ],
+        "oom": [
+          -6,
+          null,
+          0,
+          51761
+        ],
+        "gdi": [
+          0,
+          0,
+          0,
+          1051862
+        ]
+      },
+      "bytes": 28139349,
+      "sha256": "b387fe745259089adbce5580c93104cd87c5a8c26f24f0ee1d58c74c31dd8d01"
+    },
+    "av": {
+      "records": 675,
+      "arm_checked": 585,
+      "max_live": 1055688,
+      "fault_id": 477,
+      "faults": {
+        "crc": [
+          -6,
+          -3,
+          0,
+          1013104
+        ],
+        "short": [
+          -6,
+          -3,
+          0,
+          1013104
+        ],
+        "oom": [
+          -6,
+          null,
+          0,
+          13104
+        ],
+        "gdi": [
+          0,
+          0,
+          0,
+          1013205
+        ]
+      },
+      "bytes": 17150657,
+      "sha256": "8d91bfeea3ca4787756926b348cfcfe7528efbb194b483b3740873a067a2bf6c"
+    }
+  },
+  "gfile": "f038dcbefa1b2a0cbbd844a214f834b0b0bf6159eac914d9c433f1a3ac43909b",
+  "zlib": "53f9c62de6978e85f66d02162ed607bd07c2fb870db35ba6031c99f7df6da297",
+  "zlib_high": 9520,
+  "gdi_simulated": true
+}
