@@ -1,0 +1,73 @@
+{
+  "phase": "restore-applied",
+  "physical": false,
+  "release": false,
+  "trace": "91e6f04fa186bc57b5af8dc38966aa5e3e3d6d36ed58e3dbd3adf219c1bdec42",
+  "commands": 5062,
+  "events": [
+    {
+      "after": 0,
+      "matching": [
+        "r15_av",
+        "r15_manager",
+        "r15_side"
+      ]
+    },
+    {
+      "after": 114,
+      "matching": [
+        "r15_av",
+        "r15_manager"
+      ]
+    },
+    {
+      "after": 648,
+      "matching": [
+        "r15_av"
+      ]
+    },
+    {
+      "after": 728,
+      "matching": [
+        "r15_av",
+        "stock_manager"
+      ]
+    },
+    {
+      "after": 729,
+      "matching": [
+        "stock_manager"
+      ]
+    },
+    {
+      "after": 775,
+      "matching": [
+        "stock_av",
+        "stock_manager"
+      ]
+    }
+  ],
+  "removed_marker": 5041,
+  "manager_unmatched": [
+    [
+      648,
+      727
+    ]
+  ],
+  "r15_av_without_side": [
+    [
+      114,
+      647
+    ],
+    [
+      648,
+      727
+    ],
+    [
+      728,
+      728
+    ]
+  ],
+  "bootable": null,
+  "independent_recovery_proven": false
+}

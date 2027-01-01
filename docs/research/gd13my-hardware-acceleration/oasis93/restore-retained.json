@@ -1,0 +1,108 @@
+{
+  "version": "A011-R15",
+  "physical": false,
+  "release": false,
+  "data": {
+    "version": "A011-R15",
+    "side": "restore",
+    "physical": false,
+    "release": false,
+    "receipt": "ac14b988fe5e1b92aeeec7b47847ff589e35750c8ca656e23197853831d875d6",
+    "map_partition_sha256": "fbb98060ee11ca485e1b3277454acda19627f50758f56f31ff012c35b4d77750",
+    "map_files": 914,
+    "map_bytes": 3346862982,
+    "map_sectors": 7340032,
+    "profile_retained": true,
+    "history": {
+      "seed": {
+        "user_overlay": 3067,
+        "owned": 520,
+        "files": 18,
+        "different": 0,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "install-prepared": {
+        "user_overlay": 10036,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "install-applied": {
+        "user_overlay": 0,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "install-cold": {
+        "user_overlay": 859,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "restore-prepared": {
+        "user_overlay": 10177,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "restore-applied": {
+        "user_overlay": 0,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "restore-cold": {
+        "user_overlay": 908,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      }
+    }
+  },
+  "transactions": {
+    "install-applied": {
+      "trace": "6fc8986e6834b5c0584b646a324dafb6d1b13a0d659c5a0fcb48e391c6189006",
+      "peak_bytes": 165590528,
+      "margin_clusters": 4259,
+      "commands": 5046,
+      "rb_data_writes": 0,
+      "rb_fat_changes": 0,
+      "post_marker": 21
+    },
+    "install-cold": {
+      "files": 126,
+      "after_menu": 0,
+      "image": "59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb"
+    },
+    "restore-applied": {
+      "trace": "91e6f04fa186bc57b5af8dc38966aa5e3e3d6d36ed58e3dbd3adf219c1bdec42",
+      "peak_bytes": 165575168,
+      "margin_clusters": 4289,
+      "commands": 5062,
+      "rb_data_writes": 0,
+      "rb_fat_changes": 0,
+      "post_marker": 21,
+      "early_release": 646,
+      "freed": 39222,
+      "original_files_at_release": 119
+    },
+    "restore-cold": {
+      "files": 119,
+      "after_menu": 18,
+      "image": "da7348cf93aecd4637896f42d363f485560d547babb8a51a5fb60002425d72d4"
+    }
+  }
+}
