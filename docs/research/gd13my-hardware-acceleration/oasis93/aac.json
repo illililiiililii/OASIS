@@ -1,0 +1,126 @@
+{
+  "physical": false,
+  "release": false,
+  "scope": "R15 ARM decoder only; synthetic ADTS; no receiver or speakers",
+  "aac": "d4f1b7dd2a3da3f1e7dcb0ccc51f31702c356ea75e6ea1fa4785978a17754483",
+  "pcm_sha256": [
+    "8ba0e507036adee4ed524b4b9e745c74e3f1d1766eef729927045c6c5ca6aca6",
+    "a74db2ca1bc9df6311f2214e5abd27dddd7f1b9e2bab5262c25e58f10fc86cc0"
+  ],
+  "cases": [
+    {
+      "source": 0,
+      "cut": 0,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 0,
+      "cut": 1,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 0,
+      "cut": 3,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 0,
+      "cut": 4,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 0,
+      "cut": 11,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 0,
+      "cut": 16,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 0,
+      "cut": 31,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 0,
+      "cut": 32,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 0,
+      "cut": 33,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 1,
+      "cut": 0,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 1,
+      "cut": 1,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 1,
+      "cut": 3,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 1,
+      "cut": 4,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 1,
+      "cut": 11,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 1,
+      "cut": 16,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 1,
+      "cut": 31,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 1,
+      "cut": 32,
+      "rejoined": 33,
+      "bytes_live": 0
+    },
+    {
+      "source": 1,
+      "cut": 33,
+      "rejoined": 33,
+      "bytes_live": 0
+    }
+  ],
+  "matched_frames": 856,
+  "peak_committed": 786432,
+  "peak_heap": 773520,
+  "image": 904704,
+  "mapped": 917504,
+  "freed_on_detach": true
+}
