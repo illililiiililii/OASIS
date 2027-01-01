@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 2233과 Enhanced26을 검산하고 기존 cycle1 저널로 restore-prepared부터 이어간다. 16GiB 여유 유지, 예약 중지 유지.
+
 - 정상 install-cold 검증 후 check_a011_aa_rear --run-r14, check_a011_controls --r14, check_a011_tuner --r14 전용 경로를 사용한다. 승인된 실폰 미감지.
 
 - 정상 메뉴 준비 종료 시 install-prepared.json과 완료 로그를 대조한 뒤 install-applied, install-cold 순서로 진행. 중복 실행 금지.

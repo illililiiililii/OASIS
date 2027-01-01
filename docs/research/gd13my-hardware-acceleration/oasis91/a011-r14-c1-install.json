@@ -1,0 +1,101 @@
+{
+  "version": "A011-R14",
+  "physical": false,
+  "release": false,
+  "profile": "enhanced",
+  "cycle": "cycle1",
+  "origin": null,
+  "rows": [
+    {
+      "pin": "46953ea3b6242b39673db5e8acffd7d13199d34ca03f2f78006536c8e871fb44",
+      "overlay_sectors": [
+        4,
+        0,
+        10031
+      ],
+      "settings_count": 18,
+      "app_count": 119,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "phase": "install-prepared",
+      "receipt": "1788ea49dfe01e220423f4f63908e0042c7d4f69ff75b228eb72a2226633f6bb",
+      "verified": 44
+    },
+    {
+      "pin": "dec6e5a945435f19226318ce77ed8ccb51cc55e882d26a7fb93482c87590c50d",
+      "overlay_sectors": [
+        306170,
+        0,
+        0
+      ],
+      "settings_count": 18,
+      "app_count": 125,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "phase": "install-applied",
+      "receipt": "d0ec601cfadbc37e3e98120ec0bebcd2e675403d020fe8eba5b92908b6ebb249",
+      "media": {
+        "free": 72242,
+        "runs": [
+          [
+            326270,
+            66946
+          ],
+          [
+            5,
+            1501
+          ],
+          [
+            11480,
+            1223
+          ],
+          [
+            14408,
+            52
+          ],
+          [
+            14732,
+            83045
+          ]
+        ],
+        "extents": 5
+      },
+      "app_peak_bytes": 165590528,
+      "completion": {
+        "commands": 10144,
+        "post_marker": 21,
+        "freed_per_fat": [
+          967,
+          967
+        ],
+        "return_ticks": 247580
+      },
+      "volume_sha256": "0dca496547d6aff1b42b2c1e007dfaf299edc0a3eb14f6fdad66925159b446dd"
+    },
+    {
+      "pin": "cad232c27377aa6da7a76516544d7abb5e90b1e2e9f202314e43c7e91ad64dd6",
+      "overlay_sectors": [
+        0,
+        0,
+        878
+      ],
+      "settings_count": 18,
+      "app_count": 125,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "phase": "install-cold",
+      "receipt": "e0a47fed27aae7337f13d6ccb79213ccc3028ef95784e35e3aec101778c35af5",
+      "completion": {
+        "commands": 3230,
+        "first_menu": 16844021,
+        "confirmed": 16915593,
+        "later_writes": 20,
+        "settings_sha256": "bd6c2d5930aa9d693195c10aef2216a352a3aa817a24d5eafff634c71cbe52d0"
+      },
+      "volume_sha256": "0dca496547d6aff1b42b2c1e007dfaf299edc0a3eb14f6fdad66925159b446dd"
+    }
+  ]
+}
