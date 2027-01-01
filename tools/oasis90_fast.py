@@ -323,7 +323,7 @@ def setup(stack, guest, messages, hz, *, service=None):
     audio.start()
     stack.callback(audio.close)
     codec = 'PC UYVY' if getattr(service,'packed',False) else 'PC I420' if service else 'CE SW'
-    metric('AA90 ready |', codec, ', WinUSB, DMA, guarded phone, authenticated service')
+    metric('AA90 ready |', codec, ', WinUSB, DMA, guarded phone, awaiting authentication')
 
 
 EVENTS = {
@@ -460,7 +460,7 @@ class Live:
     park95_ticket = None
 
     def park95_observe(self,event):
-        if event in ('release','cleanup','version-failed'):
+        if event in ('release','cleanup','version-failed','unprovisioned14'):
             if self.phone_port.phone is None:
                 return
             ticket=object()

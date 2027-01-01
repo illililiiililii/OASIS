@@ -8,6 +8,7 @@ from oasis90_fast import connect, metric, receive_bt91
 
 
 class Standby:
+    start_bt = True
     def __init__(self, stack, messages, closing):
         self.thread = get_ident()
         self.stack, self.messages, self.closing = stack, messages, closing
@@ -135,7 +136,7 @@ class Standby:
             self.restore_cores()
         self.messages.put(('standby', None))
         metric('phone92', 'claimed')
-        if not reuse:
+        if not reuse and self.start_bt:
             receive_bt91(self.messages, guarded=True)
         return True
 

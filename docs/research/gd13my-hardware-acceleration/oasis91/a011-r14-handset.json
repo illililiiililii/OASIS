@@ -1,0 +1,58 @@
+{
+  "version": "A011-R14",
+  "profile": "enhanced",
+  "receiver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+  "cold_journal": "cad232c27377aa6da7a76516544d7abb5e90b1e2e9f202314e43c7e91ad64dd6",
+  "app_files": 125,
+  "manual_observation": true,
+  "physical_phone": true,
+  "physical_head_unit": false,
+  "port": "1-2",
+  "registered_phone_match": true,
+  "pc52_staging": false,
+  "external_bt_bridge": false,
+  "pc_video": false,
+  "aoa_protocol": 2,
+  "normal": "04e8:6860",
+  "accessory": "18d1:2d01",
+  "version_reply_validated": true,
+  "attach_guest_tick": 18079126,
+  "missing_certificate_guest_tick": 18192005,
+  "auth_complete": false,
+  "authenticated_frames": 0,
+  "media_fps": null,
+  "max_stall_s": null,
+  "stock_map_after_back": true,
+  "guest_exit": 0,
+  "first_normal_restore": "blocked_by_active_media",
+  "physical_media_tests": false,
+  "trial_dir": "r14-usb-20270101-174527",
+  "frames": {
+    "home": {
+      "name": "lcd7.png",
+      "sha256": "64fd91bf3daa0cbcc216175a948b7e6bd5d98ae7f98583650e17cc244ca773c9",
+      "saved_kst": "2027-01-01T17:49:00.929520"
+    },
+    "waiting": {
+      "name": "lcd8.png",
+      "sha256": "f1f1436fa9035c36e1f515308a7d7fc7a6a5343af517494fb72e92dab1bb8846",
+      "saved_kst": "2027-01-01T17:49:08.933755"
+    },
+    "connecting": {
+      "name": "lcd9.png",
+      "sha256": "bc16c8f35485e76585c5048e4316da9050e47f183171d0e671230e3f54189751",
+      "saved_kst": "2027-01-01T17:49:17.794921"
+    },
+    "auth_required": {
+      "name": "lcd10.png",
+      "sha256": "2f6cb1f1634373335927b7485cb60c9a43926e356611c99dfbaeed69d7f1b48f",
+      "saved_kst": "2027-01-01T17:49:26.927086"
+    },
+    "stock_map": {
+      "name": "lcd11.png",
+      "sha256": "391dc798655f0d041affae79643d717a3443d3dd47772d20f9072f92ebfa62cf",
+      "saved_kst": "2027-01-01T17:49:35.492267"
+    }
+  },
+  "release": false
+}
