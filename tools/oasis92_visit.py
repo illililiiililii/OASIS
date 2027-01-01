@@ -1,4 +1,4 @@
-"""Offline R14 review. Only read named local copies. Never issue an installation decision."""
+"""Offline R14 and R15 review. Only read named local copies. Never issue an installation decision."""
 import argparse
 import csv
 from collections import Counter
@@ -20,7 +20,14 @@ USB_EVENTS = ('usb_accessory_open', 'usb_accessory_end', 'usb_gate_cancelled', '
               'usb_invalid_length', 'usb_projection_interrupted', 'usb_transfer_close_failed',
               'usb_pipe_close_failed', 'usb_pipe_open_failed')
 STEPS = (b'attach', b'version', b'tls', b'request', b'auth', b'resume', b'frame')
-ENDS = (b'goodbye', b'release', b'cleanup', b'rejected', b'version-failed', b'stopped')
+# Closed event names from oasis90_fast.EVENTS and EXIT92. Never echo model,
+# session or device labels supplied in the log. EXIT92 is PC-only, and a
+# successful goodbye reply still cannot attest a normal USB role change.
+EXITS = tuple(b'end-' + bytes([code]) for code in b'123456789ABCD')
+INTERRUPTS = (b'rejected', b'version-failed', b'read', b'incomplete', b'receive', b'output')
+ENDS = (b'goodbye', b'release', b'cleanup', b'stopped') + INTERRUPTS + EXITS
+BOUNDARIES = (b'R14 verified', b'R15 verified', b'phone92 claimed', b'phone92 parked',
+              b'phone92 unavailable', b'navigation ready', b'AA90 ready ')
 ERRORS = (csv.Error, OSError, ValueError, LookupError, TypeError, RuntimeError, AssertionError,
           ArithmeticError, StopIteration)
 
@@ -30,10 +37,10 @@ def projection(data):
     counts = Counter()
     stage = None
     for line in data.splitlines():
-        if line.startswith((b'R14 verified', b'phone92 claimed', b'navigation ready')):
+        if line.startswith(BOUNDARIES):
             stage = None
             continue
-        if line.startswith(b'R14 phone version reply'):
+        if line == b'R14 phone version reply':
             event = b'version'
         elif line.startswith(b'AA90 '):
             event = line[5:].split(b' ', 1)[0]
@@ -47,10 +54,18 @@ def projection(data):
                 counts['reply_after_frame'] += 1
             stage = None
             continue
+        # Stock display can preempt a resumed route before its first frame.
+        # Require the new resume while keeping earlier authentication evidence.
+        if event == b'yield' and stage == len(STEPS)-1:
+            stage -= 1
         if stage is not None and stage < len(STEPS) and event == STEPS[stage]:
             stage += 1
             counts[event.decode()] += 1
+    faults = {key.decode(): counts[key.decode()] for key in INTERRUPTS + EXITS
+              if key not in (b'end-2', b'end-C') and counts[key.decode()]}
     return dict(ordered_counts=dict(counts), first_frame_sessions=counts['frame'],
+                wait_sequences=counts['attach'], sequences_without_frame=counts['attach']-counts['frame'],
+                fault_markers=faults, phone_attempts=None,
                 receiver_fps=None, touch=None, audible_output=None,
                 normal_usb_return=None, evidence='operator_log_only')
 
@@ -299,8 +314,14 @@ def review(folder, *, edition=EDITION):
             issues.extend('rear:missing_' + key for key in data['rear']['missing'])
     else:
         issues.append('rear:no_manual_timing')
-    if 'AA' in data and not data['AA']['first_frame_sessions']:
-        issues.append('AA:no_ordered_frame_evidence')
+    if 'AA' in data:
+        aa = data['AA']
+        if not aa['first_frame_sessions']:
+            issues.append('AA:no_ordered_frame_evidence')
+        if aa['sequences_without_frame']:
+            issues.append('AA:wait_without_frame')
+        if aa['fault_markers']:
+            issues.append('AA:interrupted_trace')
     issues.append('physical_checks_and_independent_recovery_required')
     return out
 
@@ -335,7 +356,13 @@ def brief(data):
         for key in ('RAW', 'ADTS'):
             rows.append(f"AAC {key}   기한 초과 {signals['AAC'][key]['over_frame_duration']}/96")
     if 'AA' in signals:
-        rows.append(f"AA   첫 영상 기록 {signals['AA']['first_frame_sessions']}회 · 지속 재생 미판정")
+        aa = signals['AA']
+        rows.append(f"AA   대기 {aa['wait_sequences']}회 · 첫 영상 기록 {aa['first_frame_sessions']}회"
+                    f" · 영상 뒤 종료 응답 {aa['ordered_counts'].get('reply_after_frame',0)}회"
+                    " · 연결 시도 횟수·지속 재생·USB 복귀 미판정")
+        if aa['fault_markers']:
+            rows.append('  중단 표식  ' + ' · '.join(
+                f'{name} {count}건' for name,count in aa['fault_markers'].items()))
     if 'PERF' in signals:
         p = signals['PERF']
         rows.append(f"표시 {p['fps']} fps · 연속 무표시 표본 {p['zero_picture_window_ms']} ms")

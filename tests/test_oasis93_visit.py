@@ -78,6 +78,47 @@ class Return(unittest.TestCase):
             self.assertNotIn('return-pre',r15_space(stages)['steps'])
         self.assertFalse(r15_space({})['safe_to_retry'])
 
+    def test_aa_never_joins_across_errors_or_parked_phone(self):
+        from oasis92_visit import projection
+        start = b'AA90 attach\nR14 phone version reply\nAA90 tls\nAA90 request\nAA90 auth\n'
+        end = b'AA90 resume\nAA90 frame\nAA90 goodbye\n'
+        for gap in (b'AA90 incomplete',b'AA90 read',b'AA90 receive',b'AA90 output',b'phone92 parked',
+                    b'phone92 unavailable',b'R15 verified APP',b'AA90 ready | SW',
+                    *(b'AA90 end-'+bytes([letter]) for letter in b'123456789ABCD')):
+            with self.subTest(gap=gap):
+                mixed = start + gap + b'\n' + end
+                result = projection(mixed + start + end)
+                self.assertEqual(result['wait_sequences'],2)
+                self.assertEqual(result['sequences_without_frame'],1)
+                self.assertEqual(result['first_frame_sessions'],1)
+                self.assertEqual(result['ordered_counts']['reply_after_frame'],1)
+                self.assertIsNone(result['phone_attempts'])
+                self.assertIsNone(result['normal_usb_return'])
+        preempt = start + b'AA90 resume\nAA90 yield\n'
+        self.assertEqual(projection(preempt + b'AA90 frame\n')['first_frame_sessions'],0)
+        self.assertEqual(projection(preempt + end)['first_frame_sessions'],1)
+        self.assertFalse(projection(start + end + b'AA90 end-C\nAA90 end-2\n')['fault_markers'])
+        self.assertFalse(projection(start.replace(b'reply',b'reply-failed')+end)['first_frame_sessions'])
+
+    def test_aa_good_frame_followed_by_guidance_stop(self):
+        stream = (b'AA90 attach\nR14 phone version reply\nAA90 tls\nAA90 request\n'
+                  b'AA90 auth\nAA90 resume\nAA90 frame\nAA90 end-D\nAA90 goodbye\n'
+                  b'AA90 attach\nAA90 private_word\nAA90 incomplete\n')
+        for side in ('A','B'):
+            base = self.root/'AA'/side
+            base.mkdir(parents=True)
+            (base/'status.log').write_bytes(stream)
+        result = self.read()
+        aa = result['inputs']['AA']
+        self.assertEqual(aa['fault_markers'],{'end-D':1,'incomplete':1})
+        self.assertEqual(aa['first_frame_sessions'],1)
+        self.assertNotIn('reply_after_frame',aa['ordered_counts'])
+        self.assertIn('AA:interrupted_trace',result['issues'])
+        self.assertIn('AA:wait_without_frame',result['issues'])
+        self.assertNotIn('AA:no_ordered_frame_evidence',result['issues'])
+        self.assertIn('end-D 1',brief(result))
+        self.assertNotIn('private_word',str(result))
+
     def test_incomplete_return(self):
         stock=baseline()['stock_app']
         test=side93()
