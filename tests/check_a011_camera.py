@@ -4,7 +4,7 @@ from hashlib import sha256
 import json
 import sys
 
-from check89_sync import A011_MATCH,A011_REPEAT_REAR
+from check89_sync import A011_MATCH,A011_REPEAT_REAR,R14_REPEAT_REAR
 from check_a011_pair import folder,read,app_files,TARGET,MEDIA95,NOTICES,R2,R3,R4,R5,R6,R7,R8,R9,R10,R11,R12,R13,R14
 from check_a011_cycle import (HOME,VERSION,ORDER,SEED,check,record,validate,observe,lab,
                               commands,selection)
@@ -72,12 +72,40 @@ def repeat_ready():
     changed_return(proof,row['restore-cold'])
 
 
+def repeat14_origin(first,cold,receipt):
+    from check_a011_lineage import R13_RETURN
+    if (not __debug__ or len(receipt)!=64 or any(c not in '0123456789abcdef' for c in receipt)
+            or receipt==R13_RETURN or first['receipt']!=receipt or cold['app_count']!=119
+            or cold['raw']['members']!=119 or cold['raw']['differing']!=0 or cold['marker'] is not None
+            or cold['cold_menu'] is not True or cold['overlay_sectors'][:2]!=[0,0]
+            or cold['media']['runs']==first['media']['runs']):
+        raise ValueError('require a distinct, fully restored R14 chain')
+
+
+def repeat14_ready():
+    """Bind both archived six-step checks before creating the PC trial directory."""
+    from check_a011_r14_receipts import verify
+    from check_a011_wait import DOC
+    from check_a011_lineage import read_receipt
+    first=None
+    for i in (1,2):
+        audit=verify('cycle'+str(i),'restore')
+        doc=DOC/f'a011-r14-c{i}-restore.json'
+        assert doc.resolve(strict=True)==doc and json.loads(doc.read_bytes())==audit
+        assert audit['origin']==first
+        first=audit['rows'][-1]['receipt']
+    row,pin=read_receipt(HOME/f'{R14}-enhanced-cycle2','restore-cold','enhanced',R14)
+    assert pin==first
+    repeat14_origin(row['first_return'],row['restore-cold'],audit['origin'])
+
+
 def installed(name):
     version=revision(name)
     profile=name.split('-')[1]
     restored=name.endswith('-undo')
     end='restore-cold' if restored else 'install-cold'
-    repeat=name==A011_MATCH[A011_REPEAT_REAR][0]
+    repeat14=name==A011_MATCH[R14_REPEAT_REAR][0]
+    repeat=repeat14 or name==A011_MATCH[A011_REPEAT_REAR][0]
     cycle='cycle2' if repeat else 'cycle1'
     dest=HOME/f'{version}-{profile}-{cycle}'
     receipt=dest/(end+'.json')
@@ -102,10 +130,14 @@ def installed(name):
     if repeat:
         from check_a011_cycle import first_return
         from check_a011_lineage import R13_RETURN
-        assert version==R13 and profile=='enhanced' and restored
+        assert version==(R14 if repeat14 else R13) and profile=='enhanced' and restored
         report['first_return']=first_return(HOME/f'{version}-{profile}-cycle1',
             json.loads(replay.read_bytes()),journals,report.copy(),stock,target,prior)
-        assert report['first_return']['receipt']==R13_RETURN
+        if repeat14:
+            from check_a011_wait import DOC
+            receipt14=json.loads((DOC/'a011-r14-c1-restore.json').read_bytes())['rows'][-1]['receipt']
+            assert report['first_return']['receipt']==receipt14
+        else:assert report['first_return']['receipt']==R13_RETURN
     for phase in ORDER[:ORDER.index(end)+1]:
         path=dest/phase/'writes.bin'
         saved=dest/(phase+'.json')
@@ -120,7 +152,12 @@ def installed(name):
     assert cold['media']['runs']==applied['media']['runs']
     if repeat:
         assert len(journals)==13
-        changed_return(report['first_return'],cold)
+        if repeat14:
+            from check_a011_wait import DOC
+            saved=json.loads((DOC/'a011-r14-c2-restore.json').read_bytes())
+            assert saved['origin']==receipt14 and lab.file_hash(receipt)==saved['rows'][-1]['receipt']
+            repeat14_origin(report['first_return'],cold,receipt14)
+        else:changed_return(report['first_return'],cold)
     return journals,actual
 
 

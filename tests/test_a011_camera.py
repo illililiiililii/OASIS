@@ -60,6 +60,7 @@ class CameraInputs(unittest.TestCase):
         expected={f'MatchedA011R{rev}{profile}{suffix}26'
                   for rev in range(1,15) for profile in ('Base','Enhanced') for suffix in ('','Undo')}
         expected.add('MatchedA011R13EnhancedUndoRepeat26')
+        expected.add('MatchedA011R14EnhancedUndoRepeat26')
         self.assertEqual(set(r1.A011_MATCH),expected)
         for key,(name,*_) in r1.A011_MATCH.items():
             with self.subTest(key=key):
@@ -118,6 +119,21 @@ class CameraInputs(unittest.TestCase):
                 r1.changed_return(proof,cold|change)
         with self.assertRaises(ValueError):
             r1.changed_return(dict(proof,receipt='0'*64),cold)
+
+    def test_r14_repeat_requires_own_first_return_and_distinct_chain(self):
+        from check_a011_lineage import R13_RETURN
+        p='a011r14-enhanced-repeat-undo'
+        self.assertEqual(r1.A011_MATCH[r1.R14_REPEAT_REAR],(p,'original','26','path'))
+        proof=dict(receipt='e'*64,media=dict(runs=[[2,3],[9,3]]))
+        cold=dict(app_count=119,raw=dict(members=119,differing=0),marker=None,cold_menu=True,
+                  overlay_sectors=[0,0,2],media=dict(runs=[[9,3],[2,3]]))
+        r1.repeat14_origin(proof,cold,proof['receipt'])
+        for invalid in (dict(media=proof['media']),dict(cold_menu=False),dict(marker='01'),
+                        dict(overlay_sectors=[0,1]),dict(raw=dict(members=119,differing=1))):
+            with self.assertRaises(ValueError):r1.repeat14_origin(proof,cold|invalid,proof['receipt'])
+        for pin in (R13_RETURN,'f'*64,'X'*64):
+            with self.assertRaises(ValueError):r1.repeat14_origin(proof,cold,pin)
+        with self.assertRaises(ValueError):r1.repeat14_origin(dict(proof,receipt=R13_RETURN),cold,R13_RETURN)
 
     def test_two_digit_revision_does_not_match_r1(self):
         from check89_live import A011_ENHANCED

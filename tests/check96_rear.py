@@ -34,6 +34,9 @@ def boot(key):
     if key==scenarios.A011_REPEAT_REAR:
         from check_a011_camera import repeat_ready
         repeat_ready()
+    if key==scenarios.R14_REPEAT_REAR:
+        from check_a011_camera import repeat14_ready
+        repeat14_ready()
     dest.mkdir()
     frames=[]
     edges=[]

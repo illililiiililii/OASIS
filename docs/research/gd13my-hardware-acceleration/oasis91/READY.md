@@ -713,3 +713,7 @@ D:/GD13MY-Dev-Interim/Workspace/astra88/A011-R14-{base,enhanced}-PC-HOLD. 읽기
 기본형과 개선형 설치·복원 정적 대조 이후 개선형 정상 메뉴로 install-prepared → install-applied → install-cold 진행. [check_a011_r14_receipts cycle1 install](a011-r14-c1-install.json). 준비 44파일, 적용 10144개 완료 명령 중 표식 삭제 뒤 21건, 양 FAT 각각 967클러스터 해제, 관리자 복귀 후 종료 확인. 가상 APP 최대 165590528바이트. 두 FAT와 원시 체인·125개 파일 검증. RBMedia 5구간으로 R13과 동일. 첫 메뉴 이후 20건의 추가 쓰기가 있었다. 총 3230건 완료, 설정 재검사 통과. 18개 설정 항목 중 사용자 스냅숏과 다른 것은 /drfish/ergpsres.log 한 개. 지도 영역 쓰기 0. 이 수치는 가상 관리자 결과로 실차 전원 차단 시점이 아니다.
 
 기록 공간 안전 확보를 위해 과거 가상 시험의 별도 파일 52개 및 이전 28개 저널·보고서에 NTFS 압축. 단일 링크·동일 파일 ID·내용 SHA-256 재검산. R13 보관본과 원본 비대상. 이전 거부 저널을 유지했다. 정상 메뉴 복원 및 두 번째 설치 콜드 판정 대기.
+
+### R14 · 재복원 후방 입력 분리
+
+MatchedA011R14EnhancedUndoRepeat26은 R14 전용이다. 첫 복원과 두 번째 복원에서 각각 6단계의 독립 검사 결과(a011-r14-c1-restore.json, a011-r14-c2-restore.json)가 실제 기록과 동일해야 새 폴더를 만들 수 있다. 실제 시험 입력은 순정에서 시작한 13개 저널을 재검산하며, R13 이력·동일 배치·지도 변경·불완전한 복원은 거부한다. test_a011_camera 및 test_a011_r14_close 13건 통과. 가상 CE 재복원 성공을 뜻하지 않는다.

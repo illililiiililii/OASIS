@@ -1,5 +1,7 @@
 # 다음 작업
 
+- check_a011_r14_receipts cycle1 restore 및 cycle2 restore의 검산 JSON을 각각 a011-r14-c1-restore.json, a011-r14-c2-restore.json으로 저장 후 MatchedA011R14EnhancedUndoRepeat26 판정.
+
 - 2236 가상 FM 초기값 미수신으로 AA 전 중단. 2237 독립 기록과 원래 제한으로 재확인. 준비 확인 후 복원 적용·콜드·후방 26M와 재설치. 예약 일시정지 유지.
 
 - 20M은 EarlierR14Enhanced20 별도 확인. 2236 PC 캡처 비교 진행. 2235는 이전 전체 검사 실패 유지.
