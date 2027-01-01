@@ -15,7 +15,7 @@ STOCK='EarlierR13Stock20'
 def check(row,key):
     profile=EARLY13[key][0]
     if (not __debug__ or row['key']!=key or row['physical'] is not False or
-            row['profile']!=profile or row['files']!=(125 if profile=='a011r13-enhanced' else 119) or
+            row['profile']!=profile or row['files']!=(125 if profile in ('a011r13-enhanced','a011r14-enhanced') else 119) or
             [(name,at) for name,at,_ in row['inputs']]!=steps(key) or
             any(not 0<=tick-at<100000 for _,at,tick in row['inputs'])):
         raise ValueError('wrong early contact or image')
@@ -55,9 +55,10 @@ def copy_window(key):
     from array import array
     from check96_copy_window import stock85,window
     if not __debug__ or key not in EARLY13:raise ValueError('verified 20M input required')
-    name=dict(zip(('EarlierR13'+n+'20' for n in ('Stock','Enhanced','Undo')),
+    rev='R14' if key.startswith('EarlierR14') else 'R13'
+    name=dict(zip(('Earlier'+rev+n+'20' for n in ('Stock','Enhanced','Undo')),
                   ('stock','enhanced','undo'),strict=True))[key]
-    report=(DOC/('a011-r13-earlier-'+name+'.json')).read_bytes()
+    report=(DOC/('a011-'+rev.lower()+'-earlier-'+name+'.json')).read_bytes()
     observation=json.loads(report)
     row=observation['observation']
     check(row,key)

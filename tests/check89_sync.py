@@ -78,7 +78,9 @@ MATCH96.update(A011_MATCH)
 # A distinct earlier gear input. Never use these to satisfy a 26M observation.
 EARLY13={'EarlierR13Stock20':('stock','original','20','path'),
          'EarlierR13Enhanced20':('a011r13-enhanced','original','20','path'),
-         'EarlierR13Undo20':('a011r13-enhanced-undo','original','20','path')}
+         'EarlierR13Undo20':('a011r13-enhanced-undo','original','20','path'),
+         'EarlierR14Enhanced20':('a011r14-enhanced','original','20','path'),
+         'EarlierR14Undo20':('a011r14-enhanced-undo','original','20','path')}
 MATCH96.update(EARLY13)
 PROFILES.update(MATCH96)
 
