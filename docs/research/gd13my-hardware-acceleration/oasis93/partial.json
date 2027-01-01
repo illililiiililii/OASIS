@@ -1,0 +1,46 @@
+{
+  "key": "MatchedA011R15Enhanced26",
+  "physical": false,
+  "release": false,
+  "strict_error": "ambiguous boundary",
+  "acquisition": {
+    "8": "FAIL unverified LCD",
+    "64": "FAIL unverified LCD"
+  },
+  "trace": "e540f4cd93f23a2ff8b72201661bab959b2a7169590dee332d9f544d17c50711",
+  "partial": [
+    {
+      "seq": 3,
+      "edge": "dma",
+      "tick": 71052,
+      "possible_end_pixels": [
+        30400
+      ]
+    },
+    {
+      "seq": 3,
+      "edge": "w1c",
+      "tick": 71063,
+      "possible_end_pixels": [
+        30944,
+        30945
+      ]
+    }
+  ],
+  "black_dma": 2,
+  "first_visible_ticks": 71052,
+  "full_ticks": 74460,
+  "dma_ticks": 64498,
+  "full_foreground": 23223,
+  "verified_rgb_edges": 128,
+  "tick_hz": 32768,
+  "returned": true,
+  "screens": {
+    "after": "6391e13ff0f0fd5c19a769bd80cc3626f1d0ae6936997dbd4acfba7bd68b6bb1",
+    "back": "6391e13ff0f0fd5c19a769bd80cc3626f1d0ae6936997dbd4acfba7bd68b6bb1",
+    "camera": "211f0e9d86b5b559d29894aec4d0d39d48ba9a91c20eb5afba7d7e70c78f7bab",
+    "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+    "map": "2f93167a1b6a21329a875bf9823a2e264ceb5f0ba7448fb6585d64d232488aa1"
+  },
+  "context": "a89bfa95d805ecaa0acf621bfbee355fafea6e45bcbbdbf1da99ccfcc1502afe"
+}
