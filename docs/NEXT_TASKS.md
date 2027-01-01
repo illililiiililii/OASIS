@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 등록 및 기존 엄격한 인증을 유지하는 R14 전용 실폰 시험 경로가 확인될 때 실제 AA 재검증. 일반 USB 유지.
+
 - R14 2차 복원 RBMedia 6구간. MatchedA011R14EnhancedUndoRepeat26 기록 후 check_a011_camera, check_a011_repeat_rear --r14.
 
 - 두 번째 복원 준비 PID 38996 종료 및 해시 확인 후 적용·콜드, 13개 저널의 26M 검증. 설치본과 복원본 판정 분리.

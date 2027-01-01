@@ -1,0 +1,23 @@
+{
+  "version": "A011-R14",
+  "physical": false,
+  "release": false,
+  "phone_session": false,
+  "driver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+  "desktop_prerequisite": "a1d26bfa8097f483297bb7df3d3369dbb28b486c70fa9bbd082bf8b4cfde199d",
+  "desktop_compatible": false,
+  "profiles": {
+    "base": {
+      "stock": 119,
+      "installed": 125,
+      "identity_path_references": 4,
+      "identity_files": 0
+    },
+    "enhanced": {
+      "stock": 119,
+      "installed": 125,
+      "identity_path_references": 4,
+      "identity_files": 0
+    }
+  }
+}
