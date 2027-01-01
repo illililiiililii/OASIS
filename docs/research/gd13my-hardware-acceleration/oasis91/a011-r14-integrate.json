@@ -1,0 +1,130 @@
+{
+  "version": "A011-R14",
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "staged": false,
+  "profiles": {
+    "base": {
+      "archive": [
+        "b9ae24a7f63a15e2fcbc2ab3e907df0f733e850b5f6f1b124e714ec824ef902b",
+        "efd9f33c381931835ec7a2ac27796461ae31818979e582fd28fa10fc2eb35dc1"
+      ],
+      "archive_bytes": [
+        2408,
+        7476721
+      ],
+      "stages": {
+        "install": {
+          "peak": 326406,
+          "margin": 1272
+        },
+        "before_release": {
+          "peak": 326396,
+          "margin": 1282
+        },
+        "no_release": {
+          "peak": 329121,
+          "margin": -1443
+        },
+        "conditional_restore": {
+          "peak": 323397,
+          "margin": 4281
+        }
+      },
+      "files_changed_from_r13": [
+        "/application/navi/i30usb.dll"
+      ],
+      "restore": "A010-factory6pc-PC-HOLD",
+      "restored": 119
+    },
+    "enhanced": {
+      "archive": [
+        "e004ee2b8404aa8633cc92c0f6ec48e91c1010e38f18afd747ff38af4a009084",
+        "741382a48df09a9e51094153d2a5b49d2e4c086c8aedc53dd799f0e606f58e47"
+      ],
+      "archive_bytes": [
+        2920,
+        14315380
+      ],
+      "stages": {
+        "install": {
+          "peak": 323428,
+          "margin": 4250
+        },
+        "before_release": {
+          "peak": 321944,
+          "margin": 5734
+        },
+        "no_release": {
+          "peak": 329127,
+          "margin": -1449
+        },
+        "conditional_restore": {
+          "peak": 323403,
+          "margin": 4275
+        }
+      },
+      "files_changed_from_r13": [
+        "/application/navi/i30usb.dll"
+      ],
+      "restore": "A010-select12pc-PC-HOLD",
+      "restored": 119,
+      "stock_media_control": {
+        "install": [
+          "efa20db80b604e76293233fe43566833087553f68fbb5e5a88eee5ad219f8268",
+          "b547a44a351a6fd92c87b262dd8636cd518033416655cd3d780eea8cb03fd8f6"
+        ],
+        "rollback": [
+          "2b0c805689563fb39ab1fbcbd7a66d930687f7cc6e4c5f926e459777285323d2",
+          "cd0ba893cbc284c4e141e4aa45c88bb72fe087c47c136d6c24f5a874b9cf4605"
+        ],
+        "omitted": "/application/av/rbmedia_lit.gcf",
+        "untouched_stock_files": 108,
+        "stages": {
+          "install": {
+            "peak": 323427,
+            "margin": 4251
+          },
+          "before_release": {
+            "peak": 321944,
+            "margin": 5734
+          },
+          "no_release": {
+            "peak": 329126,
+            "margin": -1448
+          },
+          "conditional_restore": {
+            "peak": 323402,
+            "margin": 4276
+          }
+        },
+        "writes": [
+          17,
+          11
+        ],
+        "design_equivalent": false,
+        "accepted": false
+      }
+    }
+  },
+  "source": {
+    "ce_aa_projection.c": "68674c5957cd251906c8202ea373b271119b99ebb7276758c374d5885989e36c",
+    "ce_aa_native_display.cpp": "c8e85a4a51f1d686a6ebcd9ee6503f3881a3d6fbcacc37c7561202687d9914d8",
+    "ce_aa_video.c": "a9c58d65ebfbe1e572f646ae6833af6ce02cee33cb4d99417bb3203836ba0279",
+    "experiments/touch_read.inc": "f47863de5c8a27baa699b99bd7df61137b0fbcbd4e41cbf0b1dd8536c5a5f27f",
+    "ce_wave.c": "cf6e34b4d488256e47311be420e0495a61a54d3038f1cff6ab9b9af86b854f27",
+    "ce_aa_usb_client.c": "fc58835027f6886cea752400a051a69d2accac29c4fef27b263642c25ee5a8ac",
+    "experiments/guide_retry.inc": "91761dd70c4bb1b5c4da8a65802a23b8f39578e9201f71f3b87eb702ed5fa1d9",
+    "experiments/touch_swipe.h": "917b6854abe441e89e7e0e9ece66769fc67b15f4630e26eb1162ae154bb6f164",
+    "experiments/route_acquire.h": "2c0da1bc18be212bbcc931d9970d4842c940c5f88304120e55abbf0da9461f3b"
+  },
+  "modules": {
+    "/application/navi/i30aa.exe": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f",
+    "/application/navi/i30nav.dll": "2edcd96d3bb46234aeacf846023075606d335ff72df32e8282827e24c492fd48",
+    "/application/navi/i30usb.dll": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+    "/application/navi/i30lc50.dll": "d4f1b7dd2a3da3f1e7dcb0ccc51f31702c356ea75e6ea1fa4785978a17754483"
+  },
+  "controls": 10,
+  "usb_cases": 26
+}
