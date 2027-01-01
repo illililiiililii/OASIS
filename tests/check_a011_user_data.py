@@ -68,6 +68,12 @@ def run(version,side,cycle='cycle1',repeat=None):
             assert {k:v for k,v in receipt.items() if k!=phase}==previous
         previous=receipt
         journals.append((root/phase/'writes.bin',receipt[phase]['pin']))
+    return audit_volumes(root,journals,sequence,version,side,pin,cycle,proof,repeat)
+
+
+def audit_volumes(root,journals,sequence,version,side,pin,cycle,proof,repeat):
+    if not __debug__ or root.resolve(strict=True)!=root:
+        raise ValueError('checked local menu root only')
     assert all(path.resolve(strict=True)==path for path,_ in journals)
     history={}
     with lab.hold(lab.STOCK,lab.MEDIA,journals),lab.MEDIA.open('rb') as media,lab.STOCK.open('rb') as app:
@@ -97,7 +103,7 @@ def run(version,side,cycle='cycle1',repeat=None):
                 data[offset:offset+512]=sector
             overlays.update(user)
             owned=settings(data)
-            if (cycle=='cycle2' or version==R14) and phase in ('install-cold','restore-cold'):
+            if (cycle=='cycle2' or version in (R14,'A011-R15')) and phase in ('install-cold','restore-cold'):
                 from check_a011_cold_settle import validate
                 report=root/phase/'report.json'
                 assert report.resolve(strict=True)==report
