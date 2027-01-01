@@ -1,11 +1,11 @@
-"""Read-only R7 through R13 inventory review. No removable drive or publication path."""
+"""Read-only R7 through R14 inventory review. No removable drive or publication path."""
 from hashlib import sha256
 import json
 from pathlib import PurePosixPath
 import shutil
 import sys
 
-from check_a011_archive import APP,HOME,ROOT,ROLES,CHECKSUMS,_local,_regular,record,R6,R7,R8,R9,R10,R11,R12,R13
+from check_a011_archive import APP,HOME,ROOT,ROLES,CHECKSUMS,_local,_regular,record,R6,R7,R8,R9,R10,R11,R12,R13,R14
 from check_a011_readback import DOC
 from oasis91_archive import run as kits
 
@@ -71,11 +71,14 @@ INVENTORY12='11205bb8669ec57ef26707622052693b095cd3b5e51d83283f9dc490c714c0a9'
 INVENTORY13='e04934ace2941a26a1e79471f326017e5fbc8f9b658923b73c6e60140ccf5c8f'
 
 
-def review(*,r8=False,r9=False,r10=False,r11=False,r12=False,r13=False):
-    if sum((r8,r9,r10,r11,r12,r13))>1:raise ValueError('select one inventory')
+INVENTORY14='bf0e67ef712a47b91d2e1802905a0477fb929fa5f0a21c27d742dc70c3282273'
+
+
+def review(*,r8=False,r9=False,r10=False,r11=False,r12=False,r13=False,r14=False):
+    if sum((r8,r9,r10,r11,r12,r13,r14))>1:raise ValueError('select one inventory')
     if not __debug__ or ROOT.parent!=HOME.parent/'astra92':
         raise ValueError('fixed local workspace only')
-    version,prior,pin=((R13,R12,INVENTORY13) if r13 else (R12,R11,INVENTORY12) if r12 else (R11,R10,INVENTORY11) if r11 else (R10,R9,INVENTORY10) if r10 else (R9,R8,INVENTORY9) if r9 else
+    version,prior,pin=((R14,R13,INVENTORY14) if r14 else (R13,R12,INVENTORY13) if r13 else (R12,R11,INVENTORY12) if r12 else (R11,R10,INVENTORY11) if r11 else (R10,R9,INVENTORY10) if r10 else (R9,R8,INVENTORY9) if r9 else
                        (R8,R7,INVENTORY8) if r8 else (R7,R6,INVENTORY))
     raw=(DOC/'oasis91'/(version.lower()+'-inventory.json')).read_bytes().replace(b'\r\n',b'\n')
     assert sha256(raw).hexdigest()==pin
@@ -102,5 +105,5 @@ def review(*,r8=False,r9=False,r10=False,r11=False,r12=False,r13=False):
 
 
 if __name__=='__main__':
-    if sys.argv[1:] not in ([],['--r8'],['--r9'],['--r10'],['--r11'],['--r12'],['--r13']):raise ValueError('local PC inventory only')
-    print(json.dumps(review(r8=sys.argv[1:]==['--r8'],r9=sys.argv[1:]==['--r9'],r10=sys.argv[1:]==['--r10'],r11=sys.argv[1:]==['--r11'],r12=sys.argv[1:]==['--r12'],r13=sys.argv[1:]==['--r13']),indent=2,allow_nan=False))
+    if sys.argv[1:] not in ([],['--r8'],['--r9'],['--r10'],['--r11'],['--r12'],['--r13'],['--r14']):raise ValueError('local PC inventory only')
+    print(json.dumps(review(r8=sys.argv[1:]==['--r8'],r9=sys.argv[1:]==['--r9'],r10=sys.argv[1:]==['--r10'],r11=sys.argv[1:]==['--r11'],r12=sys.argv[1:]==['--r12'],r13=sys.argv[1:]==['--r13'],r14=sys.argv[1:]==['--r14']),indent=2,allow_nan=False))

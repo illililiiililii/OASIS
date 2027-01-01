@@ -8,7 +8,7 @@ from pathlib import Path
 import stat
 import sys
 
-from check_a011_readback import R3,R4,R5,R6,R7,R8,R9,R10,R11,R12,R13,record,folder
+from check_a011_readback import R3,R4,R5,R6,R7,R8,R9,R10,R11,R12,R13,R14,record,folder
 from check_a011_pair import HOME
 from oasis61_field import _local,_regular
 from oasis91_archive import ROOT,ROLES,CHECKSUMS
@@ -78,9 +78,9 @@ def compare_sets(items):
 
 
 def review():
-    if not __debug__ or sys.argv[1:] not in ([],['--r4'],['--r5'],['--r6'],['--r7'],['--r8'],['--r9'],['--r10'],['--r11'],['--r12'],['--r13']) or _local(ROOT.parent)!=HOME.parent/'astra92':
+    if not __debug__ or sys.argv[1:] not in ([],['--r4'],['--r5'],['--r6'],['--r7'],['--r8'],['--r9'],['--r10'],['--r11'],['--r12'],['--r13'],['--r14']) or _local(ROOT.parent)!=HOME.parent/'astra92':
         raise ValueError('fixed local inventories only')
-    version={():R3,('--r4',):R4,('--r5',):R5,('--r6',):R6,('--r7',):R7,('--r8',):R8,('--r9',):R9,('--r10',):R10,('--r11',):R11,('--r12',):R12,('--r13',):R13}[tuple(sys.argv[1:])]
+    version={():R3,('--r4',):R4,('--r5',):R5,('--r6',):R6,('--r7',):R7,('--r8',):R8,('--r9',):R9,('--r10',):R10,('--r11',):R11,('--r12',):R12,('--r13',):R13,('--r14',):R14}[tuple(sys.argv[1:])]
     dest=ROOT.parent/(version+'-inventory-PC-HOLD')
     kits={}
     for restore in (False,True):

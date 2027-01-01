@@ -728,3 +728,11 @@ MatchedA011R14EnhancedUndoRepeat26은 R14 전용이다. 첫 복원과 두 번째
 - 재검증에서 첫 화면 뒤 26회 추가 쓰기, 3431회 완료, 마지막 관측 17366746틱과 장치 확인 17367008틱 일치. 해당 재실행에서는 대기 취소 없이 완료됐다. APP와 지도 추가 쓰기 0, 사용자 항목 18개 중 /drfish/ergpsres.log만 달랐다. 메뉴 완료와 실제 전원 차단 시점을 동일시하지 않는다. 2차 설치·복원과 후방 26M는 별도다.
 
 최소 공간 보전을 위해 종료된 구형 가상 시험 파일 7개(재구성한 oasis26 PC 사본 포함)에 NTFS 압축만 적용했다. 단일 링크, 파일 ID, 크기와 SHA-256 재확인. 298913666 B 절약. 원본, 예비본과 R13 보관본은 유지했다.
+
+### 2027-01-01 12:41 KST · 양형 PC 시험본과 대응 복원본 재독
+
+[check_a011_archive --r14](a011-r14-inventory.json)와 [check_a011_delivery --r14](a011-r14-delivery.json)로 두 설치본 및 두 복원본 각 44건을 재독했다. 이전 R13 설치본과 비교하면 두 형식 각각 GD13MY/APP.hdr, APP.spd.000, install.crc와 i30_2013.ver가 바뀌었다. 복원본 차이는 0개다. 원본 지도 3개의 읽기 전용 공유만 허용했다. 역할별 SHA256SUMS.txt는 Workspace/astra92/A011-R14-inventory-PC-HOLD 아래에 작성했다. 영상·음향 및 후방 실패를 해제하는 판정은 없다.
+
+- 개선형 2632030980 B, 기본형 2625191619 B. PC 위치는 Workspace/astra88/A011-R14-enhanced-PC-HOLD/USB 및 A011-R14-base-PC-HOLD/USB다.
+- 개선형 대응 복원은 A010-select12pc-PC-HOLD/USB, 기본형은 A010-factory6pc-PC-HOLD/USB. check_a011_reserve verify로 R13 보관 폴더의 전체 APP 예비 119개와 Gate 0, SW·AAC 보존을 확인했다. 예비본은 관리자 기동 불능 시 독립 부팅 복구 수단이 아니다.
+- 기존 파일별 목록과 원본 경로를 유지한다. 4개 트리를 추가로 복사할 경우 여유 16 GiB 기준을 충족하지 못하므로 별도 중복 복사나 실물 USB 기록은 하지 않았다. 보관 검사 단위시험 6건 통과.
