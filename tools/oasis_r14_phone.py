@@ -49,8 +49,13 @@ class InstalledProbe:
             valid = (phone is not None and phone is self.owner14 and phone.version_packet is not None
                      and self.projection is None and not phone.closed
                      and (self.reply14 is None or phone.version_packet is self.reply14))
+            if event in ('missing', 'painted', 'stopped') or self.phase14 is not None:
+                metric('R14 pre-auth', self.clock_ticks(), self.phase14, event, 'same reply', valid)
             if event == 'missing':
-                metric('R14 certificate unavailable', self.clock_ticks(), 'version', valid)
+                # CE can report the same configuration error twice. It is
+                # never proof of paint, listener exit, or a fresh response.
+                if valid and self.phase14 == 'missing':
+                    continue
                 if valid and self.phase14 == 'attach':
                     self.phase14, self.reply14 = 'missing', phone.version_packet
                     self.messages.put(('fault','실폰 버전 응답 확인  ·  설치본 인증서 미등록'))

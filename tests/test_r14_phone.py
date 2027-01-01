@@ -36,7 +36,9 @@ class InstalledR14(TestCase):
     @patch('oasis90_fast.metric')
     def test_splits_and_busy(self, base_log, log):
         for case in ('complete','unclaimed','no-reply','closed','projected','new-phone',
-                     'no-paint','no-stop','stale','tls','reordered','restart','new-reply'):
+                     'no-paint','no-stop','stale','tls','reordered','restart','new-reply',
+                     'duplicate','duplicate-split','duplicate-new-reply','duplicate-no-stop',
+                     'duplicate-no-paint','duplicate-tls','duplicate-after-paint'):
             guest = Probe()
             guest.send(ATTACH)
             if case == 'no-reply':
@@ -51,6 +53,17 @@ class InstalledR14(TestCase):
                 guest.send(PAINTED)
             guest.send(MISSING[:-1])
             guest.send(MISSING[-1:])
+            if case.startswith('duplicate') and case != 'duplicate-after-paint':
+                if case == 'duplicate-new-reply':
+                    guest.phone_port.phone.version_packet = bytes(bytearray(b'reply'))
+                if case == 'duplicate-tls':
+                    guest.send(TLS)
+                if case == 'duplicate-split':
+                    guest.send(MISSING[:15])
+                    guest.send(MISSING[15:])
+                else:
+                    guest.send(MISSING)
+                self.assertIsNone(guest.park95_ticket)
             if case == 'new-phone':
                 guest.phone_port.phone = SimpleNamespace(version_packet=b'other',closed=False)
             if case == 'new-reply':
@@ -59,17 +72,20 @@ class InstalledR14(TestCase):
                 guest.send(ATTACH)
             if case == 'tls':
                 guest.send(TLS)
-            if case not in ('no-paint','reordered'):
+            if case not in ('no-paint','reordered','duplicate-no-paint'):
                 guest.send(PAINTED)
+            if case == 'duplicate-after-paint':
+                guest.send(MISSING)
             self.assertIsNone(guest.park95_ticket)
             self.assertTrue(guest.session94)
-            if case != 'no-stop':
+            if case not in ('no-stop','duplicate-no-stop'):
                 guest.send(STOPPED[:12])
                 guest.send(STOPPED[12:]+(ATTACH if case=='restart' else b''))
             guest.send(b'.')
-            self.assertEqual(guest.park95_ticket is not None, case=='complete', case)
-            self.assertEqual(guest.session94,case!='complete',case)
-            if case == 'complete':
+            complete = case in ('complete','duplicate','duplicate-split')
+            self.assertEqual(guest.park95_ticket is not None, complete, case)
+            self.assertEqual(guest.session94,not complete,case)
+            if complete:
                 guest.send(ATTACH)
                 self.assertIsNone(guest.park95_ticket)
                 self.assertTrue(guest.session94)
