@@ -1,0 +1,88 @@
+{
+  "version": "A011-R14",
+  "profile": "enhanced",
+  "release": false,
+  "physical": false,
+  "phone": false,
+  "status": "PC-HOLD",
+  "members": 125,
+  "files": 44,
+  "receiver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+  "matches_r14": true,
+  "sums_sha256": "48bccad84eaabec0f49731a141dcb9f89591c744c33bfd50f86db1daf8b5c028",
+  "archive": [
+    "c73f940f2da5092d0749394116279f500167ad8cb127c35385a68d22944632d0",
+    "07903bd978384cda10cfcd9a42a005baf4a70bf7fecad9b418270af6421f7fa9"
+  ],
+  "runtime": {
+    "rom": "061fc6f8451141395ffcfed0e110f238f62215d1ccb5f29a58ea83fbb1fac9c9",
+    "imports": {
+      "i30aa.exe": 46,
+      "i30nav.dll": 62,
+      "i30usb.dll": 54,
+      "i30ddraw.dll": 12,
+      "i30sf9.dll": 2,
+      "i30lc50.dll": 2
+    },
+    "checked": 178,
+    "sw_providers": [
+      "i30lc50.dll",
+      "i30sf9.dll"
+    ],
+    "identity_in_payload": false,
+    "field_eligible": false,
+    "physical_test": false
+  },
+  "rollback": "A010-select12pc-PC-HOLD",
+  "origin": [
+    "aa5f5bba47c9738c7f937310d435606b2a795436ce3b85dd820acba7e2e9da46",
+    "bab574fbe6442f320218eec7d5da3c233fec12b114bbd4af4f6a746ecf5f7267"
+  ],
+  "arm": {
+    "driver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+    "size": 254976,
+    "trials": [
+      {
+        "case": "version",
+        "events": [
+          "Switch",
+          "Version",
+          "AuthRequired",
+          "Ready"
+        ],
+        "file_reads": 2,
+        "transfers_closed": 2,
+        "version_writes": 1
+      },
+      {
+        "case": "version-disconnect",
+        "events": [
+          "Switch",
+          "Failure"
+        ],
+        "file_reads": 0,
+        "transfers_closed": 1,
+        "version_writes": 1
+      },
+      {
+        "case": "version",
+        "events": [
+          "Switch",
+          "Version",
+          "AuthRequired",
+          "Ready"
+        ],
+        "file_reads": 2,
+        "transfers_closed": 2,
+        "version_writes": 1
+      }
+    ],
+    "media": false,
+    "tls_started": false
+  },
+  "blockers": [
+    "no device registration in APP",
+    "rollback camera",
+    "independent recovery"
+  ]
+}
