@@ -30,8 +30,9 @@ def timing(raw):
                 or black + partial > full-on):
             raise ValueError('inconsistent observation')
         period = Fraction(1000*den, num)
-        seen[key] = (period, image-on, full-on)
+        seen[key] = (period, image-on, full-on, warning-on, guides-on, back-off, touch-off, black, partial)
         result.append(dict(state=state, context=mode, trial=trial, first_ms=float((image-on)*period),
+                           warning_ms=float((warning-on)*period), guides_ms=float((guides-on)*period),
                            complete_ms=float((full-on)*period), release_ms=float((back-off)*period),
                            touch_recovered_ms=float((touch-off)*period), black=black, partial=partial,
                            sound=sound, sample_period_ms=float(period)))
@@ -43,13 +44,21 @@ def timing(raw):
         state, mode, trial = (entry[k] for k in ('state','context','trial'))
         if state == 'stock' or mode == 'aa':
             continue
-        period, first, full = seen[state,mode,trial]
+        period, first, full, *details = seen[state,mode,trial]
         ref = seen.get(('stock',mode,trial))
         if ref is None or ref[0] != period:
             issues.append('no_matching_baseline')
             continue
         entry['first_delta_ms'] = float((first-ref[1])*period)
         entry['full_delta_ms'] = float((full-ref[2])*period)
+        for name, new, old in zip(('warning','guides','release','touch','black','partial'),
+                                  details, ref[3:], strict=True):
+            if name in ('black','partial'):
+                entry[name+'_delta_frames'] = new-old
+            else:
+                entry[name+'_delta_ms'] = float((new-old)*period)
+            if new > old:
+                issues.append('regression_'+name)
         if first > ref[1] or full > ref[2]:
             issues.append('slower_than_stock')
     missing = [s+'_'+m for s in STATES for m in MODES

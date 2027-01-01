@@ -26,6 +26,23 @@ class Timing(unittest.TestCase):
             self.assertIn('no_matching_baseline',out['flags'])
             self.assertNotIn('full_delta_ms',out['records'][1])
 
+    def test_identical_full_time_can_hide_missing_early_safety_content(self):
+        before = ROW.replace('16,17,17','15,15,17')
+        after = ROW.replace('stock','restored').replace('28,29,2','29,31,3')
+        out = timing((HEADER+before+after).encode())
+        event = out['records'][1]
+        for k in ('warning','guides','release','touch','black'):
+            self.assertIn('regression_'+k,out['flags'])
+        self.assertNotIn('regression_partial',out['flags'])
+        self.assertEqual(event['black_delta_frames'],1)
+        self.assertEqual(event['full_delta_ms'],0.0)
+        self.assertAlmostEqual(event['guides_delta_ms'],2002/30)
+        from oasis92_visit import brief
+        text = brief(dict(inputs={'rear':out},edition='a011-r15-enhanced',issues=out['flags']))
+        self.assertIn('경고 +33.4',text)
+        self.assertIn('터치 +66.7',text)
+        self.assertIn('보류',text)
+
     def test_malformed(self):
         for row in ('', ROW+ROW, ROW.replace('1001','0'), ROW.replace('stock,map','restored,aa'),
                     ROW.replace('15,16','28,16'), ROW.replace('2,1,PASS','7,2,PASS')):

@@ -280,7 +280,14 @@ def brief(data):
         rows.append(f"표시 {p['fps']} fps · 연속 무표시 표본 {p['zero_picture_window_ms']} ms")
     for row in signals.get('rear', {}).get('records', ()):
         rows.append(f"{row['state']} {row['context']} #{row['trial']}   첫 영상 {row['first_ms']:.1f} ms"
-                    f" · 전체 합성 {row['complete_ms']:.1f} ms")
+                    f" · 경고 {row['warning_ms']:.1f} · 선 {row['guides_ms']:.1f} · 전체 합성 {row['complete_ms']:.1f} ms"
+                    f" · 복귀 {row['release_ms']:.1f} · 터치 {row['touch_recovered_ms']:.1f} ms"
+                    f" · 검정/부분 {row['black']}/{row['partial']} · 경고음 {row['sound']}")
+        if 'full_delta_ms' in row:
+            rows.append('  순정 대비(ms) ' + ' · '.join(
+                f"{title} {row[name+'_delta_ms']:+.1f}" for title, name in zip(
+                    ('최초','경고','선','완성','복귀','터치'),
+                    ('first','warning','guides','full','release','touch'))))
     return '\n'.join([*rows, '중단 또는 확인할 항목', *dict.fromkeys(data['issues'])])
 
 
