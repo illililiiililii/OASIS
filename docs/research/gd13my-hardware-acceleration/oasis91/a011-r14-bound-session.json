@@ -1,0 +1,344 @@
+{
+  "version": "A011-R14",
+  "physical": false,
+  "phone": false,
+  "release": false,
+  "installed": false,
+  "public_driver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+  "session": {
+    "shared_owner_rejected": [
+      0,
+      4,
+      8,
+      11
+    ],
+    "handles_after": 0,
+    "prior": {
+      "motion": "2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50",
+      "sessions": [
+        {
+          "pending": "Failure",
+          "delay": 10,
+          "events": [
+            "Switch",
+            "Version",
+            "Media",
+            "Ready"
+          ]
+        },
+        {
+          "pending": "Failure",
+          "delay": 2900,
+          "events": [
+            "Switch",
+            "Version",
+            "Media",
+            "Ready"
+          ]
+        },
+        {
+          "pending": "Ready",
+          "delay": 30,
+          "events": [
+            "Switch",
+            "Version",
+            "Media",
+            "Ready"
+          ]
+        },
+        {
+          "pending": "Failure",
+          "delay": 2990,
+          "events": [
+            "Switch",
+            "Version",
+            "Media",
+            "Ready"
+          ]
+        }
+      ],
+      "paths": [
+        {
+          "next_guide": false,
+          "error": null,
+          "loss": 0,
+          "released": true,
+          "granted": true,
+          "observation": [
+            [
+              5,
+              false,
+              0
+            ],
+            [
+              6,
+              false,
+              0
+            ],
+            [
+              7,
+              false,
+              0
+            ],
+            [
+              8,
+              false,
+              0
+            ],
+            [
+              10,
+              false,
+              0
+            ],
+            [
+              11,
+              false,
+              0
+            ]
+          ],
+          "opens": 1,
+          "acks": 1,
+          "exact_pcm_bytes": 3840,
+          "video": 12,
+          "video_ack": 12,
+          "status_bits": [
+            153,
+            155,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            0
+          ]
+        },
+        {
+          "next_guide": true,
+          "error": null,
+          "loss": 0,
+          "released": true,
+          "granted": true,
+          "observation": [
+            [
+              5,
+              false,
+              0
+            ],
+            [
+              6,
+              false,
+              0
+            ],
+            [
+              7,
+              false,
+              0
+            ],
+            [
+              8,
+              false,
+              0
+            ],
+            [
+              10,
+              false,
+              0
+            ],
+            [
+              11,
+              false,
+              0
+            ]
+          ],
+          "opens": 2,
+          "acks": 2,
+          "exact_pcm_bytes": 7680,
+          "video": 12,
+          "video_ack": 12,
+          "status_bits": [
+            153,
+            155,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            155,
+            139,
+            139,
+            0
+          ]
+        },
+        {
+          "next_guide": true,
+          "error": "deny",
+          "loss": 1,
+          "released": true,
+          "granted": true,
+          "observation": [
+            [
+              5,
+              false,
+              0
+            ],
+            [
+              6,
+              false,
+              0
+            ],
+            [
+              7,
+              false,
+              0
+            ],
+            [
+              8,
+              false,
+              0
+            ],
+            [
+              10,
+              false,
+              0
+            ],
+            [
+              11,
+              false,
+              0
+            ]
+          ],
+          "opens": 1,
+          "acks": 1,
+          "exact_pcm_bytes": 3840,
+          "video": 12,
+          "video_ack": 12,
+          "status_bits": [
+            153,
+            155,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            0
+          ]
+        },
+        {
+          "next_guide": true,
+          "error": "rear",
+          "loss": 1,
+          "released": true,
+          "granted": true,
+          "observation": [
+            [
+              5,
+              false,
+              0
+            ],
+            [
+              6,
+              false,
+              0
+            ],
+            [
+              7,
+              false,
+              0
+            ],
+            [
+              8,
+              false,
+              0
+            ],
+            [
+              10,
+              false,
+              0
+            ],
+            [
+              11,
+              false,
+              0
+            ]
+          ],
+          "opens": 2,
+          "acks": 1,
+          "exact_pcm_bytes": 3840,
+          "video": 12,
+          "video_ack": 12,
+          "status_bits": [
+            153,
+            155,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            139,
+            0
+          ]
+        }
+      ],
+      "openings": [
+        {
+          "bits": 129,
+          "refused": false,
+          "prepared": 16
+        },
+        {
+          "bits": 129,
+          "refused": false,
+          "prepared": 16
+        },
+        {
+          "bits": 131,
+          "refused": false,
+          "prepared": 16
+        },
+        {
+          "bits": 129,
+          "refused": false,
+          "prepared": 16
+        },
+        {
+          "bits": 131,
+          "refused": true,
+          "prepared": 0
+        },
+        {
+          "bits": 129,
+          "refused": false,
+          "prepared": 16
+        },
+        {
+          "bits": 131,
+          "refused": false,
+          "prepared": 16
+        }
+      ],
+      "listener_sequences": 64,
+      "speaker_verified": false
+    }
+  },
+  "identity": "temporary laboratory",
+  "profiles": [
+    "base",
+    "enhanced"
+  ]
+}

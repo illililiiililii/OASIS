@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R14 양형 공개 USB 바이너리 검산 및 동등 소스 임시 인증 ARM 4세션 통과. 정상 메뉴 설치 준비 중이며 중복 시작 금지.
+
 - R14 기본형·개선형 PC-HOLD 조립 후 44파일씩 재독 통과. 10:44:25 KST 정상 메뉴 enhanced install-prepared PID 3104. astra92/a011-r14-enhanced-install-prepared 로그 및 astra88/A011-R14-enhanced-cycle1 원본 유지.
 
 - R14 2232에서 AA 후진 첫 DMA부터 전체 23223픽셀, 8·64쌍 모두 일치. 가상폰 동일 세션 복귀. 통합 PC-HOLD 두 형식 조립 진행.

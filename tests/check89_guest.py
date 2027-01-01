@@ -410,7 +410,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     drained=full_mix=wave_only=attach_a011=False
     if menu_a011:
         from check111_controls import Controls,TAGS
-        from check_a011_controls import TRIALS,TUNERS,IDLE_R13,REAR_R13,PAINT_R13,LAYERS_R13,WARNING_R14,DISPATCH_R14,ATTACH_R13,rejected_clock,R4,R7,R8,R9,R10,R11,R12,R13,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
+        from check_a011_controls import TRIALS,TUNERS,IDLE_R13,REAR_R13,REAR_R14,R14,PAINT_R13,LAYERS_R13,WARNING_R14,DISPATCH_R14,ATTACH_R13,rejected_clock,R4,R7,R8,R9,R10,R11,R12,R13,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
         from check178_dmb import Notice,TAG as tuner_prefix
         versions=[v for v,(_,panel,_) in TRIALS.items() if tag==TAGS[64]+panel]
         versions.extend(v for n,v in TUNERS.items() if tag==tuner_prefix+n)
@@ -422,9 +422,12 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         paint_a011=tag==TAGS[64]+PAINT_R13
         layers_a011=tag==TAGS[64]+LAYERS_R13
         warning_a011=DISPATCH_R14 if tag==TAGS[64]+DISPATCH_R14 else tag==TAGS[64]+WARNING_R14
-        rear_a011=warning_a011 or paint_a011 or layers_a011 or tag==TAGS[64]+REAR_R13
+        rear14=tag==TAGS[64]+REAR_R14
+        rear_a011=rear14 or warning_a011 or paint_a011 or layers_a011 or tag==TAGS[64]+REAR_R13
         if rear_a011:
-            if warning_a011==DISPATCH_R14:
+            if rear14:
+                from check_a011_aa_rear import InstalledR14 as Rear
+            elif warning_a011==DISPATCH_R14:
                 from check_a011_aa_warning import Dispatch as Rear
             elif warning_a011:
                 from check_a011_aa_warning import Warning as Rear
@@ -434,7 +437,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                 from check_a011_aa_paint import Paint as Rear
             else:
                 from check_a011_aa_rear import Rear
-            versions.append(R13)
+            versions.append(R14 if rear14 else R13)
         if isolated_clock:versions.append(R13)
         if len(versions)!=1:
             raise ValueError('isolated R4 or R6 through R13 menu trial required')
@@ -445,7 +448,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         PROFILE,NUMBER,TUNER=TRIALS[version]
         if isolated_clock:NUMBER=rejected_clock(ROOT)
         if attach_a011:NUMBER=ATTACH_R13
-        if rear_a011:NUMBER=DISPATCH_R14 if warning_a011==DISPATCH_R14 else WARNING_R14 if warning_a011 else LAYERS_R13 if layers_a011 else PAINT_R13 if paint_a011 else REAR_R13
+        if rear_a011:NUMBER=REAR_R14 if rear14 else DISPATCH_R14 if warning_a011==DISPATCH_R14 else WARNING_R14 if warning_a011 else LAYERS_R13 if layers_a011 else PAINT_R13 if paint_a011 else REAR_R13
         if tag.startswith(tuner_prefix):
             TUNER=tag.removeprefix(tuner_prefix)
             if TUNERS.get(TUNER)!=version:raise ValueError('isolated tuner required')
@@ -656,6 +659,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     elif attach_a011:
         from check_a011_source import attached_r13
         selected=attached_r13
+    elif menu_a011 and version==R14:
+        from check_a011_source import installed_r14
+        selected=installed_r14
     elif menu_a011 and version==R13:
         from check_a011_source import installed_r13
         selected=installed_r13
@@ -768,8 +774,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             from oasis50_audio import AudioMonitor
             from oasis64_stages import Stages
             from gd13my_arm import translate
-            r13=menu_a011 and version==R13
-            monitor=AudioMonitor(dll,drained_trial=drained,full_mix_trial=full_mix,r13_lab=r13 and not attach_a011,attach_lab=attach_a011)
+            owned14=menu_a011 and version==R14
+            r13=menu_a011 and version in (R13,R14)
+            monitor=AudioMonitor(dll,drained_trial=drained,full_mix_trial=full_mix,r13_lab=r13 and not (owned14 or attach_a011),attach_lab=attach_a011,owned_lab=owned14)
             monitor.clock=machine.clock_ticks
             stages=Stages(monitor)
             clock89=Filetime89()
@@ -784,10 +791,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                         observer=WaveOnly if wave_only else MixBoundary
                         boundary=observer(pe,machine.clock_ticks)
                     else:
-                        boundary=Boundary(pe,machine.clock_ticks,drained=drained,r13=r13,attach=attach_a011)
-                site89=compare_site(pe,external104=external104,worker194=worker194 or voice199 is not None,r12=r12,r13=r13,attach=attach_a011)
+                        boundary=Boundary(pe,machine.clock_ticks,drained=drained,r13=r13,attach=attach_a011,owned=owned14)
+                site89=compare_site(pe,external104=external104,worker194=worker194 or voice199 is not None,r12=r12,r13=r13,attach=attach_a011,owned=owned14)
                 if worker194:
-                    assert (monitor.lr,monitor.marker)==((0x3c3c,0x52bc) if attach_a011 else (0x3ab4,0x5134) if r13 else (0x3a4c,0x50cc) if r12 else (0x3a34,0x50b4))
+                    assert (monitor.lr,monitor.marker)==((0x3c8c,0x530c) if owned14 else (0x3c3c,0x52bc) if attach_a011 else (0x3ab4,0x5134) if r13 else (0x3a4c,0x50cc) if r12 else (0x3a34,0x50b4))
                 if external104:
                     assert monitor.lr==0x44ec
                 if edge:

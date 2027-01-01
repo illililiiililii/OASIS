@@ -67,6 +67,13 @@ class Menu(unittest.TestCase):
         self.assertNotIn(panel.R13,panel.RAM_TRIALS)
         self.lineage(panel.R12,panel.R13)
 
+    def test_r14_keeps_the_owner_and_updated_av_together(self):
+        self.route(panel.R14,'--r14',('a011r14-enhanced','2234','2235'))
+        self.assertEqual(panel.PANELS[panel.REAR_R14],panel.R14)
+        self.assertEqual(panel.driver_clusters(panel.R14),498)
+        self.assertNotIn(panel.R14,panel.RAM_TRIALS)
+        self.lineage(panel.R13,panel.R14)
+
     def test_ram_trial_is_not_a_new_package_or_installed_r12(self):
         self.route(panel.DRAINED,'--media-head',('a011r12-enhanced','2204','2205'))
         self.assertEqual(panel.driver_clusters(panel.R12),497)
@@ -211,7 +218,7 @@ class Menu(unittest.TestCase):
             return {k:bytes.fromhex(h) for k,h in json.loads(raw).items()}
         a,b=files(old),files(new)
         display=panel.PREFIX+'i30nav.dll'
-        if new in (panel.R9,panel.R11,panel.R12,panel.R13):
+        if new in (panel.R9,panel.R11,panel.R12,panel.R13,panel.R14):
             self.assertEqual(a[display],b[display])
             self.assertEqual(a[panel.BT],b[panel.BT])
         elif new==panel.R8:
@@ -225,16 +232,16 @@ class Menu(unittest.TestCase):
             proof[step]=dict(pin=str(i))
             js.append((panel.HOME/(new+'-enhanced-cycle1')/step/'writes.bin',str(i)))
         panel.guard(b,js,proof)
-        if new==panel.R10:
+        if new in (panel.R10,panel.R14):
             self.assertEqual(a[panel.BT],b[panel.BT])
             self.assertNotEqual(a[panel.RADIO],b[panel.RADIO])
             with self.assertRaises(AssertionError):
                 panel.guard(b|{panel.RADIO:a[panel.RADIO]},js,proof)
-        if new in (panel.R7,panel.R8,panel.R9,panel.R10,panel.R11,panel.R12,panel.R13):
+        if new in (panel.R7,panel.R8,panel.R9,panel.R10,panel.R11,panel.R12,panel.R13,panel.R14):
             self.assertNotEqual(a[panel.DRIVER],b[panel.DRIVER])
             with self.assertRaises(AssertionError):
                 panel.guard(b|{panel.DRIVER:a[panel.DRIVER]},js,proof)
-        copied=panel.DRIVER if new in (panel.R9,panel.R11,panel.R12,panel.R13) else panel.BT if new==panel.R8 else display
+        copied=panel.DRIVER if new in (panel.R9,panel.R11,panel.R12,panel.R13,panel.R14) else panel.BT if new==panel.R8 else display
         with self.assertRaises(AssertionError):
             panel.guard(b|{copied:a[copied]},js,proof)
         with self.assertRaises(AssertionError):

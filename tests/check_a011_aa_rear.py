@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from check111_controls import Controls,TAGS,ROOT
 from check89_guest import Guest,main,v
 from check89_navikey import marker
-from check_a011_controls import REAR_R13,R13,receipts,summary
+from check_a011_controls import REAR_R13,R13,REAR_R14,R14,receipts,summary
 from oasis74_camera import state
 from oasis75_camera import FirstField,acquisition,STOCK_KEY_PIXELS,STOCK_PRIMARY
 
@@ -123,14 +123,19 @@ class Rear(Controls):
                     focus=p.focus_history,camera=camera,returned=bool(ok and passed))
 
 
-def audit():
+class InstalledR14(Rear):
+    recording=TAGS[64]+REAR_R14
+
+
+def audit(*,integrated=False):
     from check194_route import frames
-    root=ROOT/TAG
+    rev,number=(R14,REAR_R14) if integrated else (R13,REAR_R13)
+    root=ROOT/(TAGS[64]+number)
     assert root.resolve(strict=True)==root
     raw=(root/'aa-rear.jsonl').read_bytes()
     camera=assess([json.loads(line) for line in raw.splitlines()])
     session=json.loads((root/'closed89.json').read_bytes())
-    assert session['renderer']==summary(receipts(R13))
+    assert session['renderer']==summary(receipts(rev))
     clock=json.loads((root/'clock89.json').read_bytes())
     assert clock['discovery'] and not clock['terminal_time_error'] and clock['tick_hz']==32768
     (guest,utc),=clock['elapsed_utc_ms']
@@ -152,11 +157,19 @@ def audit():
     assert all(session[k] for k in ('tls','asc','media','restart','exit_seen','goodbye','lcd'))
     for ack,surface,(wire,screen) in zip(session['ack'],session['surfaces'],frames(),strict=True):
         assert ack['h264_sha256']==wire and surface['sha256']==screen and surface['ok']
-    return dict(version=R13,physical=False,phone=False,trial=REAR_R13,trace=sha256(raw).hexdigest(),
+    return dict(version=rev,physical=False,phone=False,trial=number,trace=sha256(raw).hexdigest(),
                 route=route,exact_565=42,simultaneous_audio=False,release=False)
 
 
 def run(args):
+    if __debug__ and args in (['--audit-r14'],['--run-r14']):
+        if args==['--run-r14']:
+            if (ROOT/InstalledR14.recording).exists():raise ValueError('preserve installed R14 trial')
+            receipts(R14)
+            main(InstalledR14.recording,'retire','stages',guest=InstalledR14,home=True,renderer=64,
+                 route170=True,worker194=True,menu_a011=True)
+        print(json.dumps(audit(integrated=True),indent=2,allow_nan=False))
+        return
     if not __debug__ or args not in (['--audit'],['--run']):
         raise ValueError('one explicit PC mode required')
     if args==['--run']:

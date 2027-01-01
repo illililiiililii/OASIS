@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 정상 install-cold 검증 후 check_a011_aa_rear --run-r14, check_a011_controls --r14, check_a011_tuner --r14 전용 경로를 사용한다. 승인된 실폰 미감지.
+
 - 정상 메뉴 준비 종료 시 install-prepared.json과 완료 로그를 대조한 뒤 install-applied, install-cold 순서로 진행. 중복 실행 금지.
 
 - 별도 R14 기본형·개선형을 재독하고 정상 메뉴에서 복원과 2회차 콜드 확인. 2232는 R13 기반 가상폰의 AV 메모리 비교.

@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 import sys
 
-from check_a011_pair import R4,R6,R7,R8,R9,R10,R11,R12,R13,INPUT13,INPUT12,INPUT11,RADIO,RADIO10,INPUT10,DISPLAY10,DISPLAY,DISPLAY7,INPUT7,INPUT8,INPUT9,BT,BT8,PROJECTION_PIN,UI,NEW,PREFIX,AAC,NAV,TARGET
+from check_a011_pair import R4,R6,R7,R8,R9,R10,R11,R12,R13,R14,INPUT13,INPUT12,INPUT11,RADIO,RADIO10,INPUT10,DISPLAY10,DISPLAY,DISPLAY7,INPUT7,INPUT8,INPUT9,BT,BT8,PROJECTION_PIN,UI,NEW,PREFIX,AAC,NAV,TARGET
 from check_a011_readback import record,folder
 from check89_layout import describe,runs
 from check89_live import read_sectors,mount,read_files,PREF,config,v
@@ -25,6 +25,7 @@ TRIALS={R4:('a011r4-enhanced','2114','2115'),
         R11:('a011r11-enhanced','2184','2185'),
         R12:('a011r12-enhanced','2194','2195'),
         R13:('a011r13-enhanced','2224','2225'),
+        R14:('a011r14-enhanced','2234','2235'),
         DRAINED:('a011r12-enhanced','2204','2205'),
         MIX:('a011r12-enhanced','2214','2215'),
         WAVE:('a011r12-enhanced','2216',None)}
@@ -57,6 +58,9 @@ PANELS[WARNING_R14]=R13
 DISPATCH_R14='2232'
 assert DISPATCH_R14 not in PANELS and DISPATCH_R14 not in TUNERS
 PANELS[DISPATCH_R14]=R13
+REAR_R14='2233'
+assert REAR_R14 not in PANELS and REAR_R14 not in TUNERS
+PANELS[REAR_R14]=R14
 
 
 def rejected_clock(root):
@@ -76,7 +80,7 @@ DRIVER=PREFIX+'i30usb.dll'
 
 
 def options(args,*,tuner=False):
-    choices={():R4,('--r6',):R6,('--r7',):R7,('--r8',):R8,('--r9',):R9,('--r10',):R10,('--r11',):R11,('--r12',):R12,('--r13',):R13,('--media-head',):DRAINED,('--full-mix',):MIX}
+    choices={():R4,('--r6',):R6,('--r7',):R7,('--r8',):R8,('--r9',):R9,('--r10',):R10,('--r11',):R11,('--r12',):R12,('--r13',):R13,('--r14',):R14,('--media-head',):DRAINED,('--full-mix',):MIX}
     if not tuner:choices[('--mix-wave',)]=WAVE
     audit=args[:1]==['--audit']
     key=tuple(args[1:] if audit else args)
@@ -119,7 +123,12 @@ def guard(app,js,receipt):
     assert src.resolve()==src and sha256(src.read_bytes()).hexdigest()==receipt['pins'][1]
     assert len(app)==125 and {k:h.hex() for k,h in app.items()}==json.loads(src.read_bytes())
     assert app[NAV].hex()==UI and app[AAC].hex()==NEW
-    if version in (R10,R11,R12,R13):
+    if version==R14:
+        from check_a011_r14 import PIN
+        from check_a011_r14_warning import DISPATCH_PIN
+        assert app[PREFIX+'i30nav.dll'].hex()==DISPLAY10 and app[DRIVER].hex()==PIN
+        assert app[RADIO].hex()==DISPATCH_PIN and app[BT].hex()==BT8
+    elif version in (R10,R11,R12,R13):
         assert app[PREFIX+'i30nav.dll'].hex()==DISPLAY10 and app[DRIVER].hex()=={R10:INPUT10,R11:INPUT11,R12:INPUT12,R13:INPUT13}[version]
         assert app[RADIO].hex()==RADIO10 and app[BT].hex()==BT8
     elif version in (R6,R7,R8,R9):
@@ -131,7 +140,7 @@ def guard(app,js,receipt):
 
 
 def driver_clusters(version):
-    return {R4:493,R6:493,R7:494,R8:495,R9:495,R10:497,R11:497,R12:497,R13:498}[version]
+    return {R4:493,R6:493,R7:494,R8:495,R9:495,R10:497,R11:497,R12:497,R13:498,R14:498}[version]
 
 
 def overlay(image,js,app,files,dll,*,version=R4,attach=False,warning=False):
@@ -151,6 +160,9 @@ def overlay(image,js,app,files,dll,*,version=R4,attach=False,warning=False):
     elif attach:
         from check_a011_source import checked_attach
         checked_attach(dll)
+    elif version==R14:
+        from check_a011_source import checked_r14
+        checked_r14(dll)
     elif version==R13:
         from check_a011_source import checked_r13
         checked_r13(dll)
