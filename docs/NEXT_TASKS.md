@@ -1,5 +1,7 @@
 # 다음 작업
 
+- astra92/a011-r14-enhanced-install-prepared-c2 및 a011-r14-undo26 완료 확인 후 다음 단계로 진행. 첫 복원 기록은 a011-r14-c1-restore.json. 자동 예약 중지 유지.
+
 - 정상 메뉴 복원 준비 9c6d9430 완료. 개선형 restore-applied PID 29652. 성공 후 restore-cold 및 119파일 재검산, 26M 복원본과 2차 설치로 진행.
 
 - 2237은 FM 수신 후 CE 1353ms·UTC 5000ms 거부. 2238은 자동 시험 동시 실행을 피한 기존 0x00f 조건으로 시간·TLS 변경 없이 비교. 복원·재설치 및 26M 후방 검산 계속.

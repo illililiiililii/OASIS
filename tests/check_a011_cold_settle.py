@@ -42,7 +42,7 @@ def disk3(card):
     return data
 
 
-def checkpoint(card,marks,tick):
+def checkpoint(card,marks,tick,*,defer=False):
     elapsed=tick-marks['menu_rendered']
     if elapsed<0 or elapsed>BOUND or card.first_backing_error is not None:
         raise ValueError('no clean bounded cold checkpoint')
@@ -69,13 +69,43 @@ def checkpoint(card,marks,tick):
         return False
     if (prior['sha256'],prior['owned'])!=(row['sha256'],row['owned']):
         raise ValueError('untracked settings change')
+    if defer:
+        marks['settings_pending']=tick
+        return False
     marks['settings_confirmed']=tick
+    return True
+
+
+def poll_commit(card,marks,tick):
+    """Only commit at the next device poll, before the CPU checks its stop flag."""
+    pending=marks.get('settings_pending')
+    if pending is None or tick==pending:return False
+    if tick<pending or tick-marks['menu_rendered']>BOUND or card.first_backing_error is not None:
+        raise ValueError('invalid terminal poll')
+    last=marks['settings_observations'][-1]
+    writes=card.write_outcomes
+    if last['ticks']!=pending or any(n for k,n in writes.items() if k not in ('started','completed')):
+        raise ValueError('unclean terminal poll')
+    del marks['settings_pending']
+    if (writes['started']!=last['writes'] or writes['completed']!=last['writes']
+            or card.write_lba is not None or card.write_payload):
+        marks.setdefault('settings_deferred',[]).append([pending,tick,writes['started'],writes['completed']])
+        return False
+    marks['settings_confirmed']=pending
+    marks['settings_polled']=dict(ticks=tick,writes=last['writes'])
+    validate(marks)
     return True
 
 
 def validate(marks,final=None):
     samples=marks['settings_observations']
+    if len(samples)<2 or 'settings_pending' in marks or 'settings_confirmed' not in marks:
+        raise ValueError('unconfirmed cold snapshot')
     a,b=samples[-2:]
+    if 'settings_polled' in marks:
+        poll=marks['settings_polled']
+        if (not b['ticks']<poll['ticks']<=marks['menu_rendered']+BOUND or poll['writes']!=b['writes']):
+            raise ValueError('invalid terminal poll')
     if (not marks['menu_event']<=marks['menu_rendered']<=samples[0]['ticks'] or
             b['ticks']!=marks['settings_confirmed'] or b['ticks']-marks['menu_rendered']>BOUND or
             b['ticks']-a['ticks']<QUIET or a['writes']!=b['writes'] or
@@ -107,9 +137,20 @@ def main():
             args.count('--update-journal')!=count or
             '--stop-after' in args or '--usb-disk' in args):
         raise ValueError('fixed repeat cold only')
+    deferred=root.name.startswith('A011-R14-')
     class Confirmed(bench.OemMediaRun):
         def cold_menu_confirmed(self,ticks):
-            return checkpoint(self.card,self.stock_menu,ticks)
+            if deferred and 'settings_polled' in self.stock_menu:
+                validate(self.stock_menu)
+                return True
+            return checkpoint(self.card,self.stock_menu,ticks,defer=deferred)
+
+        def poll_devices(self,cpu):
+            if (deferred and self.stock_menu is not None and 'settings_pending' in self.stock_menu
+                    and self.clock_units>=self.next_poll_units
+                    and poll_commit(self.card,self.stock_menu,self.clock_ticks())):
+                self.closing.set()
+            super().poll_devices(cpu)
     bench.OemMediaRun=Confirmed
     runpy.run_path(str(Path(__file__).resolve().parents[1]/'tools/av11_cold.py'),run_name='__main__')
 

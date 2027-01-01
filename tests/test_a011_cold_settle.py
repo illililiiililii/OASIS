@@ -30,6 +30,32 @@ class Close(TestCase):
         with self.assertRaises(ValueError):gate.validate(self.marks,'bad')
         with self.assertRaises(ValueError):gate.validate(self.marks|dict(settings_confirmed=101))
 
+    def test_four_late_writes_cancel_the_pending_pair(self):
+        c,m=self.card,self.marks
+        with patch.object(gate,'disk3',side_effect=[b'a',b'a',b'b',b'b']),patch.object(gate,'settings',return_value=520):
+            for dt in (0,1835):
+                self.assertFalse(gate.checkpoint(c,m,100+dt,defer=True))
+            self.assertFalse(gate.poll_commit(c,m,1935))
+            with self.assertRaises(ValueError):gate.validate(m)
+            c.write_outcomes.update(started=4,completed=4)
+            self.assertFalse(gate.poll_commit(c,m,2197))
+            self.assertNotIn('settings_confirmed',m)
+            for dt in (2097,3121):
+                self.assertFalse(gate.checkpoint(c,m,100+dt,defer=True))
+            self.assertTrue(gate.poll_commit(c,m,3483))
+        gate.validate(m,sha256(b'b').hexdigest())
+        self.assertEqual(m['settings_deferred'],[[1935,2197,14,14]])
+        with self.assertRaises(ValueError):gate.validate(m|dict(settings_polled=dict(ticks=3483,writes=10)))
+
+    def test_busy_or_failed_terminal_poll_never_closes(self):
+        c,m=self.card,self.marks
+        with patch.object(gate,'disk3',return_value=b'a'),patch.object(gate,'settings',return_value=520):
+            for tick in (100,1124):gate.checkpoint(c,m,tick,defer=True)
+        with self.assertRaises(ValueError):gate.poll_commit(c,m,101+gate.BOUND)
+        c.write_lba=42
+        self.assertFalse(gate.poll_commit(c,m,1310))
+        with self.assertRaises(ValueError):gate.validate(m)
+
     def test_invalid_snapshot_alone_never_closes(self):
         with patch.object(gate,'disk3',return_value=b'bad'),patch.object(gate,'settings',side_effect=ValueError('chain')):
             self.assertFalse(self.sample(0))

@@ -6,6 +6,27 @@ from check_a011_lineage import read_receipt,verify_origin,prefix,lab,ORDER,SEED
 from check_a011_r14_close import applied,cold,reread,LOG
 
 
+def verify_late_writes(root):
+    """Retain the first failed cold capture. It is never an input to a later boot."""
+    from check_a011_cold_settle import validate
+    from check_a011_r14_close import closed
+    failed=root/'restore-cold-rejected-late-writes'
+    pins={'report.json':'54a6a1ba4ccc6afe14960b99d8f2e8a68ba7ccc8854462694dfb71a13305589e',
+          'writes.bin':'302ada6b3a395d0ce495f7dcd500b2343fe655cd01b26b4c81613ba5aecda0a9'}
+    for name,pin in pins.items():
+        path=failed/name
+        assert path.resolve(strict=True)==path and lab.file_hash(path)==pin
+    bad=json.loads((failed/'report.json').read_bytes())
+    marks=bad['stock_menu']
+    a,b,c=marks['settings_observations']
+    assert a['writes']==b['writes']==3389 and a['sha256']==b['sha256']!=c['sha256']
+    assert b['ticks']==marks['settings_confirmed'] and closed(bad)==c['writes']==3393
+    try:validate(marks)
+    except ValueError as e:assert str(e)=='unconfirmed cold snapshot'
+    else:raise ValueError('accepted the original late writes')
+    return dict(pins=pins,accepted=False,late=c['writes']-b['writes'],ticks=c['ticks']-b['ticks'])
+
+
 def verify(cycle,side):
     if not __debug__ or cycle not in ('cycle1','cycle2') or side not in ('install','restore'):
         raise ValueError('fixed R14 PC menu receipts only')
@@ -49,6 +70,15 @@ def verify(cycle,side):
                 previous=row[action.replace('cold','applied')]
                 assert got['media']==previous['media'] and raw==previous['raw']
                 verified=cold(report,got,reread(js))
+                if restored or cycle=='cycle2':
+                    marks=report['stock_menu']
+                    poll=marks['settings_polled']
+                    assert poll['writes']==verified['commands']
+                    result['terminal_poll']=poll
+                    result['deferrals']=marks.get('settings_deferred',[])
+                    if cycle=='cycle1':result['rejected']=verify_late_writes(root)
+                else:
+                    assert lab.file_hash(path/'report.json')=='813212d44abb319daeac4760365160440e5dc6926b56eff66607057dba30344f'
             assert verified==got['completion']
             result.update(completion=verified,volume_sha256=raw['volume_sha256'])
         rows.append(result)
