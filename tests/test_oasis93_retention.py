@@ -25,6 +25,23 @@ class Guard(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'FAT'):
                     protected(start,block,volume)
 
+    def test_multiple_ranges_must_recover_together(self):
+        from check_oasis93_window import Match
+        m=Match()
+        target=bytes(1024)
+        m.track('manager',0,508,b'copy',target)
+        m.track('manager',1,0,b'two',target)
+        m.track('manager',1,24,b'seq',target)
+        self.assertEqual(len(m.missing),3)
+        m.write(0,bytes(508)+b'copy'+bytes(512))
+        self.assertEqual(len(m.missing),2)
+        m.write(1,b'two'+bytes(21)+b'seq'+bytes(485))
+        self.assertFalse(m.missing)
+        m.write(1,b'two'+bytes(509))
+        self.assertEqual(len(m.missing),1)
+        with self.assertRaises(ValueError):
+            m.write(1,bytes(511))
+
     def test_extent(self):
         for i,n in ((-1,512),(524287,1024),(0,0),(3,513)):
             with self.assertRaisesRegex(ValueError,'transfer'):
