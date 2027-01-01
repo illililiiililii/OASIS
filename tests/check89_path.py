@@ -23,7 +23,7 @@ SITES89={
 
 def pin(app,profile=None):
     key=app[APP].hex()
-    if profile=='a011r14-enhanced':
+    if profile in ('a011r14-enhanced','a011r14-enhanced-reinstall'):
         from check_a011_r14_warning import DISPATCH_PIN
         if key!=DISPATCH_PIN:raise ValueError('wrong R14 AV')
         return FILL

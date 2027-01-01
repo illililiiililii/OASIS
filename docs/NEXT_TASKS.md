@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 두 번째 복원 적용·콜드까지 검산. check_a011_user_data A011-R14 restore cycle2 8537d7f479c0d77a4714a88395cdaed90655f2cb28072c7378c35a9b66525a20 및 두 번째 복원 후방 확인.
+
 - 재설치 적용 PID 39888의 verified 결과와 공간을 확인하고 install-cold cycle2. 후방·복구 실기 HOLD.
 
 - 2차 기록을 4928fb1e 첫 복원에만 연결. check_a011_repeat_rear --r14는 두 번째 복원과 26M 검산 뒤 사용. 44건 회귀 통과.

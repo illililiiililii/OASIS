@@ -76,6 +76,8 @@ A011_REPEAT_REAR='MatchedA011R13EnhancedUndoRepeat26'
 A011_MATCH[A011_REPEAT_REAR]=('a011r13-enhanced-repeat-undo','original','26','path')
 R14_REPEAT_REAR='MatchedA011R14EnhancedUndoRepeat26'
 A011_MATCH[R14_REPEAT_REAR]=('a011r14-enhanced-repeat-undo','original','26','path')
+R14_REINSTALL='MatchedA011R14EnhancedReinstall26'
+A011_MATCH[R14_REINSTALL]=('a011r14-enhanced-reinstall','original','26','path')
 MATCH96.update(A011_MATCH)
 # A distinct earlier gear input. Never use these to satisfy a 26M observation.
 EARLY13={'EarlierR13Stock20':('stock','original','20','path'),

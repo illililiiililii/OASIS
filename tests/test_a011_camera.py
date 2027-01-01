@@ -61,6 +61,7 @@ class CameraInputs(unittest.TestCase):
                   for rev in range(1,15) for profile in ('Base','Enhanced') for suffix in ('','Undo')}
         expected.add('MatchedA011R13EnhancedUndoRepeat26')
         expected.add('MatchedA011R14EnhancedUndoRepeat26')
+        expected.add('MatchedA011R14EnhancedReinstall26')
         self.assertEqual(set(r1.A011_MATCH),expected)
         for key,(name,*_) in r1.A011_MATCH.items():
             with self.subTest(key=key):
@@ -69,12 +70,12 @@ class CameraInputs(unittest.TestCase):
                 path=DOC/('rear96Matched96'+tag+'26.json')
                 row=json.loads(path.read_bytes())
                 row['profile']=name
-                if name in ('a011r10-enhanced','a011r11-enhanced','a011r12-enhanced','a011r13-enhanced','a011r14-enhanced'):
+                if name in ('a011r10-enhanced','a011r11-enhanced','a011r12-enhanced','a011r13-enhanced','a011r14-enhanced','a011r14-enhanced-reinstall'):
                     from check_a011_pair import RADIO10
                     from check_a011_r14_warning import DISPATCH_PIN
                     with self.assertRaises(AssertionError):
                         r1.control(key,row,DOC)
-                    row['dispatcher']=DISPATCH_PIN if name=='a011r14-enhanced' else RADIO10
+                    row['dispatcher']=DISPATCH_PIN if name.startswith('a011r14-') else RADIO10
                 self.assertEqual(r1.control(key,row,DOC)['key'],row['key'])
                 for bad in (dict(dispatcher='0'*64),dict(inputs=[]),dict(profile=name+'-other')):
                     with self.assertRaises(AssertionError):
@@ -137,6 +138,8 @@ class CameraInputs(unittest.TestCase):
 
     def test_two_digit_revision_does_not_match_r1(self):
         from check89_live import A011_ENHANCED
+        self.assertIn('a011r14-enhanced-reinstall',A011_ENHANCED)
+        self.assertNotIn('a011r14-enhanced-repeat-undo',A011_ENHANCED)
         self.assertIn('a011r10-enhanced',A011_ENHANCED)
         self.assertNotIn('a011r10-enhanced-undo',A011_ENHANCED)
         self.assertEqual(r1.revision('a011r14-base'),'A011-R14')

@@ -4,7 +4,7 @@ from hashlib import sha256
 import json
 import sys
 
-from check89_sync import A011_MATCH,A011_REPEAT_REAR,R14_REPEAT_REAR
+from check89_sync import A011_MATCH,A011_REPEAT_REAR,R14_REPEAT_REAR,R14_REINSTALL
 from check_a011_pair import folder,read,app_files,TARGET,MEDIA95,NOTICES,R2,R3,R4,R5,R6,R7,R8,R9,R10,R11,R12,R13,R14
 from check_a011_cycle import (HOME,VERSION,ORDER,SEED,check,record,validate,observe,lab,
                               commands,selection)
@@ -99,12 +99,27 @@ def repeat14_ready():
     repeat14_origin(row['first_return'],row['restore-cold'],audit['origin'])
 
 
+REINSTALL='8537d7f479c0d77a4714a88395cdaed90655f2cb28072c7378c35a9b66525a20'
+
+
+def reinstall_ready():
+    from check_a011_lineage import R14_RETURN
+    from check_a011_r14_receipts import verify
+    from check_a011_wait import DOC
+    saved=verify('cycle2','install')
+    assert saved==json.loads((DOC/'a011-r14-c2-install.json').read_bytes())
+    prior=json.loads((DOC/'a011-r14-c1-install.json').read_bytes())
+    assert saved['origin']==R14_RETURN and saved['rows'][-1]['receipt']==REINSTALL
+    assert saved['rows'][1]['media']['runs']!=prior['rows'][1]['media']['runs']
+
+
 def installed(name):
     version=revision(name)
     profile=name.split('-')[1]
     restored=name.endswith('-undo')
     end='restore-cold' if restored else 'install-cold'
-    repeat14=name==A011_MATCH[R14_REPEAT_REAR][0]
+    reinstall=name==A011_MATCH[R14_REINSTALL][0]
+    repeat14=reinstall or name==A011_MATCH[R14_REPEAT_REAR][0]
     repeat=repeat14 or name==A011_MATCH[A011_REPEAT_REAR][0]
     cycle='cycle2' if repeat else 'cycle1'
     dest=HOME/f'{version}-{profile}-{cycle}'
@@ -130,7 +145,7 @@ def installed(name):
     if repeat:
         from check_a011_cycle import first_return
         from check_a011_lineage import R13_RETURN
-        assert version==(R14 if repeat14 else R13) and profile=='enhanced' and restored
+        assert version==(R14 if repeat14 else R13) and profile=='enhanced' and restored!=reinstall
         report['first_return']=first_return(HOME/f'{version}-{profile}-cycle1',
             json.loads(replay.read_bytes()),journals,report.copy(),stock,target,prior)
         if repeat14:
@@ -151,8 +166,12 @@ def installed(name):
     assert cold['app_count']==len(actual) and cold['raw']==applied['raw']
     assert cold['media']['runs']==applied['media']['runs']
     if repeat:
-        assert len(journals)==13
-        if repeat14:
+        assert len(journals)==(10 if reinstall else 13)
+        if reinstall:
+            from check_a011_lineage import R14_RETURN
+            assert receipt14==R14_RETURN and lab.file_hash(receipt)==REINSTALL
+            assert cold['raw']['differing']==18 and len(actual)==125
+        elif repeat14:
             from check_a011_wait import DOC
             saved=json.loads((DOC/'a011-r14-c2-restore.json').read_bytes())
             assert saved['origin']==receipt14 and lab.file_hash(receipt)==saved['rows'][-1]['receipt']
@@ -165,12 +184,12 @@ def control(key,row,doc):
     """Pin the actual dispatcher to the matching installed variant, stock only for rollback."""
     name=A011_MATCH[key][0]
     assert row['profile']==name
-    tag=('Stock' if name.endswith('-undo') else
-         'A010Enhanced' if name.endswith('-enhanced') else 'A010Base')
+    enhanced=name.endswith('-enhanced') or key==R14_REINSTALL
+    tag=('Stock' if name.endswith('-undo') else 'A010Enhanced' if enhanced else 'A010Base')
     ref='Matched96'+tag+'26'
     base=json.loads((doc/('rear96'+ref+'.json')).read_bytes())
     assert base['key']==ref and base['physical'] is False
-    if name.endswith('-enhanced') and revision(name) in (R10,R11,R12,R13,R14):
+    if enhanced and revision(name) in (R10,R11,R12,R13,R14):
         from check_a011_pair import RADIO9,RADIO10
         from check_a011_r14_warning import DISPATCH_PIN
         assert row['dispatcher']==(DISPATCH_PIN if revision(name)==R14 else RADIO10)

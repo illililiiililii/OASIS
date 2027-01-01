@@ -18,7 +18,7 @@ from unicorn.arm_const import UC_ARM_REG_LR
 
 A011_SCENARIOS=(('R1','a011-'),)+tuple((f'R{i}',f'a011r{i}-') for i in range(2,15))
 A011_PREFIXES=tuple(prefix for _,prefix in A011_SCENARIOS)
-A011_ENHANCED=frozenset(prefix+'enhanced' for prefix in A011_PREFIXES)
+A011_ENHANCED=frozenset(prefix+'enhanced' for prefix in A011_PREFIXES)|{'a011r14-enhanced-reinstall'}
 
 
 def chain(profile):
