@@ -44,6 +44,33 @@ first_layer81:
     cmp     r0, #1                  /* FillRect returned success */
     bne     9f
     ldr     ip, [sp, #52]
+#ifdef OASIS_PC_DISPATCH14
+    /* .061 message 29: the stock path re-applies the full transparent
+     * layer before exposing the camera. Reuse the existing opaque path
+     * only for its exact nested call, renderer, window and private DC. */
+    ldr     r2, =0x79c38
+    cmp     ip, r2
+    bne     6f
+    ldr     ip, [sp, #68]
+    ldr     r2, =0x53588
+    cmp     ip, r2
+    bne     9f
+    ldr     r1, [sp, #56]
+    cmp     r1, #1                 /* null leaves NE and carry clear */
+    ldrhs   ip, [r1, #0x2c]
+    cmphs   ip, r4
+    bne     9f
+    ldr     ip, [r1, #8]
+    cmp     ip, #1
+    ldrhs   r2, [sp, #28]
+    cmphs   r2, ip
+    bne     9f
+    ldr     ip, [r1, #0x30]
+    cmp     ip, #1
+    bne     9f
+    b       7f
+6:
+#endif
     ldr     r2, =rear_return81
     cmp     ip, r2
     bne     9f
@@ -54,6 +81,7 @@ first_layer81:
     ldr     ip, [r1, #0x30]
     cmp     ip, #0
     bne     9f
+7:
     cmp     r5, #0
     beq     9f
     cmp     r9, #1                  /* private compatible DC */

@@ -99,9 +99,9 @@ def diagnose(*,layers=False,warning=False):
     from check194_route import frames
     from PIL import Image
     prior()
-    from check_a011_controls import LAYERS_R13,WARNING_R14
+    from check_a011_controls import LAYERS_R13,WARNING_R14,DISPATCH_R14
     assert not (layers and warning)
-    number=WARNING_R14 if warning else LAYERS_R13 if layers else PAINT_R13
+    number=DISPATCH_R14 if warning==DISPATCH_R14 else WARNING_R14 if warning else LAYERS_R13 if layers else PAINT_R13
     root=ROOT/(TAGS[64]+number)
     pins={}
     def read(name):
@@ -118,8 +118,8 @@ def diagnose(*,layers=False,warning=False):
     route=session['navi']
     expected=summary(receipts(R13))
     if warning:
-        from check_a011_r14_warning import PIN
-        expected=dict(expected,ram_trial='warning-2231',av_trial=PIN)
+        from check_a011_r14_warning import PIN,DISPATCH_PIN
+        expected=dict(expected,ram_trial='warning-'+number,av_trial=DISPATCH_PIN if number==DISPATCH_R14 else PIN)
     assert session['renderer']==expected
     clock=elapsed(json.loads(read('clock89.json')))
     events=route['events']

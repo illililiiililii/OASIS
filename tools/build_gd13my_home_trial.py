@@ -80,6 +80,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if 'bt61' in symbols:
             command.append('-DOASIS_BT61')
         if 'backup75' in symbols: command.append('-DOASIS_BACKUP75')
+        if 'dispatch14' in symbols: command.append('-DOASIS_PC_DISPATCH14')
         if 'stock_warning14' in symbols: command.append('-DOASIS_PC_REAR14')
         if 'rear_fill81' in symbols: command.append('-DOASIS_REAR81')
         if 'rear_resume80' in symbols: command.append('-DOASIS_PAINT80')
@@ -496,6 +497,7 @@ def patch_bluetooth_lab(stock, compiler, exports, *, bt61=False, bt85=False):
 
 
 def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False, open79=False, paint80=False, rear81=False, intent83=False, recheck83=False, guard84=False, media85=False, radio91=False, open92=False, pc_rear14=False):
+    if pc_rear14 not in (False,True,'dispatch'):raise ValueError('unknown rear trial')
     if pc_rear14 and (not radio91 or not rear81 or open92):
         raise ValueError('R14 PC trial requires the existing R13 AV controls')
     if open92 and not (radio91 and open79 and bt_lab):
@@ -533,6 +535,7 @@ def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False, open79=
          **({'media85':1} if media85 else {}),
          **({'radio91':1} if radio91 else {}),
          **({'open92':1} if open92 else {}),
+         **({'dispatch14':1} if pc_rear14=='dispatch' else {}),
          **({'stock_rear_state14':0x9f6b8,'stock_warning14':0x5314c,'rear_next14':0x53790} if pc_rear14 else {}),
          **({'rear_fill81':0x78d40, 'rear_return81':0x530d0, 'rear_layer81':0x7ef00,
              'rear_after81':0x78db8, 'rear_test81':0x7ef4c, 'rear_plain81':0x7f01c} if rear81 else {}),

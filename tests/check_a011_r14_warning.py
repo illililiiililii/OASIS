@@ -13,14 +13,17 @@ from check_a011_radio import blobs
 PIN='117078c20238ac46f39f09f8323608b6c0504e1ed16c887afa3804044886778f'
 
 
-def build():
+DISPATCH_PIN='07d99e3cbb95f9ed06ba3a83266b0b123ff71a91934d341b00b842c84675eae8'
+
+
+def build(*,dispatch=False):
     if not __debug__:raise ValueError('offline only')
     spec=record('enhanced',R13)
     raw=read(folder('enhanced',R13)/'USB/GD13MY',tuple(spec['archive']))
     prior,=[v for k,v in app_files(*raw) if k.casefold()==RADIO]
     assert sha256(prior).hexdigest()==spec['files'][RADIO]==RADIO10
-    new=blobs(pc_rear14=True)[1]
-    assert len(prior)==len(new)==635904 and sha256(new).hexdigest()==PIN
+    new=blobs(pc_rear14='dispatch' if dispatch else True)[1]
+    assert len(prior)==len(new)==635904 and sha256(new).hexdigest()==(DISPATCH_PIN if dispatch else PIN)
     with pefile.PE(data=new) as pe:
         assert pe.OPTIONAL_HEADER.ImageBase==0x10000
         imports={i.address:(d.dll.lower(),i.name or i.ordinal)
@@ -77,18 +80,22 @@ def run_case(image,mode,state,misaligned=False):
     return int(expect)
 
 
-def audit():
-    raw=build()
+def audit(*,dispatch=False):
+    raw=build(dispatch=dispatch)
+    if dispatch:
+        from check81_av import exercise
+        from contextlib import redirect_stdout
+        with redirect_stdout(sys.stderr):exercise(raw,2232)
     with pefile.PE(data=raw) as pe:image=pe.get_memory_mapped_image()
     cases=[run_case(image,k,s,m) for k in ('ready','changed','replaced','window','painted','active',
                     'unbuffered','missing','disabled','multiple','bitmap')
            for s in (0,1,2,3,258,0xffffffff) for m in (False,True)]
     assert len(cases)==132 and sum(cases)==2
     return dict(version='A011-R14',physical=False,release=False,installed=False,
-                app=PIN,prior=RADIO10,bytes=len(raw),arm_cases=len(cases),
+                app=sha256(raw).hexdigest(),prior=RADIO10,bytes=len(raw),arm_cases=len(cases),
                 prepared=sum(cases),unchanged=len(cases)-sum(cases),status_2_assumed=True)
 
 
 if __name__=='__main__':
-    if sys.argv[1:]:raise ValueError('no device arguments')
-    print(json.dumps(audit(),indent=2))
+    if sys.argv[1:] not in ([],['--dispatch']):raise ValueError('no device arguments')
+    print(json.dumps(audit(dispatch=bool(sys.argv[1:])),indent=2))

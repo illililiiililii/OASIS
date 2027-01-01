@@ -54,6 +54,9 @@ PANELS[LAYERS_R13]=R13
 WARNING_R14='2231'
 assert WARNING_R14 not in PANELS and WARNING_R14 not in TUNERS
 PANELS[WARNING_R14]=R13
+DISPATCH_R14='2232'
+assert DISPATCH_R14 not in PANELS and DISPATCH_R14 not in TUNERS
+PANELS[DISPATCH_R14]=R13
 
 
 def rejected_clock(root):
@@ -132,6 +135,8 @@ def driver_clusters(version):
 
 
 def overlay(image,js,app,files,dll,*,version=R4,attach=False,warning=False):
+    if warning not in (False,True,DISPATCH_R14):raise ValueError('unknown warning trial')
+    dispatch=warning==DISPATCH_R14
     if warning and (version!=R13 or attach):raise ValueError('isolated warning only')
     if attach and version!=R13:raise ValueError('R13 attach only')
     if not __debug__ or not isinstance(image,v.AppPartitionOverlay):
@@ -178,9 +183,10 @@ def overlay(image,js,app,files,dll,*,version=R4,attach=False,warning=False):
         assert prefix.casefold()==PREFIX
         before=placement(fs)
         if warning:
-            from check_a011_r14_warning import build,PIN
+            from check_a011_r14_warning import build,PIN,DISPATCH_PIN
             from check_a011_aa_warning import evidence
-            evidence()
+            if dispatch:PIN=DISPATCH_PIN
+            evidence(dispatch=dispatch)
             av=paths[RADIO]
             assert app[RADIO].hex()==RADIO10
             def av_chain(volume):
@@ -188,7 +194,7 @@ def overlay(image,js,app,files,dll,*,version=R4,attach=False,warning=False):
                 assert entry.filesize==635904
                 return list(volume.fs.get_cluster_chain(entry.get_cluster()))
             chain=av_chain(fs)
-            trial=build()
+            trial=build(dispatch=dispatch)
             assert len(chain)==len(set(chain))==len(trial)//512
         if extended:original=ownership(image,parts,sectors,fs)
         panel=fs.readbytes(paths[NAV])
@@ -227,7 +233,7 @@ def overlay(image,js,app,files,dll,*,version=R4,attach=False,warning=False):
     assert layout['driver_clusters']==len(after[0]) and layout['media_extents']==len(runs(before[1]))
     assert layout['media']==app[TARGET].hex()
     if attach:layout=dict(layout,ram_trial='attach-2229')
-    if warning:layout=dict(layout,ram_trial='warning-2231',av_trial=PIN)
+    if warning:layout=dict(layout,ram_trial='warning-2232' if dispatch else 'warning-2231',av_trial=PIN)
     return sectors,layout
 
 

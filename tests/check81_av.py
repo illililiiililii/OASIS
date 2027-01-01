@@ -10,6 +10,9 @@ from media17_lab import build, AV_EXE
 def exercise(binary,variant=27):
     expected={27:'0f99eb0f50aa05fed5391a683e50ae8e74e74e11304b2e194186cb83b2be2cd3',
               38:'3401f40158a9af2e9b9091646a721104e477cd5bf20f806a859fdb95e81a8097'}
+    if variant==2232:
+        from check_a011_r14_warning import DISPATCH_PIN
+        expected[variant]=DISPATCH_PIN
     if sha256(binary).hexdigest()!=expected[variant]:
         raise ValueError('wrong AV')
     pe=pefile.PE(data=binary)
@@ -48,6 +51,18 @@ def exercise(binary,variant=27):
         assert run({k:bad})==0x78d40,hex(k)
     for reg in (0,5,9):
         assert run(regs={reg:0})==0x78d40
+    if variant==2232:
+        state={sp+52:0x79c38,sp+20:0x45,sp+56:owner,sp+68:0x53588,
+               sp+28:37,owner+8:37,owner+48:1}
+        assert run(state)==0x7f01c
+        u.emu_start(0x7f060,0,count=25)
+        assert u.reg_read(UC_ARM_REG_PC)==0x78db8 and u.reg_read(UC_ARM_REG_SP)==sp
+        for k,v in ((sp+68,0x5353c),(sp+56,0),(sp+28,36),(owner+8,0),
+                    (owner+44,0),(owner+48,0),(node+4,2),(renderer+0x6c,2),(node+0x30,1)):
+            assert run(state|{k:v})==0x78d40
+        assert run(state|{owner+8:0,sp+28:0})==0x78d40
+        for reg in (0,5,9):
+            assert run(state,{reg:0})==0x78d40
     # A normal layer call from the renderer still follows its original flags.
     for flags,dest in ((1,0x7f01c),(3,0x7efcc)):
         u.mem_write(node+4,pack('<I',flags))
