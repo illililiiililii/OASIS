@@ -410,7 +410,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     drained=full_mix=wave_only=attach_a011=False
     if menu_a011:
         from check111_controls import Controls,TAGS
-        from check_a011_controls import TRIALS,TUNERS,IDLE_R13,REAR_R13,PAINT_R13,ATTACH_R13,rejected_clock,R4,R7,R8,R9,R10,R11,R12,R13,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
+        from check_a011_controls import TRIALS,TUNERS,IDLE_R13,REAR_R13,PAINT_R13,LAYERS_R13,ATTACH_R13,rejected_clock,R4,R7,R8,R9,R10,R11,R12,R13,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
         from check178_dmb import Notice,TAG as tuner_prefix
         versions=[v for v,(_,panel,_) in TRIALS.items() if tag==TAGS[64]+panel]
         versions.extend(v for n,v in TUNERS.items() if tag==tuner_prefix+n)
@@ -420,9 +420,12 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             from check_a011_attach_ce import Attach
             versions.append(R13)
         paint_a011=tag==TAGS[64]+PAINT_R13
-        rear_a011=paint_a011 or tag==TAGS[64]+REAR_R13
+        layers_a011=tag==TAGS[64]+LAYERS_R13
+        rear_a011=paint_a011 or layers_a011 or tag==TAGS[64]+REAR_R13
         if rear_a011:
-            if paint_a011:
+            if layers_a011:
+                from check_a011_aa_layers import Layers as Rear
+            elif paint_a011:
                 from check_a011_aa_paint import Paint as Rear
             else:
                 from check_a011_aa_rear import Rear
@@ -437,7 +440,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         PROFILE,NUMBER,TUNER=TRIALS[version]
         if isolated_clock:NUMBER=rejected_clock(ROOT)
         if attach_a011:NUMBER=ATTACH_R13
-        if rear_a011:NUMBER=PAINT_R13 if paint_a011 else REAR_R13
+        if rear_a011:NUMBER=LAYERS_R13 if layers_a011 else PAINT_R13 if paint_a011 else REAR_R13
         if tag.startswith(tuner_prefix):
             TUNER=tag.removeprefix(tuner_prefix)
             if TUNERS.get(TUNER)!=version:raise ValueError('isolated tuner required')

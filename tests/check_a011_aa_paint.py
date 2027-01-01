@@ -92,14 +92,16 @@ def launch():
          worker194=True,menu_a011=True)
 
 
-def diagnose():
+def diagnose(*,layers=False):
     """Observe the trace even on a failed gate. Keep the strict verdict and original exit."""
     from check_a011_aa_rear import assess,STOCK_PRIMARY,STOCK_KEY_PIXELS,summary
     from check_a011_clock_return import elapsed
     from check194_route import frames
     from PIL import Image
     prior()
-    root=ROOT/TAG
+    from check_a011_controls import LAYERS_R13
+    number=LAYERS_R13 if layers else PAINT_R13
+    root=ROOT/(TAGS[64]+number)
     pins={}
     def read(name):
         path=root/name
@@ -108,7 +110,7 @@ def diagnose():
         pins[name]=sha256(raw).hexdigest()
         return raw
     data=json.loads(read('rear-paint.json'))
-    assert data['physical'] is False and data['trial']==PAINT_R13
+    assert data['physical'] is False and data['trial']==number
     rows=list(map(json.loads,read('aa-rear.jsonl').splitlines()))
     result=assess(rows)
     session=json.loads(read('closed89.json'))
@@ -157,7 +159,7 @@ def diagnose():
                                     complete=valid,keys=row['keys']))
     draw=[dict(r,tick=r['tick']-t) for r in data['draw']]
     assert all(0<=r['tick']<=clear-t for r in draw)
-    return dict(trial=PAINT_R13,version=R13,physical=False,release=False,phone=False,
+    return dict(trial=number,version=R13,physical=False,release=False,phone=False,
                 instrumented=True,rate=32768,pins=pins,prior=PINS,clock=clock,route=route,
                 ack=42,exact_565=42,guide=12,audio_units=66,simultaneous_audio=False,
                 transitions=transitions,loader=calls,draw=draw)

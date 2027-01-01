@@ -1,0 +1,589 @@
+{
+  "trial": "2230",
+  "version": "A011-R13",
+  "physical": false,
+  "release": false,
+  "phone": false,
+  "instrumented": true,
+  "rate": 32768,
+  "pins": {
+    "rear-paint.json": "a46a8bc675e3ebdf3872aa720b6bd2fd7f7f840ca1706295abba70c7d611f4d2",
+    "aa-rear.jsonl": "b1a18b44472691a1df71d977eeb63f36db9a53559e2993ce1c531b1f2a23d4cb",
+    "closed89.json": "652152e35d0c7599da06865b07bdca6a6fd3bd1496e18bcf0eb1bd931a06734e",
+    "clock89.json": "d114575c854a8d4bb1a85c0db1d9b0e0c68438c68dda87d8a2dd095aec0c6643"
+  },
+  "prior": {
+    "aa-rear.jsonl": "736fa355852c041b40f4c1809729e99f315cbfd77e5161af9ab9a0489d68ec28",
+    "clock89.json": "e5072c3c38ceb879a74e1e4c22866c14eca0349829d5ea91a88f33222d8e4527",
+    "closed89.json": "1af0089be7ea2c4c921c4fd65b021e60f5ff1e7720a6389eba4ebbe23cb8fb8f"
+  },
+  "clock": {
+    "ticks": 44334,
+    "wall_ns": 1433025000,
+    "driver_ms": 1353,
+    "utc_ms": 1000,
+    "delta_ms": -353
+  },
+  "route": {
+    "phase": "end",
+    "events": [
+      {
+        "tick": 16397017,
+        "name": "home",
+        "video": 0,
+        "parks": 0,
+        "returns": 0,
+        "focus": [],
+        "image": "9aab333be19ceda20dac9097679d5463f1b579b279e2420ce02a1cba236d3378"
+      },
+      {
+        "tick": 17079092,
+        "name": "before",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1
+        ],
+        "image": "54fcb0643370dcda256da823660037967000030c0d4249105cdfc9f2fb48412c"
+      },
+      {
+        "tick": 18079908,
+        "name": "camera",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "edeb078feb1db73a0abe27bae08a13460c00e711ab1a4c1bae3e17a4ebb0d978"
+      },
+      {
+        "tick": 18121248,
+        "name": "released",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "image": "8a9f41e8b72605b9d33a06cc9bbd43489295bcf7604cfdb5efe8a0e63a3015d5"
+      },
+      {
+        "tick": 18236353,
+        "name": "back",
+        "video": 42,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "image": "dee6146fe0d77f8aa2941f52de4cf0c9ea8c14de3a8c916f704bcce645e499ff"
+      }
+    ],
+    "same_session": true,
+    "aa_return": true,
+    "focus": [
+      1,
+      2,
+      1
+    ],
+    "camera": {
+      "8": {
+        "ok": false,
+        "reason": "stock 23223-pixel foreground mismatch"
+      },
+      "64": {
+        "ok": false,
+        "reason": "stock 23223-pixel foreground mismatch"
+      }
+    },
+    "returned": false
+  },
+  "ack": 42,
+  "exact_565": 42,
+  "guide": 12,
+  "audio_units": 66,
+  "simultaneous_audio": false,
+  "transitions": [
+    {
+      "seq": 1,
+      "edge": "dma",
+      "tick": 23086,
+      "complete": false,
+      "keys": 384000
+    },
+    {
+      "seq": 2,
+      "edge": "dma",
+      "tick": 26375,
+      "complete": true,
+      "keys": 360777
+    }
+  ],
+  "loader": [
+    {
+      "id": 178,
+      "begin": 1876,
+      "end": 2006,
+      "rc": 0
+    },
+    {
+      "id": 177,
+      "begin": 2006,
+      "end": 2133,
+      "rc": 0
+    },
+    {
+      "id": 674,
+      "begin": 2133,
+      "end": 3271,
+      "rc": 0
+    }
+  ],
+  "draw": [
+    {
+      "kind": "producer",
+      "tick": 3437,
+      "frames": 0,
+      "pc": "0x53780",
+      "painted": 0,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "producer",
+      "tick": 3992,
+      "frames": 0,
+      "pc": "0x78d38",
+      "painted": 0,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "layer80",
+      "tick": 4046,
+      "frames": 0,
+      "pc": "0x78dec",
+      "depth": 0
+    },
+    {
+      "kind": "layer80",
+      "tick": 4046,
+      "frames": 0,
+      "pc": "0x79090",
+      "depth": 0
+    },
+    {
+      "kind": "producer",
+      "tick": 4046,
+      "frames": 0,
+      "pc": "0x790e0",
+      "painted": 0,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "producer",
+      "tick": 4169,
+      "frames": 0,
+      "pc": "0x79104",
+      "painted": 0,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "producer",
+      "tick": 11347,
+      "frames": 0,
+      "pc": "0x78d38",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "layer80",
+      "tick": 11382,
+      "frames": 0,
+      "pc": "0x78dec",
+      "depth": 0
+    },
+    {
+      "kind": "layer80",
+      "tick": 11382,
+      "frames": 0,
+      "pc": "0x79090",
+      "depth": 0
+    },
+    {
+      "kind": "producer",
+      "tick": 11382,
+      "frames": 0,
+      "pc": "0x790e0",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "producer",
+      "tick": 11524,
+      "frames": 0,
+      "pc": "0x79104",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 22810,
+      "frames": 0,
+      "pc": "0x534e0"
+    },
+    {
+      "kind": "producer",
+      "tick": 22849,
+      "frames": 0,
+      "pc": "0x78d38",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "layer80",
+      "tick": 22900,
+      "frames": 0,
+      "pc": "0x78dec",
+      "depth": 0
+    },
+    {
+      "kind": "layer80",
+      "tick": 22900,
+      "frames": 0,
+      "pc": "0x79090",
+      "depth": 0
+    },
+    {
+      "kind": "producer",
+      "tick": 22900,
+      "frames": 0,
+      "pc": "0x790e0",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "producer",
+      "tick": 23093,
+      "frames": 1,
+      "pc": "0x79104",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23101,
+      "frames": 1,
+      "pc": "0x534e0"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23101,
+      "frames": 1,
+      "pc": "0x5350c"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23102,
+      "frames": 1,
+      "pc": "0x53510"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23102,
+      "frames": 1,
+      "pc": "0x5351c"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23112,
+      "frames": 1,
+      "pc": "0x26c24"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23430,
+      "frames": 1,
+      "pc": "0x26c28"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23436,
+      "frames": 1,
+      "pc": "0x53520"
+    },
+    {
+      "kind": "producer",
+      "tick": 23502,
+      "frames": 1,
+      "pc": "0x78d38",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "layer80",
+      "tick": 23527,
+      "frames": 1,
+      "pc": "0x78dec",
+      "depth": 0
+    },
+    {
+      "kind": "layer80",
+      "tick": 23527,
+      "frames": 1,
+      "pc": "0x79090",
+      "depth": 0
+    },
+    {
+      "kind": "producer",
+      "tick": 23527,
+      "frames": 1,
+      "pc": "0x790e0",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "producer",
+      "tick": 23654,
+      "frames": 1,
+      "pc": "0x79104",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23654,
+      "frames": 1,
+      "pc": "0x53554"
+    },
+    {
+      "kind": "producer",
+      "tick": 23654,
+      "frames": 1,
+      "pc": "0x5314c",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "producer",
+      "tick": 23654,
+      "frames": 1,
+      "pc": "0x53168",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "producer",
+      "tick": 23654,
+      "frames": 1,
+      "pc": "0x5317c",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 2,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "producer",
+      "tick": 23654,
+      "frames": 1,
+      "pc": "0x53180",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 3,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "producer",
+      "tick": 23657,
+      "frames": 1,
+      "pc": "0x53194",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 3,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "producer",
+      "tick": 23727,
+      "frames": 1,
+      "pc": "0x78d38",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 3,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "producer",
+      "tick": 23753,
+      "frames": 1,
+      "pc": "0x78db4",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 3,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "layer80",
+      "tick": 23753,
+      "frames": 1,
+      "pc": "0x7f014",
+      "depth": 48
+    },
+    {
+      "kind": "layer80",
+      "tick": 23756,
+      "frames": 1,
+      "pc": "0x78290",
+      "depth": 104
+    },
+    {
+      "kind": "layer80",
+      "tick": 24543,
+      "frames": 1,
+      "pc": "0x78294",
+      "depth": 104
+    },
+    {
+      "kind": "layer80",
+      "tick": 24546,
+      "frames": 1,
+      "pc": "0x78db8",
+      "depth": 0
+    },
+    {
+      "kind": "layer80",
+      "tick": 24546,
+      "frames": 1,
+      "pc": "0x78dec",
+      "depth": 0
+    },
+    {
+      "kind": "layer80",
+      "tick": 24546,
+      "frames": 1,
+      "pc": "0x79090",
+      "depth": 0
+    },
+    {
+      "kind": "producer",
+      "tick": 24546,
+      "frames": 1,
+      "pc": "0x790e0",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 3,
+      "node_present": true,
+      "camera_return": false
+    },
+    {
+      "kind": "producer",
+      "tick": 24687,
+      "frames": 1,
+      "pc": "0x79104",
+      "painted": 1,
+      "buffered": 1,
+      "layers": 1,
+      "count": 1,
+      "flags": 3,
+      "node_present": true,
+      "camera_return": false
+    }
+  ]
+}
