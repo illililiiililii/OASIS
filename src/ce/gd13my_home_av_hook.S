@@ -128,6 +128,72 @@ layer_test81:
     b       rear_test81
 #endif
 
+#ifdef OASIS_PC_REAR14
+/* Offline .061: if stock already reports reverse, prepare its one existing
+ * warning layer before its first paint. Do not invalidate or present here.
+ * Leave the original state notification, window, DMA and cleanup intact. */
+.global rear_ready14
+rear_ready14:
+    push    {r0-r8,ip,lr}
+    mov     r8, sp
+    bic     sp, sp, #7
+    cmp     r3, #0
+    bne     8f
+    cmp     r0, #0
+    beq     8f
+    cmp     r1, #0
+    beq     8f
+    mov     r5, r0
+    mov     r6, r1
+    ldr     r7, [r5, #0x68]
+    cmp     r7, #0
+    beq     8f
+    ldr     ip, =stock_rear_state14
+    ldr     ip, [ip]
+    cmp     ip, #0
+    beq     8f
+    mov     lr, pc
+    bx      ip
+    cmp     r0, #2
+    bne     8f
+    ldr     ip, [r4, #8]
+    cmp     ip, r6
+    bne     8f
+    ldr     ip, [r4, #0x30]
+    cmp     ip, #0
+    bne     8f
+    ldr     ip, [r4, #0x2c]
+    cmp     ip, r5
+    bne     8f
+    ldr     ip, [r5, #0x68]
+    cmp     ip, r7
+    bne     8f
+    ldr     ip, [r5, #0x44]
+    cmp     ip, #1
+    bne     8f
+    ldr     ip, [r5, #0x6c]
+    cmp     ip, #1
+    bne     8f
+    ldr     ip, [r5, #0x34]
+    cmp     ip, #1
+    bne     8f
+    ldr     ip, [r7, #4]
+    cmp     ip, #2
+    bne     8f
+    ldr     ip, [r7, #0x20]
+    cmp     ip, #0
+    beq     8f
+    mov     r1, r0
+    mov     r0, r4
+    mov     r2, #0
+    bl      stock_warning14
+8:
+    mov     sp, r8
+    pop     {r0-r8,ip,lr}
+    mov     r2, #0
+    b       rear_next14
+#endif
+
 #ifdef OASIS_PAINT80
 /* .061 offline only. On an actual show notification the stock renderer may
  * already have a pending update. Never create a dirty region or borrow a DC.

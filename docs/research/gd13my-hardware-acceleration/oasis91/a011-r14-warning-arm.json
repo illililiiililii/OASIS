@@ -1,0 +1,13 @@
+{
+  "version": "A011-R14",
+  "physical": false,
+  "release": false,
+  "installed": false,
+  "app": "117078c20238ac46f39f09f8323608b6c0504e1ed16c887afa3804044886778f",
+  "prior": "3621f8d558d21290362164a16250803040d3490307566bed498cbf2b2df725e8",
+  "bytes": 635904,
+  "arm_cases": 132,
+  "prepared": 2,
+  "unchanged": 130,
+  "status_2_assumed": true
+}

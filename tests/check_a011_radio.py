@@ -16,7 +16,8 @@ from media17_lab import (ROOT,ARCHIVE_NAMES,HOME_SOURCE_SHA,patch_av,
                          reflow_radio,reflow_radio_grid)
 
 
-def blobs(version=R9):
+def blobs(version=R9,*,pc_rear14=False):
+    if pc_rear14 and version!=R9:raise ValueError('require the R13 radio91 composition')
     if version not in (R9,R11):raise ValueError('pinned AV inputs only')
     spec=record('enhanced',version)
     dest=folder('enhanced',version)
@@ -36,7 +37,7 @@ def blobs(version=R9):
         code=patch_av(stock,Path(home.COMPILER),home.rom_exports(Path(home.EXPORTS)),
                       media_lab=True,bt_lab=True,open79=True,intent83=True,recheck83=True,
                       guard84=True,media85=True,rear81=True,radio91=enabled or version==R11,
-                      open92=enabled and version==R11)
+                      open92=enabled and version==R11,pc_rear14=enabled and pc_rear14)
         return reflow_radio_grid(reflow_radio(code))
     assert build(False)==current
     bt,=(b for k,b in modules.items() if k.casefold()==BT)
