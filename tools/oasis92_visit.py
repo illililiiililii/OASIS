@@ -1,5 +1,6 @@
 """Offline R14 review. Only read named local copies. Never issue an installation decision."""
 import argparse
+import csv
 from collections import Counter
 import json
 import re
@@ -9,12 +10,18 @@ import sys
 from oasis61_field import _local, _read
 from oasis86_bench import FILES, aac, sw_costs
 from oasis86_visit import PHASE, _chain, inventory_snapshot, observations
-from summarize_gd13my_field_log import summarize
+from summarize_gd13my_field_log import summarize, SAMPLE_EVENTS
+from gd13my_field_accel_log import summarize as accelerate
+from oasis92_timing import timing
 
 EDITION = 'a011-r14-enhanced'
+USB_EVENTS = ('usb_accessory_open', 'usb_accessory_end', 'usb_gate_cancelled', 'usb_deadline',
+              'usb_submit_failed', 'usb_status_unavailable', 'usb_transfer_status',
+              'usb_invalid_length', 'usb_projection_interrupted', 'usb_transfer_close_failed',
+              'usb_pipe_close_failed', 'usb_pipe_open_failed')
 STEPS = (b'attach', b'version', b'tls', b'request', b'auth', b'resume', b'frame')
 ENDS = (b'goodbye', b'release', b'cleanup', b'rejected', b'version-failed', b'stopped')
-ERRORS = (OSError, ValueError, LookupError, TypeError, RuntimeError, AssertionError,
+ERRORS = (csv.Error, OSError, ValueError, LookupError, TypeError, RuntimeError, AssertionError,
           ArithmeticError, StopIteration)
 
 
@@ -86,6 +93,41 @@ def performance(raw):
     if (not out['elapsed_guest_ms'] or out['incomplete_samples'] or
             out['malformed_lines'] or out['guest_tick_decreases']):
         raise ValueError('incomplete or mixed sample')
+    # A five-line batch is emitted with one tick. Reject a splice across
+    # two captures even if the event names happen to be in the right order.
+    if any(summary['events'].get(k, 0) > 1 for k in ('video_mode','projection_cleanup','usb_accessory_open')):
+        raise ValueError('separate session logs required')
+    rows = [line.decode('ascii').split() for line in raw.splitlines()]
+    ticks, ram, va = [], [], []
+    longest = run = 0
+    for i, (t, name, a, b) in enumerate(rows):
+        if name != 'perf_ms_frames':
+            continue
+        group = rows[i:i+5]
+        if (tuple(x[1] for x in group) != SAMPLE_EVENTS or any(x[0] != t for x in group)
+                or not int(a) or int(group[3][3]) > int(group[4][2])):
+            raise ValueError('mixed ticks, invalid time or RAM')
+        if ticks and int(t) <= ticks[-1]:
+            raise ValueError('repeated window')
+        run = (run if ticks and int(t)-ticks[-1] == int(a) else 0) + int(a) if int(b)==0 else 0
+        longest = max(longest,run)
+        ticks.append(int(t))
+        ram.append(int(group[3][3]))
+        va.append(int(group[4][3]))
+    if len(ticks) != out['complete_samples']:
+        raise ValueError('unmatched window')
+    for name in SAMPLE_EVENTS:
+        if summary['events'][name] != len(ticks):
+            raise ValueError('duplicate or orphan field')
+    detail = accelerate(raw)
+    out.update(zero_picture_window_ms=longest, exact_max_frame_gap_ms=None,
+               ram_free_change=ram[-1]-ram[0], va_free_change=va[-1]-va[0],
+               pcm=detail['audio'], stages=detail['guest_stage_totals'],
+               usb_events={k:summary['events'][k] for k in USB_EVENTS if k in summary['events']},
+               observed_rx_mbps=None, speaker_verified=False, display_scanout_verified=False)
+    stages = out['stages']
+    if isinstance(stages,dict) and stages['windows']==len(ticks):
+        out['observed_rx_mbps'] = round(stages['rx_calls_bytes'][1]*8/(stages['elapsed_ms']*1000),4)
     return out
 
 
@@ -136,6 +178,13 @@ def review(folder):
                soc=None, cpu_mhz=None, dsp=None, rb_placement=None, usb_mbps=None,
                inputs={}, issues=[], benchmark_kit_attested=False)
     issues, data = out['issues'], out['inputs']
+    snapshots = {}
+
+    def capture(phase):
+        item, raw = snapshot(root / phase, phase)
+        snapshots[phase] = item, raw
+        return item
+
     def collect(key, read):
         try:
             data[key] = read()
@@ -146,7 +195,7 @@ def review(folder):
         if phase not in names:
             issues.append(phase + ':missing')
             continue
-        collect(phase, lambda: snapshot(root/phase, phase)[0])
+        collect(phase, lambda: capture(phase))
         if phase not in data:
             continue
         item = data[phase]
@@ -159,7 +208,7 @@ def review(folder):
     if any((out['restored_space_delta_bytes'] or {}).values()):
         issues.append('restored_space_changed')
     if all(k in data for k in PHASE):
-        collect('chain', lambda: _chain(root, None, snapshot))
+        collect('chain', lambda: _chain(root, None, lambda path, stage: snapshots[stage]))
         issues.extend(data.get('chain', {}).get('blockers', []))
 
     pre = data.get('install-pre', {}).get('gate', {})
@@ -181,22 +230,58 @@ def review(folder):
     for key, filename, parse in (('AA', 'status.log', projection), ('PERF', 'field.log', performance)):
         if key in names:
             collect(key, lambda: parse(paired(root/key, filename)))
+    if 'rear.csv' in names:
+        collect('rear', lambda: timing(_read(root/'rear.csv')))
+        if 'rear' in data:
+            issues.extend('rear:' + code for code in data['rear']['flags'])
+            issues.extend('rear:missing_' + key for key in data['rear']['missing'])
+    else:
+        issues.append('rear:no_manual_timing')
     if 'AA' in data and not data['AA']['first_frame_sessions']:
         issues.append('AA:no_ordered_frame_evidence')
     issues.append('physical_checks_and_independent_recovery_required')
     return out
 
 
+def brief(data):
+    rows = ['A011-R14 · 실기 설치 보류 · 로그 출처와 독립 복구 수단 별도 확인']
+    signals = data['inputs']
+    for phase, title in zip(PHASE, ('G1 순정', 'G2 설치 후', 'G3 복원 전', 'G4 복원 후')):
+        current = signals.get(phase, {})
+        verified = current.get('verified', {}).get('files')
+        label = f'APP {verified}개 대조' if verified else '파일 확인 불가'
+        rows.append(f'{title}   {label}')
+    delta = data.get('restored_space_delta_bytes')
+    if delta is not None:
+        rows.append(f"복원 후 DiskA 여유 변화 {delta['free']:+,} 바이트 · 배치 별도 확인")
+    if 'SW' in signals:
+        for codec in ('H264BSD','FFMPEG'):
+            rows.append(f"{codec}   독립 복호 {signals['SW'][codec]['decode_fps']} fps")
+    if 'AAC' in signals:
+        for key in ('RAW', 'ADTS'):
+            rows.append(f"AAC {key}   기한 초과 {signals['AAC'][key]['over_frame_duration']}/96")
+    if 'AA' in signals:
+        rows.append(f"AA   첫 영상 기록 {signals['AA']['first_frame_sessions']}회 · 지속 재생 미판정")
+    if 'PERF' in signals:
+        p = signals['PERF']
+        rows.append(f"표시 {p['fps']} fps · 연속 무표시 표본 {p['zero_picture_window_ms']} ms")
+    for row in signals.get('rear', {}).get('records', ()):
+        rows.append(f"{row['state']} {row['context']} #{row['trial']}   첫 영상 {row['first_ms']:.1f} ms"
+                    f" · 전체 합성 {row['complete_ms']:.1f} ms")
+    return '\n'.join([*rows, '중단 또는 확인할 항목', *dict.fromkeys(data['issues'])])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
+    parser.add_argument('--brief', action='store_true')
     args = parser.parse_args()
     try:
         data = review(args.folder)
     except ERRORS:
         print('HOLD - invalid or incomplete local evidence')
         return 1
-    print(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False))
+    print(brief(data) if args.brief else json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False))
     return 2  # Evidence only. No success code for an install workflow.
 
 

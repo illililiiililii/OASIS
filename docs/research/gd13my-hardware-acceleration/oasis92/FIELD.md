@@ -18,3 +18,9 @@ Python 3.11 이상에서 `python -B -X utf8 tools/oasis92_visit.py D:\Visit01`. 
 - 시험 47건 통과. test_oasis92_visit, test_oasis86_visit, test_oasis86_bench, test_oasis61_field, test_gd13my_field_log, test_oasis88_field. 합성 4단계, 구판·변조·표식·재독 불일치, 512바이트 복원 차이, 끊긴 AA 세션, 손상된 성능 로그 포함.
 - 기존 가상 CE stock86gate는 119개 일치에도 시각·화면 확인 경고 유지. stock86sw와 stock86e는 가상 SW·AAC 입력으로만 사용했다. 실제 단말 수치가 아니다.
 - 사용자 관리 환경의 R14 로그에 버전 응답, TLS, 인증, 표시 재개, 첫 영상과 종료 응답이 한 순서로 확인됐다. TMAP 조작은 인계서 기록이다. 현장 구성 단독 인증, 실물 오디오, 재연결, 정상 USB 반환, 지속 FPS는 이 로그만으로 알 수 없다. pictures91은 R14의 첫 영상 판정에 사용하지 않는다. 인증 자료나 원본 로그는 수집하지 않는다.
+
+## 현장 보관본
+
+[종합보고](REPORT.md)와 [BT 리소스 배치 계산](placement.json). PC 고정 폴더 OASIS92_FIELD_PC-HOLD. 추가 진단은 tools/oasis92_collect.py로 단계별 로컬 재독본을 수집하고 tools/oasis92_visit.py의 --brief 또는 JSON으로 확인한다. 설치와 복원 전후의 게이트와 연속 검사에 동일한 입력 스냅숏을 사용한다. 실제 R14의 src/ce/ce_aa_field_diag.c 기기 빌드 분기는 활성화 시 OutputDebugStringW를 사용한다. 설치본의 성능·USB 기본 이벤트명과 상세 수신량·PCM 항목 부재를 재확인했다. USB에 AA 로그가 자동 생성된다고 가정하지 않는다.
+
+추가 회귀를 포함해 총 75건 통과. 최초 6개 모듈에 test_oasis92_timing, test_a011_r14_recheck, test_a011_r14_capture, test_a011_r14_hold, test_a011_r14_close, test_a011_r14_pair 추가. 프로젝트 환경 초기화 후 tests/check_oasis92_bundle.py와 tests/check_oasis92_placement.py로 보관본 및 RAM 모델을 별도 검증한다. 29,932개 고정 순서 크기 모델은 실물 관측이 아니다. 판정 기준을 유지하고 양형의 바이너리와 대응 복원본을 바꾸지 않았다.

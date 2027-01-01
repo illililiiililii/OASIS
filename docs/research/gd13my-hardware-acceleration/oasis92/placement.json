@@ -1,0 +1,83 @@
+{
+  "version": "A011-R14",
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "predicted_only": true,
+  "control": {
+    "clusters": 32454,
+    "extra_extents": [],
+    "predicted_fat_reads": [
+      89,
+      252
+    ]
+  },
+  "distinct_sizes": 734,
+  "screened_range": [
+    2523,
+    32454
+  ],
+  "ideal_bound": {
+    "clusters": 31527,
+    "extra_extents": [],
+    "predicted_fat_reads": [
+      82,
+      237
+    ]
+  },
+  "in_envelope": {
+    "clusters": 31550,
+    "extra_extents": [],
+    "predicted_fat_reads": [
+      82,
+      237
+    ],
+    "records": 83,
+    "bytes": 16153273,
+    "sha256": "99880302175aa5b7f85b9b62390759d7699ae1b80121d20976819dbd321755b6",
+    "matched_images": 257
+  },
+  "rejected_extent_growth": {
+    "clusters": 11276,
+    "extra_extents": [
+      [
+        1,
+        "/application/navi/i30sf9.dll",
+        3,
+        1
+      ],
+      [
+        2,
+        "/application/ucomh_new.exe",
+        3,
+        1
+      ],
+      [
+        2,
+        "/application/bt/dhabiggui_lit.gcf",
+        7,
+        1
+      ],
+      [
+        3,
+        "/application/bt/dhabiggui_lit.gcf",
+        4,
+        1
+      ],
+      [
+        4,
+        "/application/bt/dhabiggui_lit.gcf",
+        4,
+        2
+      ]
+    ],
+    "predicted_fat_reads": [
+      0,
+      0
+    ],
+    "records": 46,
+    "bytes": 5773181,
+    "sha256": "5607b537429979b10717331b0524ee176349102add6bf725c0e0512a236b6fde",
+    "matched_images": 257
+  }
+}

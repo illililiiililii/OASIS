@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+- OASIS 92 · R14 현장용 3개 패키지 검산, 75건 통과. 사용자 세션 첫 영상 1건. [한계와 결과](research/gd13my-hardware-acceleration/oasis92/REPORT.md). 복원 지연·독립 복구 HOLD.
+
 - OASIS 92 · R14 개선형 125개와 순정 119개를 구별하는 현장용 PC 분석기 추가. 설치 및 물리 시험 HOLD. [기록](research/gd13my-hardware-acceleration/oasis92/FIELD.md)
 
 - R14 기존 메뉴 설치본에서 실폰 버전 응답 2/2, 인증 0/2. PC 측 오류 후 USB 반환 수정 및 64건 통과. AA 및 설치 HOLD 유지.

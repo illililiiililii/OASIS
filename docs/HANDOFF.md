@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 92 · [PC 현장 보관 종합보고](research/gd13my-hardware-acceleration/oasis92/REPORT.md). 75건과 독립 재독, 별도 수집기·후방 비교·검산 완료. PC-HOLD, 실기 미승인. 다음 현장 자료는 보관 폴더 밖에 분리한다.
+
 - OASIS 92 · [현장 준비](research/gd13my-hardware-acceleration/oasis92/FIELD.md). tools/oasis92_visit.py와 tests/test_oasis92_visit.py. 현장 로그만으로 설치 허가·물리 DSP·복구 가능성을 판정하지 않는다.
 
 - R14 실폰 두 번 재확인. 인증 전 오류 중복으로 실패하던 PC 뷰어의 수동 USB 반환을 수정하고 실폰에서 검증했다. 일반 USB 복귀 완료. AUDIO.md 및 a011-r14-handback.json 참조.
