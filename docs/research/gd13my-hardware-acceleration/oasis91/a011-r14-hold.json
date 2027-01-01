@@ -1,0 +1,123 @@
+{
+  "version": "A011-R14",
+  "physical": false,
+  "release": false,
+  "status": "PC-HOLD",
+  "inventory": "a70c4b8c7d59ec7e146a7077ec6cd6c889641dbdc9ff73d3110d42da40d2565f",
+  "input_sha256_lf": {
+    "inventory": "bf0e67ef712a47b91d2e1802905a0477fb929fa5f0a21c27d742dc70c3282273",
+    "phone-preflight": "5b803ee0c5332d6e156407f05bd5f216f100e6af83ab5d1493a94260837bfd19",
+    "c1-restore": "d9597e52dce7a232bad32e72892daa058658968fb51f3ac071a993d8ccafaac1",
+    "c2-restore": "6638ed5892d5fdbfb6d3a1bad96c3ddeb8324b0f9689e388329507101668b2ed",
+    "c1-user": "7668a60702427813ad8673461d9c1cdb14bb3f2ec0b5bcdf6eb2bea99fee02b1",
+    "enhanced26": "8ce1a1b1016921b58ef85c220e09ceabe2d739af3f5fe349aeff0a452916b47e",
+    "undo-camera": "04721cb9a0232f87457ab5593547f32f77523b6c48b6968301c7834ee03fd8b1",
+    "c2-user": "2fd0e24f629e7af727441b016332e85e26b8f8cf577b476da666b226dc8f7d75",
+    "reinstall26": "3b24c2621267eea16c69cae5851839d19b54c39fd8aef70222fc658dfccc1206",
+    "repeat-undo-camera": "1fc9e986d82d93baf3074655549d7ade6ca155e6e2448f488d9d4e82b7b8cc64",
+    "repeat-rear-set": "3b902347c1c18629f785ef556d3ea2d3ad63911bb197f7de39a4f083f25ec515",
+    "aa2233": "b278847f23aa3301d0dec34947133ac4e6d34e1a2c8a6d8e4c9d778a0514a41f",
+    "tuner2238": "99c8a88cf0e2eb15d436888580428913ad1d9e340a4919717017bf2bc8c1718c",
+    "bound-session": "47889a21d30f92a0781d2dd77af74e0adc7aa3a80116b64ccd5ba6e8886fd928"
+  },
+  "normal_cycles": 2,
+  "post_marker": [
+    21,
+    21,
+    19,
+    23
+  ],
+  "post_menu": [
+    20,
+    26,
+    24,
+    44
+  ],
+  "terminal_poll": [
+    false,
+    true,
+    true,
+    true
+  ],
+  "map_partition": "fbb98060ee11ca485e1b3277454acda19627f50758f56f31ff012c35b4d77750",
+  "ticks_per_second": 32768,
+  "camera": [
+    {
+      "key": "Matched96Stock26",
+      "ddi_pairs": 292,
+      "lcd_pairs": 64,
+      "dma": 58204,
+      "image": 81278,
+      "warning": 81278,
+      "guide": 81278,
+      "full": 81278,
+      "black_dma": 7,
+      "first8": "FAIL missing acquisition evidence",
+      "returned": true,
+      "release_after_clear": 14308
+    },
+    {
+      "key": "MatchedA011R14Enhanced26",
+      "ddi_pairs": 289,
+      "lcd_pairs": 64,
+      "dma": 67904,
+      "image": 77866,
+      "warning": 77866,
+      "guide": 77866,
+      "full": 77866,
+      "black_dma": 3,
+      "first8": "pass",
+      "returned": true,
+      "release_after_clear": 12350
+    },
+    {
+      "key": "MatchedA011R14EnhancedUndo26",
+      "ddi_pairs": 288,
+      "lcd_pairs": 64,
+      "dma": 67900,
+      "image": 126895,
+      "warning": 126895,
+      "guide": 126895,
+      "full": 126895,
+      "black_dma": 18,
+      "first8": "FAIL missing acquisition evidence",
+      "returned": true,
+      "release_after_clear": 10421
+    },
+    {
+      "key": "MatchedA011R14EnhancedReinstall26",
+      "ddi_pairs": 289,
+      "lcd_pairs": 64,
+      "dma": 65546,
+      "image": 75508,
+      "warning": 75508,
+      "guide": 75508,
+      "full": 75508,
+      "black_dma": 3,
+      "first8": "pass",
+      "returned": true,
+      "release_after_clear": 12624
+    },
+    {
+      "key": "MatchedA011R14EnhancedUndoRepeat26",
+      "ddi_pairs": 290,
+      "lcd_pairs": 64,
+      "dma": 65279,
+      "image": 209477,
+      "warning": 209477,
+      "guide": 209477,
+      "full": 209477,
+      "black_dma": 44,
+      "first8": "FAIL missing acquisition evidence",
+      "returned": true,
+      "release_after_clear": 13497
+    }
+  ],
+  "partial_by_phase": [
+    [],
+    [],
+    [],
+    []
+  ],
+  "virtual_phone_only": true
+}
