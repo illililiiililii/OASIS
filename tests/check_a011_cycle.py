@@ -55,6 +55,13 @@ def validate(run,action,js,stock,target,prior):
             version,profile,cycle=run.name.rsplit('-',2)
             assert profile in PROFILES and cycle in ('cycle1','cycle2')
             verify_release(run/action/'release.json',got['release'],trace,version)
+    if run.name.rsplit('-',2)[0]=='A011-R14' and step in ('applied','cold'):
+        from check_a011_r14_close import applied,cold,reread
+        detail=json.loads((run/action/'report.json').read_bytes())
+        if step=='applied':
+            got['completion']=applied(detail,(run/action/'oem.serial.log').read_bytes(),got)
+        else:
+            got['completion']=cold(detail,got,reread(js))
     return json.loads(json.dumps(got))
 
 

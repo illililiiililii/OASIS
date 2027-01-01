@@ -1,0 +1,76 @@
+{
+  "version": "A011-R13",
+  "physical": false,
+  "release": false,
+  "rejected": "e79463ab3be32cdda959e404bf764cfd7987d3be04bd64707d3abc8668be0974",
+  "rows": [
+    {
+      "cycle": "cycle1",
+      "phase": "install-applied",
+      "receipt": "7091984f9e4402776ccb634e3081b722d0de73dfe8d5e7a5a4a582ec37031cbe",
+      "commands": 10142,
+      "post_marker": 21,
+      "freed_per_fat": [
+        967,
+        967
+      ],
+      "return_ticks": 247572
+    },
+    {
+      "cycle": "cycle1",
+      "phase": "restore-applied",
+      "receipt": "19c636bc114259bf0df3d9445469ecc9c76932ca0231c63cb3244fa23477c5d6",
+      "commands": 10162,
+      "post_marker": 21,
+      "freed_per_fat": [
+        969,
+        969
+      ],
+      "return_ticks": 247537
+    },
+    {
+      "cycle": "cycle2",
+      "phase": "install-applied",
+      "receipt": "eda23d1731514c0b76099e99d802605beb0a1952e8031f5f53c73c4c0e8efeaa",
+      "commands": 10177,
+      "post_marker": 19,
+      "freed_per_fat": [
+        967,
+        967
+      ],
+      "return_ticks": 247504
+    },
+    {
+      "cycle": "cycle2",
+      "phase": "install-cold",
+      "receipt": "cb87ab439ddb6be14dc1c8af80ff8f32d17ffd7cd0de9060a0ebd797b0ac3d04",
+      "commands": 3220,
+      "first_menu": 16705862,
+      "confirmed": 16732865,
+      "later_writes": 8,
+      "settings_sha256": "b456befbab95214e6784d0bb301890285307374a1f35fcc0062843b3c8eff301"
+    },
+    {
+      "cycle": "cycle2",
+      "phase": "restore-applied",
+      "receipt": "232e4c6dfe32df3d6d3c223977d96a7559ec66ff55043e55d8a3b2a4253cdd7e",
+      "commands": 10176,
+      "post_marker": 23,
+      "freed_per_fat": [
+        969,
+        969
+      ],
+      "return_ticks": 247534
+    },
+    {
+      "cycle": "cycle2",
+      "phase": "restore-cold",
+      "receipt": "c50c443bc1d251ac6d758ed50183657be140da819617bd4d7340b6e16d98b3a7",
+      "commands": 3286,
+      "first_menu": 17046145,
+      "confirmed": 17079964,
+      "later_writes": 13,
+      "settings_sha256": "c4a3c7674f81387df4d39a0eb0c1962d1badb33d734895b4d8ef58f9e7f7f959"
+    }
+  ]
+}

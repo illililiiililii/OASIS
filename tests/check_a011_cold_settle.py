@@ -1,4 +1,4 @@
-"""Volatile R13 repeat only. Keep the original menu sample and wait for a coherent user volume."""
+"""Volatile R13 repeat and designated R14 menu runs. Keep the original menu sample and wait for a coherent user volume."""
 from hashlib import sha256
 from pathlib import Path
 from struct import unpack_from
@@ -84,15 +84,27 @@ def validate(marks,final=None):
         raise ValueError('unconfirmed cold snapshot')
 
 
+def expected_inputs(root,profile):
+    base=Path(__file__).resolve().parents[2]/'Workspace/astra88'
+    if root==base/'A011-R13-enhanced-cycle2' and profile in ('candidate','rollback'):
+        return 9 if profile=='candidate' else 12
+    for edition,install in (('enhanced','candidate'),('base','factory89')):
+        for cycle,prefix in (('cycle1',0),('cycle2',6)):
+            if root==base/f'A011-R14-{edition}-{cycle}' and profile in (install,'rollback'):
+                return prefix+(3 if profile==install else 6)
+    raise ValueError('unreviewed cold profile or cycle')
+
+
 def main():
     import verify_gd13my_oem_media as bench
     profile,menu,observer,*args=sys.argv[1:]
     frame=Path(args[args.index('--frame')+1])
-    step={'candidate':'install-cold','rollback':'restore-cold'}[profile]
-    root=Path(__file__).resolve().parents[2]/'Workspace/astra88/A011-R13-enhanced-cycle2'
+    step={'candidate':'install-cold','factory89':'install-cold','rollback':'restore-cold'}[profile]
+    root=frame.parent.parent
+    count=expected_inputs(root,profile)
     if (not __debug__ or frame!=root/step/'oem.png' or frame.parent.resolve(strict=True)!=frame.parent or
             '--volatile-writes' not in args or '--without-usb' not in args or
-            args.count('--update-journal')!=(9 if step=='install-cold' else 12) or
+            args.count('--update-journal')!=count or
             '--stop-after' in args or '--usb-disk' in args):
         raise ValueError('fixed repeat cold only')
     class Confirmed(bench.OemMediaRun):
