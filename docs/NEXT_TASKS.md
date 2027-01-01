@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 정상 메뉴 재설치 및 첫 복원 후 26M 진행. 추가 파일을 기존 6개 전용 반환 검사에 끼워 넣지 않는다.
+
 - astra92/a011-r14-enhanced-install-prepared-c2 및 a011-r14-undo26 완료 확인 후 다음 단계로 진행. 첫 복원 기록은 a011-r14-c1-restore.json. 자동 예약 중지 유지.
 
 - 정상 메뉴 복원 준비 9c6d9430 완료. 개선형 restore-applied PID 29652. 성공 후 restore-cold 및 119파일 재검산, 26M 복원본과 2차 설치로 진행.

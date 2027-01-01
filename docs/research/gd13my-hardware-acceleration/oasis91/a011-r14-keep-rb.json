@@ -1,0 +1,55 @@
+{
+  "version": "A011-R14",
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "working_set": 86,
+  "protected": [
+    177,
+    178,
+    179,
+    653,
+    665,
+    666,
+    674
+  ],
+  "stock_retained_clusters": 152767,
+  "art": {
+    "sha256": "8d91bfeea3ca4787756926b348cfcfe7528efbb194b483b3740873a067a2bf6c",
+    "before": 78216449,
+    "after": 17150657,
+    "clusters": 33498,
+    "records": 675,
+    "unique": 675,
+    "native": 585
+  },
+  "bt": {
+    "sha256": "19643e46aeb2aed5b784d3e104f50bd04db6dfe685b6cc251d1b2c47f70dabb7",
+    "before": 16616099,
+    "after": 1291410,
+    "clusters": 2523,
+    "records": 257,
+    "unique": 247,
+    "native": 247
+  },
+  "av_first": {
+    "peak": 356926,
+    "margin": -29248
+  },
+  "bt_first": {
+    "peak": 325527,
+    "margin": 2151
+  },
+  "existing_six_only": {
+    "peak": 356900,
+    "margin": -29222
+  },
+  "seventh_required": {
+    "peak": 323402,
+    "margin": 4276
+  },
+  "extra_member": "/application/av/ormedia_lit.gcf",
+  "rollback_originals": 11,
+  "matches_existing_inventory": false,
+  "executable_changed": false
+}
