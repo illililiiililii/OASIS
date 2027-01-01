@@ -1,0 +1,59 @@
+{
+  "archive": [
+    "fb11b68c0f2e4a8f6c23397b9a9c74133651afadcf6431322d3a428e1918547a",
+    "d1c2ed31bd0729072304c8181a88de633f5114ba51107b172bceaa4e0416f014"
+  ],
+  "installed": false,
+  "changed": [
+    "/application/navi/i30usb.dll"
+  ],
+  "receiver": "f5aff0b17520ebf1a72cea57b7b1f286911477c989a15b9f7e317899c0e12267",
+  "bytes": 254976,
+  "imports": 178,
+  "rollback": "A010-select12pc-PC-HOLD",
+  "release": false,
+  "physical": false,
+  "arm": {
+    "cases": 4,
+    "listener_sequences": 64,
+    "owner_handles": 0,
+    "speaker_verified": false,
+    "paths": [
+      {
+        "video": 12,
+        "video_ack": 12,
+        "released": true,
+        "granted": true,
+        "exact_pcm_bytes": 3840
+      },
+      {
+        "video": 12,
+        "video_ack": 12,
+        "released": true,
+        "granted": true,
+        "exact_pcm_bytes": 7680
+      },
+      {
+        "video": 12,
+        "video_ack": 12,
+        "released": true,
+        "granted": true,
+        "exact_pcm_bytes": 3840
+      },
+      {
+        "video": 12,
+        "video_ack": 12,
+        "released": true,
+        "granted": true,
+        "exact_pcm_bytes": 3840
+      }
+    ]
+  },
+  "usb_cases": 26,
+  "controls": 10,
+  "version": "A011-R14",
+  "identity": "isolated ephemeral",
+  "phone": false,
+  "usb_written": false,
+  "archive_retained": false
+}

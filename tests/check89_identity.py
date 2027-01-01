@@ -17,7 +17,7 @@ import build_sw88
 WORK=build_sw88.b.WORK/'astra89'
 
 
-def certificates():
+def certificates(*, verify_public=False):
     now=datetime.now(timezone.utc)
     def issue(name,issuer=None,purpose=None):
         key=rsa.generate_private_key(public_exponent=65537,key_size=2048)
@@ -27,10 +27,17 @@ def certificates():
            .public_key(key.public_key()).serial_number(x509.random_serial_number())
            .not_valid_before(now-timedelta(minutes=15)).not_valid_after(now+timedelta(days=1))
            .add_extension(x509.BasicConstraints(ca=issuer is None,path_length=None),critical=True))
+        if verify_public and issuer is None:
+            b = b.add_extension(x509.KeyUsage(False,False,False,False,False,True,True,False,False),True)
+        if verify_public and purpose == EKU.CLIENT_AUTH:
+            b = b.add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), False)
+            b = b.add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(signer.public_key()),False)
+            b = b.add_extension(x509.KeyUsage(True,False,False,False,False,False,False,False,False),True)
+            b = b.add_extension(x509.SubjectAlternativeName([x509.DNSName('receiver.invalid')]),False)
         if purpose:
             b=b.add_extension(x509.ExtendedKeyUsage([purpose]),critical=False)
         return key,b.sign(signer,hashes.SHA256())
-    ca=issue('Isolated 89 bench')
+    ca=issue('R14 bench' if verify_public else 'Isolated 89 bench')
     client=issue('CE guest 89',ca,EKU.CLIENT_AUTH)
     server=issue('CarService',ca,EKU.SERVER_AUTH)
     der=lambda k:k[1].public_bytes(ser.Encoding.DER)
