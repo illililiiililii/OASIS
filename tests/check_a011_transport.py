@@ -38,7 +38,8 @@ def args_for(args):
     assert Path(value('--staged-usb'))==usb and usb.resolve()==usb
     assert digest(usb/'manifest.json')==(data['rollback_pins'] if restoring else data['pins'])[0]
     assert Path(value('--disk'))==STOCK and Path(value('--media'))==MEDIA
-    assert value('--seconds')=='3000' and value('--stop-after')==path.name.split('-')[1]
+    limit='3600' if version in ('A011-R15','A011-R16') and path.name.endswith('prepared') else '3000'
+    assert value('--seconds')==limit and value('--stop-after')==path.name.split('-')[1]
     assert Path(value('--usb-disk'))==BUILD/'oem-full-execution/stock-usb.img'
     assert args.count('--volatile-writes')==args.count('--staged-usb-32k')==1
     assert Path(value('--trace-installer'))==OEM/'install.exe'

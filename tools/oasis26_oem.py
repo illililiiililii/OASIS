@@ -184,7 +184,10 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
     else:
         command+=['--boot-clock-mhz',4.5,'--assist-navigation','--software-gl-app',NAV]
     j=folder/'writes.bin'
-    command+=['--seconds',3000 if stage else 1200,'--ram-journal',j]
+    # Host watchdog only. Full 44-file scans can exceed 50 min with a live
+    # phone viewer. Keep guest clock, command replay and pass criteria fixed.
+    watchdog=3600 if side93 and stage=='prepared' else 3000 if stage else 1200
+    command+=['--seconds',watchdog,'--ram-journal',j]
     print('Start',name,flush=True)
     guard=bind(root,MANIFEST[root]) if stage else nullcontext()
     with guard,(folder/'report.json').open('xb') as out,(folder/'stderr.log').open('xb') as err:

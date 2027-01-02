@@ -1,5 +1,7 @@
 # 다음 작업
 
+**다음 확인** — `check_oasis94_retention R15 install`은 2회차 콜드 기록 생성 이후에만 실행한다. R16 초기형은 CE 재부팅에서 실험 선호가 유지되지 않았다. 재부팅을 확인하기 전까지 배포 금지.
+
 **R16 recovery.** Check both active PC journals before resuming. R15 cycle2 continues through the prior six journals. R16 cycle1 uses `check_oasis93_cycle install-prepared restore-cold r16` only on an empty destination. Verify full return and actual LCD boundaries before any promotion. No hardware actions.
 
 **OASIS 94** — 별도 COW 재부팅과 설치본 대조 필요. 변경된 GDDNAVI.EXE와 R15·R16 정상 메뉴 복원 결과를 분리한다. PC만 허용하며 설치와 물리 DSP는 보류한다.

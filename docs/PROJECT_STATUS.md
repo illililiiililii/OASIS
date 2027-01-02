@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+**OASIS 94 · 13:10 KST** — R16 초기형 보관 폴더에서 01·02·03 각 44개와 119→126→119, 178개 의존성, 진단 3개·측정 7개·분석기 21개를 대조했다. R15 2차 설치 스캔이 3,000초 제한에 걸려 이전 기록을 보존했다. 준비 단계만 PC의 허용 상한 3,600초로 조정했다. 게스트 시계·음향·후방·설치 기준은 그대로다.
+
 **R16 integration · 2027-01-02 12:45 KST.** The PC candidate from 710bf179 keeps the R15 AV path, stock RBMedia, seven ownership checks, ARM receiver and rollback payload. APP archive `ceb9e941…` with navigation `eb84c33d…`. Both 44-file trees passed independent staging checks. Actual menu runs are in progress. R16 analysis uses `oasis92_visit.py <local copy> --r16 --brief`, retains STOP on either copy and rejects mixed R15 navigation. The estimated free delta differs by two clusters from R15.
 
 **OASIS 94 · R16 개선형 PC 시험** — 프로필 65로 6,206,976 B 내비를 빌드했다. `python -m check_oasis94_panel panel 1 first`에서 같은 실행 파일을 별도 COW에 적용해 WinCE 17화면을 관찰했다. 자동·SW·DSP 선호, 1초↔0.25초 경로 갱신, 음향 경로와 시동음 상세 진입 및 재진입을 확인했다. DSP는 미지원이며 현재 고정 SW 수신기의 복호는 바뀌지 않는다. 기존 수신기로 실폰 TMAP, FM과 가상 후방 전환 및 AA 재표시를 확인했다. 실폰 위치 화면은 로컬 보관한다.
