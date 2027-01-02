@@ -1,0 +1,54 @@
+{
+  "version": "A011-R17",
+  "cycle": 2,
+  "phase": "install",
+  "physical": false,
+  "release": false,
+  "independent_recovery_proven": false,
+  "power_off_permission": false,
+  "receipt": "2ab37fbee86a10f97a825d4e5f1cc438c4e5890a4213ca6782edf92956ece11c",
+  "transaction": {
+    "trace": "7dab7bddc733a4fa3ed712c2cf10b1a6ed516c9d4b77909462ed9912c049dce6",
+    "peak_bytes": 165590528,
+    "margin_clusters": 4259,
+    "commands": 5065,
+    "rb_data_writes": 0,
+    "rb_fat_changes": 0,
+    "post_marker": 19
+  },
+  "trace": "7dab7bddc733a4fa3ed712c2cf10b1a6ed516c9d4b77909462ed9912c049dce6",
+  "manager": {
+    "first": 9,
+    "last": 91,
+    "commands": 83,
+    "first_valid_replacement": 92,
+    "previous_chain_shared_at": 8,
+    "independent_backup": false
+  },
+  "old_chain_exposed_as_backup": true,
+  "marker_absent": 5046,
+  "final_command": 5065,
+  "equal_but_incomplete": [
+    5046,
+    5048,
+    5049,
+    5051,
+    5053,
+    5055,
+    5057,
+    5059,
+    5061,
+    5063
+  ],
+  "equal_without_backup_pending_clusters": {
+    "5049": 967,
+    "5051": 887,
+    "5053": 759,
+    "5055": 631,
+    "5057": 503,
+    "5059": 375,
+    "5061": 247,
+    "5063": 119
+  },
+  "cold_user_writes_after_menu": 8
+}

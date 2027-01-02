@@ -1,0 +1,31 @@
+{
+  "version": "A011-R17",
+  "source": "83f9099b59973c53b0dbe357bd132965e84337bd",
+  "profile": "enhanced",
+  "pc_kit_index": "a1d25fc008deaf3c754ba7efec3541a0197d7ff167a07bf3d043a2979b27a2e1",
+  "checked_files": 222,
+  "enhanced": 44,
+  "restore": 44,
+  "imports": 178,
+  "external_registration": true,
+  "physical_install": false,
+  "release": false,
+  "phone": "Samsung",
+  "virtual_ce": true,
+  "tmap_visible": true,
+  "auth": "existing live session",
+  "gate": {
+    "backup_files": 3,
+    "medium_written": false,
+    "sha256": "bd888a7c6ec03adc8cb4e29c3751764fdae0d1c8f58df35cec908697bd12b4b0"
+  },
+  "bt": {
+    "samples": 109,
+    "media_samples": 5,
+    "positive_span_s": 5.15,
+    "bt_peak": 0.0,
+    "concurrent_output_samples": 0,
+    "continuous_playback": false,
+    "device_performance_measured": false
+  }
+}

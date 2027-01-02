@@ -39,6 +39,25 @@ class Repeat(unittest.TestCase):
             with self.assertRaises(ValueError):
                 checked_stage('install-applied', copy, self.first)
 
+    def test_restore_rejects_an_install_or_one_unrestored_file(self):
+        first = dict(self.first, **{'restore-cold': dict(app_count=119, marker=None)})
+        row = deepcopy(self.rows['install-cold'])
+        with self.assertRaises(ValueError):
+            checked_stage('restore-cold', row, first)
+        row.update(app_count=119, raw=dict(stage='rollback', members=119, owned=322419, differing=0))
+        checked_stage('restore-cold', row, first)
+        row['raw']['differing'] = 1
+        with self.assertRaises(ValueError):
+            checked_stage('restore-cold', row, first)
+
+    def test_restore_requires_all_seven_release_records(self):
+        first = dict(self.first, **{'restore-applied': dict(app_count=119, marker=None)})
+        row = deepcopy(self.rows['install-applied'])
+        row.update(app_count=119, raw=dict(stage='rollback', members=119, owned=322419, differing=0))
+        row['release'] = dict(events={})
+        with self.assertRaises(ValueError):
+            checked_stage('restore-applied', row, first)
+
     def test_wrong_media_or_missing_menu(self):
         row = self.rows['install-cold']
         for change in (dict(cold_menu=False), dict(media=dict(runs=[[14813, 152767]])),

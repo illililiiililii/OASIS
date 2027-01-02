@@ -63,6 +63,26 @@ class Manager(TestCase):
             disk[(ROOT+1038-1)*512-1]^=1
             self.assertEqual(image(disk,entry,tail),'unconfirmed-bytes')
 
+    def test_r17_repeat_includes_the_three_remote_sectors(self):
+        from check_a011_manager_window import extents
+        entry=(1510,496128)
+        self.assertEqual(extents(entry),((1510,966),(11480,3)))
+        disk=bytearray((ROOT+11481)*512)
+        chain=list(range(1510,2476))+[11480,11481,11482]
+        for base in (RES,RES+FAT):
+            for k,n in zip(chain,chain[1:]+[0xfffffff],strict=True):
+                pack_into('<I',disk,base*512+4*k,n)
+        disk[-1]=42
+        tail=dict(manager_sha256=sha256(bytes(496127)+bytes([42])).hexdigest(),backup_sha256='old')
+        self.assertEqual(image(disk,entry,tail),'new')
+        for base in (RES,RES+FAT):
+            offset=base*512+4*2475
+            pack_into('<I',disk,offset,2476)
+            self.assertEqual(image(disk,entry,tail),'unconfirmed-chain')
+            pack_into('<I',disk,offset,11480)
+        disk[-1]=0
+        self.assertEqual(image(disk,entry,tail),'unconfirmed-bytes')
+
     def test_alias_checksum(self):
         entry=bytes.fromhex('41750043006f006d0048000f00275f004e00650077002e006500000078006500')
         self.assertEqual(filename(entry,b'UCOMH_NEEXE'),'ucomh_new.exe')

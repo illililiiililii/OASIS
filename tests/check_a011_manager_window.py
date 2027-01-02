@@ -62,7 +62,10 @@ def contiguous(disk,base,head,n):
 
 
 def extents(entry):
-    """Only allow the observed fragmentation of the second R13 install."""
+    """Pin observed split chains. links_and_bytes checks both FATs at every hop."""
+    if entry==(1510,496128):
+        # R17 after its first normal restoration. Three sectors are off the main run.
+        return ((1510,966),(11480,3))
     if entry==(167551,496128):
         return ((167551,28),(167647,941))
     head,size=entry

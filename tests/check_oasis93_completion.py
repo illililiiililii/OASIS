@@ -14,8 +14,15 @@ COLD = 'ac14b988fe5e1b92aeeec7b47847ff589e35750c8ca656e23197853831d875d6'
 def inspect(history, side):
     phase = side+'-applied'
     js = [SEED]+[(RUN/k/'writes.bin',history[k]['pin']) for k in ORDER[:ORDER.index(phase)+1]]
+    return inspect_trace(history, side, js, RUN/phase/'oem.mmc')
+
+
+def inspect_trace(history, side, js, trace):
+    """Caller supplies the verified full journal prefix through this transaction."""
+    phase = side+'-applied'
     item = history[phase]
-    trace = RUN/phase/'oem.mmc'
+    assert js[0] == SEED and js[-1] == (trace.parent/'writes.bin', item['pin'])
+    assert trace.parent.name == phase and item['pin'] == item['tail']['journal']
     assert all(p.resolve(strict=True)==p for p,_ in js) and trace.resolve(strict=True)==trace
     tail = analyze(js,item['tail']['trace'])
     assert tail == item['tail'] and tail['same_chain_as_old_exe']
@@ -31,7 +38,9 @@ def inspect(history, side):
         # payloads, both cluster chains and the temporary .up name.
         result = replay(side,bytearray(before),trace,tail,item['raw']['volume_sha256'],heads)
         with trace.open('rb') as stream:
-            checks = cuts(before,stream,tail)
+            # For a repeat the existing manager may span different FAT sectors.
+            # Derive every expected command from its pre-update allocation.
+            checks = cuts(before,stream,tail,repeat_side=side if 'first_return' in history else None)
         assert lab.file_hash(trace)==tail['trace'] and before==final
     assert checks[-1]['cmd']==result['commands']==item['completion']['commands']
     assert len(checks)-1==item['completion']['post_marker']
