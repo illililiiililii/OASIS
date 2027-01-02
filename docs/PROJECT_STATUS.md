@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+**OASIS 94 · 정상 가상 설치 통과** — R16.1 [설치 기록](research/gd13my-hardware-acceleration/oasis94/installed.json) 및 [독립 재검산](research/gd13my-hardware-acceleration/oasis94/install-retained.json). 정상 메뉴로 119→126, 표식 해제 후 21건 포함 APP 명령 5,046개, RBMedia 데이터·체인 변경 0, 지도 914개 유지. 설정 18개 중 GPS 로그만 변경. 콜드부팅 첫 메뉴 후 쓰기 4건까지 확인. 01 파일 목록 8de9b2ac…, 영수증 331f0d77….
+
 **OASIS 94 · R16.1 현장 보관본** — [전체 재독](research/gd13my-hardware-acceleration/oasis94/receipt.json) 220개·7,915,336,410 논리 바이트, 색인 73237070…·오류 지문 거부. [삼성폰](research/gd13my-hardware-acceleration/oasis94/phone.json)은 기존 R14 WinCE 환경에서 동일한 수신기로 인증·첫 화면·TMAP 이동·FM 및 가상 후방 왕복. 이후 release와 순정 메뉴를 확인했다. goodbye와 실패 세부 코드는 관측되지 않아 정상 종료·원인·재연결은 미확인이다.
 
 **OASIS 94 · 14시 07분** — [세 번의 제한 종료](research/gd13my-hardware-acceleration/oasis94/scans.json)에서 확인한 APP·지도 쓰기는 각 0섹터다. 순정 119개, 사용자 설정 18개 중 GPS 로그만 변경됐다. R15 두 번째 준비 시험도 3,600초에 한도 도달, 마지막 표본은 182,471,203틱이다. 적용 및 부팅 단계에 진입하지 않았다. [선별 회귀](research/gd13my-hardware-acceleration/oasis94/regression.json) 145건 통과, 시험 링크의 wchar_t 크기 경고는 남았다.

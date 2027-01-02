@@ -1,0 +1,69 @@
+{
+  "data": {
+    "version": "A011-R16",
+    "side": "install",
+    "physical": false,
+    "release": false,
+    "receipt": "331f0d77a325d07f31592c49d59592a5e36ab1917f307849d95820b107854e3b",
+    "map_partition_sha256": "fbb98060ee11ca485e1b3277454acda19627f50758f56f31ff012c35b4d77750",
+    "map_files": 914,
+    "map_bytes": 3346862982,
+    "map_sectors": 7340032,
+    "profile_retained": true,
+    "history": {
+      "seed": {
+        "user_overlay": 3067,
+        "owned": 520,
+        "files": 18,
+        "different": 0,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "install-prepared": {
+        "user_overlay": 10034,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "install-applied": {
+        "user_overlay": 0,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "install-cold": {
+        "user_overlay": 870,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      }
+    }
+  },
+  "transactions": {
+    "install-applied": {
+      "trace": "3c89f74de11adb91679613e9258ce64607a483df26c80737b18f6e7e29b6e466",
+      "peak_bytes": 165590528,
+      "margin_clusters": 4259,
+      "commands": 5046,
+      "rb_data_writes": 0,
+      "rb_fat_changes": 0,
+      "post_marker": 21
+    },
+    "install-cold": {
+      "files": 126,
+      "owned": 319749,
+      "after_menu": 4,
+      "image": "59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb"
+    }
+  },
+  "physical": false,
+  "release": false,
+  "independent_recovery_proven": false,
+  "power_off_permission": false
+}
