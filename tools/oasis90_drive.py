@@ -15,7 +15,10 @@ from oasis90_fast import metric
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT.parent / 'Workspace' / 'astra90' / 'operator'
 R14_TEST = 'r14-installed'
+R17_TEST = 'r17-installed'
+INSTALLED = frozenset((R14_TEST,R17_TEST))
 EDITIONS = {
+    R17_TEST: 'A011-R17 · 개선형 설치본 · CE SW',
     R14_TEST: 'A011-R14 · 개선형 설치본 · CE SW',
     'bt-pcm': '실폰 AA · BT 음악 · USB 안내  |  PC50',
     'bt-status': '실폰 AA · BT 음악 · USB 안내  |  PC52 · 시스템 상태',
@@ -34,9 +37,9 @@ EDITIONS = {
 PACKED = frozenset(('bt-uyvy', 'bt-rows', 'bt-guide', 'bt-status'))
 PLANAR = PACKED | {'bt-ready', 'bt-fast'}
 EXTERNAL = PLANAR | {'bt-pcm'}
-# R14 uses the normal phone owner, not the PC52 receiver, codec or provisioner.
-WAITING = PACKED | {'bt-ready', R14_TEST}
-PHONE = EXTERNAL | frozenset(('live', 'bt', 'bt-idle', R14_TEST))
+# Installed APPs use the same guarded phone owner. No PC52 codec or provisioner.
+WAITING = PACKED | {'bt-ready'} | INSTALLED
+PHONE = EXTERNAL | frozenset(('live', 'bt', 'bt-idle')) | INSTALLED
 
 
 CABLE_STATUS = 'AA 버전 응답 없음  ·  USB 케이블 재연결 필요'
@@ -228,9 +231,12 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
     v.verify_stock(v.NAVIGATION, lab.NAV.read_bytes())
     profile=settings_profile(edition)
     live = edition in PHONE
-    installed14 = edition == R14_TEST
-    if installed14:
-        from oasis_r14_phone import checked_app
+    menu_install = edition in INSTALLED
+    if menu_install:
+        if edition==R17_TEST:
+            from oasis95_installed import checked_app
+        else:
+            from oasis_r14_phone import checked_app
         journals, app = checked_app()
     else:
         journals, app = chain('enhanced' if edition != 'basic' else 'factory89')
@@ -272,7 +278,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
                 session94 = False
 
             machine_class = PhoneGuest
-            if installed14:
+            if menu_install:
                 from oasis_r14_phone import InstalledProbe
                 class InstalledGuest(InstalledProbe, PhoneGuest):
                     pass
@@ -281,7 +287,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
                 from oasis92_standby import Standby
                 phone = Standby(stack, messages, closing)
                 phone.parallel_inventory = scan_trial(edition)
-                if installed14:
+                if menu_install:
                     phone.start_bt = False
                 phone.rejoin_inventory = rejoin_trial(edition)
                 if idle is not None:
@@ -310,13 +316,16 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             media_time=round(monotonic()-started,3)
         elif rear_trial(edition):
             sectors,app=prepare_rear(image,parts,sectors,app,phone)
-        if not installed14 and edition != 'basic':
+        if not menu_install and edition != 'basic':
             from check89_renderer import install
             install(image, parts, sectors, app, profile=profile)
         assert sha256(config(image, parts, sectors)).hexdigest() == PREF
-        if installed14:
+        if menu_install:
             assert fixture is None and live and not packed
-            metric('R14 verified APP',len(app),'CE SW, no PC enrollment')
+            if edition==R17_TEST:
+                metric('R17 verified APP',len(app),'CE SW, stock loader')
+            else:
+                metric('R14 verified APP',len(app),'CE SW, no PC enrollment')
         elif live:
             enroll(image, parts, sectors, usb_audio=edition == 'live', idle=edition == 'bt-idle',
                    external=edition in EXTERNAL, why=edition in WAITING, packed=packed,
@@ -357,7 +366,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
                        usb_clock_units=64000000 if live else None, virtual_camera=True, virtual_bluetooth=True,
                        virtual_radio=True, virtual_dmb=True, dmb_connected=False)
         guest.operator_media=edition!='reference'
-        if installed14:
+        if menu_install:
             guest.park95_enabled=True
         if edition=='bt-status':
             from oasis90_fast import MapReturn93
@@ -395,6 +404,8 @@ def present_trial(edition):
 
 
 def launch(edition, *, event_loop=False):
+    from oasis95_installed import select
+    edition=select(edition,os.environ.get('OASIS95_INSTALLED'))
     import tkinter as tk
     from tkinter import messagebox
     from PIL import Image, ImageTk
@@ -461,8 +472,9 @@ def launch(edition, *, event_loop=False):
     if buttons:
         title='OASIS 91   ·   개선형 설정   |   '+('실폰 AA · BT 음악 · USB 안내' if live else 'PC · 직접 조작')
         standby_title='OASIS 91   ·   개선형 설정   |   폰 연결 대기'
-    if edition==R14_TEST:
-        title='OASIS A011-R14  ·  개선형 설치본  |  실폰 USB 시험  ·  CE SW'
+    if edition in INSTALLED:
+        version='R17' if edition==R17_TEST else 'R14'
+        title=f'OASIS A011-{version}  ·  개선형 설치본  |  실폰 USB 시험  ·  CE SW'
         standby_title=title+'  ·  폰 연결 대기'
     root.title(standby_title if waiting else title)
     root.configure(bg='#0e1928')
@@ -476,8 +488,8 @@ def launch(edition, *, event_loop=False):
     device = tk.StringVar(value='가상 CE 준비 중')
     map_device = '지도 준비 중'
     route = tk.StringVar(value='BT 대기' if waiting else '음악 설정  ·  ' + ('USB' if edition == 'live' else '순정 BT'))
-    if edition==R14_TEST:
-        route.set('설치본 단독')
+    if edition in INSTALLED:
+        route.set('R17 · 등록 환경' if os.environ.get('OASIS95_INSTALLED') else '설치본 단독')
     refresh = None
     level_panel = None
 
@@ -759,12 +771,12 @@ def launch(edition, *, event_loop=False):
                     elif live and not projected:
                         connection.set('시험폰 확인  ·  홈 오른쪽 위 Android Auto로 시작')
                     metric('navigation ready')
-                elif kind == 'park95' and edition in ('bt-status',R14_TEST):
+                elif kind == 'park95' and edition in ('bt-status',*INSTALLED):
                     return_ticket = data
                     sync_usb()
-                elif kind == 'parked95' and edition in ('bt-status',R14_TEST):
+                elif kind == 'parked95' and edition in ('bt-status',*INSTALLED):
                     parked_owner = data
-                elif kind == 'park95_done' and edition in ('bt-status',R14_TEST):
+                elif kind == 'park95_done' and edition in ('bt-status',*INSTALLED):
                     claiming = False
                     note.set(data)
                     if waiting:
@@ -856,8 +868,8 @@ def launch(edition, *, event_loop=False):
                         if note.get() == CABLE_ACTION:
                             note.set('USB 상태 변경  ·  연결 상태를 확인하세요')
                         connection.set(data)
-                    if edition==R14_TEST and data.startswith('WinCE에서 실폰 Android Auto 버전 응답 수신'):
-                        metric('R14 phone version reply')
+                    if edition in INSTALLED and data.startswith('WinCE에서 실폰 Android Auto 버전 응답 수신'):
+                        metric('R17 phone version reply' if edition==R17_TEST else 'R14 phone version reply')
                     if data.startswith(('WinCE 인증', 'WinCE에서 Android Auto 영상', '실폰 버전', 'WinCE TLS',
                                         'WinCE Android Auto 영상', 'Android Auto 연결 실패')):
                         metric('AA90', data)

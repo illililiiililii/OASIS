@@ -1,4 +1,4 @@
-"""Offline Gate 0 reference for the .061 R14 through R16 enhanced APP. No device operations."""
+"""Offline Gate 0 reference for the .061 R14 through R17 enhanced APP. No device operations."""
 import json
 from hashlib import sha256
 from pathlib import Path
@@ -61,6 +61,17 @@ def side94():
     return profile
 
 
+def side95():
+    """R17 and R16 have equal file lengths but a different settings implementation."""
+    profile=side94()
+    profile['/application/navi/gddnavi.exe']=dict(bytes=6207488,
+        sha256='a21a3ff6f76e7b5d2e1743403c0480ed8c6434a6cf53ea6e50c62ca9c8d0594f')
+    image=json.dumps({k:v['sha256'] for k,v in profile.items()},sort_keys=True,indent=2).encode()
+    if len(profile)!=126 or sha256(image).hexdigest()!='ba4d7d8f63d5cd555234ea90dc794e184f9422adf6a0f4c6d7175e2311589b67':
+        raise ValueError('R17 inventory mismatch')
+    return profile
+
+
 def interruption(raw, *, edition='a011-r15-enhanced'):
     """Diagnose a completed Gate scan of a mixed volume, never authorize retry.
 
@@ -83,10 +94,10 @@ def interruption(raw, *, edition='a011-r15-enhanced'):
     if end-start!=1+len(actual) or not all(s.startswith('APP ') for s in lines[start+1:end]):
         raise ValueError('unbound APP data')
     stock = baseline()['stock_app']
-    if edition not in ('a011-r15-enhanced','a011-r16-enhanced'):
+    if edition not in ('a011-r15-enhanced','a011-r16-enhanced','a011-r17-enhanced'):
         raise ValueError('unknown side-resource candidate')
     tag=edition.split('-')[1]
-    target = side94() if tag=='r16' else side93()
+    target = {'r15':side93,'r16':side94,'r17':side95}[tag]()
     side = '/application/navi/oasisav.gcf'
     added = target.keys()-stock.keys()
     edits = {p for p in stock if stock[p]!=target[p]}

@@ -60,9 +60,16 @@ def tickets(root_dir,folder):
     return len(actual)
 
 
-def verify(*, r16=False):
+def verify(*, r16=False, r17=False):
+    if r16 and r17:raise ValueError('one candidate only')
     root_dir,folders,release,pairs,inventory_check=ROOT,FOLDERS,receipt(),PINS,side93
-    if r16:
+    if r17:
+        from check_oasis95_stage import receipt as new_receipt, PINS as new_pairs
+        from oasis92_inventory import side95
+        root_dir=ROOT.with_name('OASIS95_FIELD_PC-HOLD')
+        folders=('01_개선형_R17',*FOLDERS[1:])
+        release,pairs,inventory_check=new_receipt(),new_pairs,side95
+    elif r16:
         from check_oasis94_stage import receipt as new_receipt, PINS as new_pairs
         from oasis92_inventory import side94
         root_dir=ROOT.with_name('OASIS94_FIELD_PC-HOLD')
@@ -116,5 +123,5 @@ def verify(*, r16=False):
 
 if __name__=='__main__':
     import sys
-    if sys.argv[1:] not in ([],['--r16']):raise ValueError('fixed local kit only')
-    print(json.dumps(verify(r16=bool(sys.argv[1:])),indent=2))
+    if sys.argv[1:] not in ([],['--r16'],['--r17']):raise ValueError('fixed local kit only')
+    print(json.dumps(verify(r16='--r16' in sys.argv,r17='--r17' in sys.argv),indent=2))

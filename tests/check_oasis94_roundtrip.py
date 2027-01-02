@@ -1,4 +1,4 @@
-"""R16.1 content/placement rehearsal only. Never substitute this for OEM CE installation."""
+"""R16.1 or R17 content/placement rehearsal only. Never substitute this for OEM CE installation."""
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -8,7 +8,6 @@ from check_a011_cycle import lab,SEED,ORDER,read_disk
 from check_oasis93_completion import COLD,RUN
 from check_oasis93_retention import SECTOR,END
 from check_oasis93_side import OWN,TARGET,SIDE,app_files,read
-from check_oasis94_stage import UP,BACK,PINS,readback
 from check_oasis94_build import NAV
 
 
@@ -60,7 +59,11 @@ def apply(volume,stock,target,payload,release):
     return result
 
 
-def verify():
+def verify(*, r17=False):
+    if r17:
+        from check_oasis95_stage import UP,BACK,PINS,readback
+    else:
+        from check_oasis94_stage import UP,BACK,PINS,readback
     if not __debug__:raise ValueError('assertions required')
     first=RUN/'restore-cold.json'
     assert first.resolve(strict=True)==first and lab.file_hash(first)==COLD

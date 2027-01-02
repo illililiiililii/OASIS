@@ -1,4 +1,4 @@
-"""Offline R14 through R16 review. Only read named local copies. Never issue an installation decision."""
+"""Offline R14 through R17 review. Only read named local copies. Never issue an installation decision."""
 import argparse
 import csv
 from collections import Counter
@@ -15,7 +15,7 @@ from gd13my_field_accel_log import summarize as accelerate
 from oasis92_timing import timing
 
 EDITION = 'a011-r14-enhanced'
-SIDE = ('a011-r15-enhanced','a011-r16-enhanced')
+SIDE = ('a011-r15-enhanced','a011-r16-enhanced','a011-r17-enhanced')
 USB_EVENTS = ('usb_accessory_open', 'usb_accessory_end', 'usb_gate_cancelled', 'usb_deadline',
               'usb_submit_failed', 'usb_status_unavailable', 'usb_transfer_status',
               'usb_invalid_length', 'usb_projection_interrupted', 'usb_transfer_close_failed',
@@ -27,7 +27,7 @@ STEPS = (b'attach', b'version', b'tls', b'request', b'auth', b'resume', b'frame'
 EXITS = tuple(b'end-' + bytes([code]) for code in b'123456789ABCD')
 INTERRUPTS = (b'rejected', b'version-failed', b'read', b'incomplete', b'receive', b'output')
 ENDS = (b'goodbye', b'release', b'cleanup', b'stopped') + INTERRUPTS + EXITS
-BOUNDARIES = (b'R14 verified', b'R15 verified', b'R16 verified', b'phone92 claimed', b'phone92 parked',
+BOUNDARIES = (b'R14 verified', b'R15 verified', b'R16 verified', b'R17 verified', b'phone92 claimed', b'phone92 parked',
               b'phone92 unavailable', b'navigation ready', b'AA90 ready ')
 ERRORS = (csv.Error, OSError, ValueError, LookupError, TypeError, RuntimeError, AssertionError,
           ArithmeticError, StopIteration)
@@ -41,7 +41,7 @@ def projection(data):
         if line.startswith(BOUNDARIES):
             stage = None
             continue
-        if line == b'R14 phone version reply':
+        if line in (b'R14 phone version reply',b'R17 phone version reply'):
             event = b'version'
         elif line.startswith(b'AA90 '):
             event = line[5:].split(b' ', 1)[0]
@@ -213,10 +213,10 @@ def r15_space(data, *, version='r15'):
     conservative restore peaks in oasis93/contract.json. One extra directory
     cluster or an unrecognized geometry must remain visible to the operator.
     """
-    if version not in ('r15','r16'):
+    if version not in ('r15','r16','r17'):
         raise ValueError('unrecognized layout')
-    # R16 panel grows by three 512-byte clusters. Same manager and side resource.
-    installed = 319749 if version=='r16' else 319746
+    # R16/R17 panel grows by three 512-byte clusters. Same manager and side resource.
+    installed = 319749 if version in ('r16','r17') else 319746
     out = {'release_confirmed': None, 'physical_layout_known': False,
            'safe_to_retry': False, 'issues': [], 'steps': {}}
     free = {}
@@ -426,11 +426,12 @@ def main():
     parser.add_argument('folder', type=Path)
     parser.add_argument('--brief', action='store_true')
     labels=parser.add_mutually_exclusive_group()
+    labels.add_argument('--r17', action='store_true', help='expect the R17 enhanced PC trial')
     labels.add_argument('--r16', action='store_true', help='expect the R16 enhanced PC trial')
     labels.add_argument('--r15', action='store_true', help='expect the R15 side-resource PC trial')
     args = parser.parse_args()
     try:
-        data = review(args.folder, edition=SIDE[1] if args.r16 else SIDE[0] if args.r15 else EDITION)
+        data = review(args.folder, edition=SIDE[2] if args.r17 else SIDE[1] if args.r16 else SIDE[0] if args.r15 else EDITION)
     except ERRORS:
         print('HOLD - invalid or incomplete local evidence')
         return 1

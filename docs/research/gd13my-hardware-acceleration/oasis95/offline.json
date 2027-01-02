@@ -1,0 +1,17 @@
+{
+  "synthetic": true,
+  "release": false,
+  "counts": [
+    119,
+    126,
+    126,
+    119
+  ],
+  "script": "11b0e63817803dfb9e1f1c8f7742b8b3655905a3d8b637e0d4c50ed3e63ae578",
+  "exit_code": 2,
+  "mixed_copies_rejected": true,
+  "wrong_revision_rejected": true,
+  "manager_retry_allowed": false,
+  "single_leftover_rejected": 7,
+  "checklist": "78e02fa8bf88b0529d0e2f258522e6a9be49582b813bc0d237dd73a30bbb8209"
+}
