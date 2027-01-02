@@ -17,7 +17,7 @@ from unicorn.arm_const import UC_ARM_REG_LR
 
 
 A011_SCENARIOS=(('R1','a011-'),)+tuple((f'R{i}',f'a011r{i}-') for i in range(2,15))
-A011_PREFIXES=tuple(prefix for _,prefix in A011_SCENARIOS)+('a011r15-',)
+A011_PREFIXES=tuple(prefix for _,prefix in A011_SCENARIOS)+('a011r15-','a011r16-')
 A011_ENHANCED=frozenset(prefix+'enhanced' for prefix in A011_PREFIXES)|{'a011r14-enhanced-reinstall'}
 
 
@@ -244,7 +244,7 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             if panel in ('gc','path'):
                 from oasis88_package import TARGET
                 active=TARGET
-                if profile=='a011r15-enhanced':
+                if profile in ('a011r15-enhanced','a011r16-enhanced'):
                     from check_oasis93_side import SIDE,MEDIA
                     assert rb==[(14812,152767)] and app[SIDE].hex()==MEDIA
                     active=SIDE

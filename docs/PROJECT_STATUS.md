@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+**R16 integration · 2027-01-02 12:45 KST.** The PC candidate from 710bf179 keeps the R15 AV path, stock RBMedia, seven ownership checks, ARM receiver and rollback payload. APP archive `ceb9e941…` with navigation `eb84c33d…`. Both 44-file trees passed independent staging checks. Actual menu runs are in progress. R16 analysis uses `oasis92_visit.py <local copy> --r16 --brief`, retains STOP on either copy and rejects mixed R15 navigation. The estimated free delta differs by two clusters from R15.
+
 **OASIS 94 · R16 개선형 PC 시험** — 프로필 65로 6,206,976 B 내비를 빌드했다. `python -m check_oasis94_panel panel 1 first`에서 같은 실행 파일을 별도 COW에 적용해 WinCE 17화면을 관찰했다. 자동·SW·DSP 선호, 1초↔0.25초 경로 갱신, 음향 경로와 시동음 상세 진입 및 재진입을 확인했다. DSP는 미지원이며 현재 고정 SW 수신기의 복호는 바뀌지 않는다. 기존 수신기로 실폰 TMAP, FM과 가상 후방 전환 및 AA 재표시를 확인했다. 실폰 위치 화면은 로컬 보관한다.
 
 **OASIS 94 / 2027-01-02, KST 12:18.** Replayed all six first R15 receipts before the second normal .061 menu run. `python -m check_oasis93_cycle install-prepared restore-cold cycle2` is active on the pinned return, never seed a second run from fresh stock. Samsung 1-2, installed R14 UI + unchanged receiver via the existing local RAM launcher, version/TLS/auth/frame, AA dashboard, apps, TMAP and map movement observed. Keep personal screenshots local. This does not establish standalone provisioning.

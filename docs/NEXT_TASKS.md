@@ -1,5 +1,7 @@
 # 다음 작업
 
+**R16 recovery.** Check both active PC journals before resuming. R15 cycle2 continues through the prior six journals. R16 cycle1 uses `check_oasis93_cycle install-prepared restore-cold r16` only on an empty destination. Verify full return and actual LCD boundaries before any promotion. No hardware actions.
+
 **OASIS 94** — 별도 COW 재부팅과 설치본 대조 필요. 변경된 GDDNAVI.EXE와 R15·R16 정상 메뉴 복원 결과를 분리한다. PC만 허용하며 설치와 물리 DSP는 보류한다.
 
 **OASIS 94.** Check existing cycle2 journals before any restart. Preserve R15 media placement. Next check the R16 panel, SW-only fallback, actual installed screen transitions and restore. No physical write or DSP submission.

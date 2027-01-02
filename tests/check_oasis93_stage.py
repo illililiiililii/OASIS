@@ -29,7 +29,8 @@ def receipt():
 
 
 def create(root):
-    if (not __debug__ or root not in (UP,BACK,RUN,HOME/'A011-R15-enhanced-cycle2') or HOME.resolve(strict=True)!=HOME
+    from check_oasis94_build import UP as UP16, BACK as BACK16, RUN as RUN16
+    if (not __debug__ or root not in (UP,BACK,RUN,HOME/'A011-R15-enhanced-cycle2',UP16,BACK16,RUN16) or HOME.resolve(strict=True)!=HOME
             or root.exists() or root.resolve()!=root or disk_usage(HOME).free<=(16<<30)+(512<<20)):
         raise ValueError('empty fixed private PC destination and free space required')
     root.mkdir()
@@ -39,12 +40,15 @@ def create(root):
 
 
 def check_tree(root):
-    if not __debug__ or root not in (UP,BACK) or root.resolve(strict=True)!=root:
+    from check_oasis94_stage import UP as UP16, BACK as BACK16, PINS as PINS16
+    if not __debug__ or root not in (UP,BACK,UP16,BACK16) or root.resolve(strict=True)!=root:
         raise ValueError('unknown fixture')
-    back = root==BACK
+    back = root in (BACK,BACK16)
+    expected = PINS16 if root in (UP16,BACK16) else PINS
     files = root/'archive'
     assert files.resolve(strict=True)==files
-    meta = derive(OEM,files,a010_return='r15side11pc' if back else None)
+    rollback='r16side11pc' if root==BACK16 else 'r15side11pc'
+    meta = derive(OEM,files,a010_return=rollback if back else None)
     for k,v in meta.items():
         assert (files/k).read_bytes()==v
     verify_inventory(OEM,files,meta)
@@ -62,7 +66,7 @@ def check_tree(root):
     assert len(info)==verify_copy(root/'USB',info)==44
     for name in [*meta,*ARCHIVE_NAMES]:
         assert digest(files/name)==digest(root/'USB'/('' if name=='i30_2013.ver' else 'GD13MY')/name)
-    pair = read(root/'USB/GD13MY',PINS[back])
+    pair = read(root/'USB/GD13MY',expected[back])
     assert TARGET not in hashes(pair) and (SIDE in hashes(pair)) != back
     return hashes(pair),[digest(root/(n+'.json')) for n in ('manifest','installed')]
 

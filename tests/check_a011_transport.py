@@ -20,7 +20,11 @@ def args_for(args):
         return args[args.index(name)+1]
     path=Path(value('--frame')).parent
     assert path.resolve(strict=True)==path and path.name in ('install-prepared','restore-prepared','restore-applied')
-    if path.parent in (HOME/'A011-R15-enhanced-cycle1',HOME/'A011-R15-enhanced-cycle2'):
+    if path.parent==HOME/'A011-R16-enhanced-cycle1':
+        from check_oasis94_stage import receipt
+        data=receipt()
+        version,profile=data['version'],data['profile']
+    elif path.parent in (HOME/'A011-R15-enhanced-cycle1',HOME/'A011-R15-enhanced-cycle2'):
         from check_oasis93_stage import receipt
         data=receipt()
         version,profile=data['version'],data['profile']
@@ -63,7 +67,7 @@ def gate_for(path,profile,data,version):
         assert prior['first_return']==proof
         js=first+js[1:]
     assert [Path(sys.argv[i+1]) for i,s in enumerate(sys.argv) if s=='--update-journal']==[p for p,_ in js]
-    side=version=='A011-R15'
+    side=version in ('A011-R15','A011-R16')
     gate=Release(plan(js,json.loads(manifest.read_bytes()),side93=side),side93=side)
     if side:
         from oasis_a011_release import require_side93

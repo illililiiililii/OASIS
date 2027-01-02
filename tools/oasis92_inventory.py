@@ -1,4 +1,4 @@
-"""Offline Gate 0 reference for the .061 R14 and R15 enhanced APP. No device operations."""
+"""Offline Gate 0 reference for the .061 R14 through R16 enhanced APP. No device operations."""
 import json
 from hashlib import sha256
 from pathlib import Path
@@ -48,7 +48,20 @@ def side93():
     return profile
 
 
-def interruption(raw):
+def side94():
+    """Only the pinned byte inventory for the PC candidate, never a release flag."""
+    profile=side93()
+    path='/application/navi/gddnavi.exe'
+    if profile[path]['bytes']!=6205952:
+        raise ValueError('unexpected R15 navigation')
+    profile[path]=dict(bytes=6206976,sha256='eb84c33d359669d23978744d44867bb132f1f8b9701d41253afc467f975ec682')
+    image=json.dumps({k:v['sha256'] for k,v in profile.items()},sort_keys=True,indent=2).encode()
+    if len(profile)!=126 or sha256(image).hexdigest()!='89b7ef7379f1985abd29f97cf775c0b8ee73c51c39808804e73a278d2a70136b':
+        raise ValueError('R16 inventory mismatch')
+    return profile
+
+
+def interruption(raw, *, edition='a011-r15-enhanced'):
     """Diagnose a completed Gate scan of a mixed volume, never authorize retry.
 
     Do not export unrecognized filenames, hashes or log text. Only the exact
@@ -70,7 +83,10 @@ def interruption(raw):
     if end-start!=1+len(actual) or not all(s.startswith('APP ') for s in lines[start+1:end]):
         raise ValueError('unbound APP data')
     stock = baseline()['stock_app']
-    target = side93()
+    if edition not in ('a011-r15-enhanced','a011-r16-enhanced'):
+        raise ValueError('unknown side-resource candidate')
+    tag=edition.split('-')[1]
+    target = side94() if tag=='r16' else side93()
     side = '/application/navi/oasisav.gcf'
     added = target.keys()-stock.keys()
     edits = {p for p in stock if stock[p]!=target[p]}
@@ -81,7 +97,7 @@ def interruption(raw):
             return 'absent'
         if actual[p]==stock.get(p):
             return 'stock'
-        return 'r15' if actual[p]==target[p] else 'unrecognized'
+        return tag if actual[p]==target[p] else 'unrecognized'
 
     # The normal manager renames the old executable during replacement.
     # In the R15 journal .up shares the old data chain, not a second copy.
@@ -89,16 +105,16 @@ def interruption(raw):
     backup = actual.get('/application/ucomh_new.up')
     backup_body = ('absent' if backup is None else
                    'stock' if backup == stock[MANAGER] else
-                   'r15' if backup == target[MANAGER] else 'unrecognized')
+                   tag if backup == target[MANAGER] else 'unrecognized')
     manager = state(MANAGER)
     values = [state(p) for p in edits]
     other = stock.keys()-edits
     return dict(manager=manager, rb=state(RB), side=state(side),
                 manager_backup_body=backup_body, independent_recovery_proven=False,
-                stock_edits=values.count('stock'), r15_edits=values.count('r15'),
+                stock_edits=values.count('stock'), **{tag+'_edits':values.count(tag)},
                 missing_edits=values.count('absent'), unknown_edits=values.count('unrecognized'),
                 retained_differences=sum(state(p)!='stock' for p in other),
-                additions=sum(state(p)=='r15' for p in added),
+                additions=sum(state(p)==tag for p in added),
                 unknown_additions=sum(state(p)=='unrecognized' for p in added),
                 extra_count=len(actual.keys()-target.keys()), bootable=None, safe_to_retry=False,
-                activation='HOLD', manager_body_known=manager in ('stock','r15'))
+                activation='HOLD', manager_body_known=manager in ('stock',tag))

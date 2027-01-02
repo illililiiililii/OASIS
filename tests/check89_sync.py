@@ -80,6 +80,10 @@ R14_REINSTALL='MatchedA011R14EnhancedReinstall26'
 A011_MATCH[R14_REINSTALL]=('a011r14-enhanced-reinstall','original','26','path')
 A011_MATCH['MatchedA011R15Enhanced26']=('a011r15-enhanced','original','26','path')
 A011_MATCH['MatchedA011R15EnhancedUndo26']=('a011r15-enhanced-undo','original','26','path')
+R15_REPEAT_REAR='MatchedA011R15EnhancedUndoRepeat26'
+A011_MATCH[R15_REPEAT_REAR]=('a011r15-enhanced-repeat-undo','original','26','path')
+A011_MATCH['MatchedA011R16Enhanced26']=('a011r16-enhanced','original','26','path')
+A011_MATCH['MatchedA011R16EnhancedUndo26']=('a011r16-enhanced-undo','original','26','path')
 MATCH96.update(A011_MATCH)
 from check_a011_r14_tail_control import SPEC as RAM_TAIL14
 MATCH96.update(RAM_TAIL14)

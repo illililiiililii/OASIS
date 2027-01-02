@@ -4,7 +4,7 @@ from hashlib import sha256
 import json
 import sys
 
-from check89_sync import A011_MATCH,A011_REPEAT_REAR,R14_REPEAT_REAR,R14_REINSTALL
+from check89_sync import A011_MATCH,A011_REPEAT_REAR,R14_REPEAT_REAR,R14_REINSTALL,R15_REPEAT_REAR
 from check_a011_pair import folder,read,app_files,TARGET,MEDIA95,NOTICES,R2,R3,R4,R5,R6,R7,R8,R9,R10,R11,R12,R13,R14
 from check_a011_cycle import (HOME,VERSION,ORDER,SEED,check,record,validate,observe,lab,
                               commands,selection)
@@ -13,7 +13,7 @@ from check_a011_cycle import (HOME,VERSION,ORDER,SEED,check,record,validate,obse
 def revision(name):
     if not __debug__ or name not in {v[0] for v in A011_MATCH.values()}:
         raise ValueError('checked A011 receipt required')
-    return {'a011':VERSION,'a011r2':R2,'a011r3':R3,'a011r4':R4,'a011r5':R5,'a011r6':R6,'a011r7':R7,'a011r8':R8,'a011r9':R9,'a011r10':R10,'a011r11':R11,'a011r12':R12,'a011r13':R13,'a011r14':R14,'a011r15':'A011-R15'}[name.split('-',1)[0]]
+    return {'a011':VERSION,'a011r2':R2,'a011r3':R3,'a011r4':R4,'a011r5':R5,'a011r6':R6,'a011r7':R7,'a011r8':R8,'a011r9':R9,'a011r10':R10,'a011r11':R11,'a011r12':R12,'a011r13':R13,'a011r14':R14,'a011r15':'A011-R15','a011r16':'A011-R16'}[name.split('-',1)[0]]
 
 
 def verify_radio(version,actual):
@@ -120,18 +120,23 @@ def installed(name):
     end='restore-cold' if restored else 'install-cold'
     reinstall=name==A011_MATCH[R14_REINSTALL][0]
     repeat14=reinstall or name==A011_MATCH[R14_REPEAT_REAR][0]
-    repeat=repeat14 or name==A011_MATCH[A011_REPEAT_REAR][0]
+    repeat15=name==A011_MATCH[R15_REPEAT_REAR][0]
+    repeat=repeat15 or repeat14 or name==A011_MATCH[A011_REPEAT_REAR][0]
     cycle='cycle2' if repeat else 'cycle1'
     dest=HOME/f'{version}-{profile}-{cycle}'
     receipt=dest/(end+'.json')
     if not receipt.is_file() or receipt.resolve(strict=True)!=receipt:
         raise ValueError('normal menu cold phase is not verified')
-    if version=='A011-R15':
-        from check_oasis93_stage import readback,RUN
+    if version in ('A011-R15','A011-R16'):
+        if version=='A011-R16':
+            from check_oasis94_stage import readback,RUN
+        else:
+            from check_oasis93_stage import readback,RUN
         from check_oasis93_side import RADIO,RADIO_PIN,SIDE,MEDIA
         pair=readback()
         item=pair[2]
-        assert dest==RUN and profile=='enhanced' and not repeat
+        assert profile=='enhanced'
+        assert (dest==RUN and not repeat) or (repeat15 and dest==HOME/'A011-R15-enhanced-cycle2' and restored)
         assert pair[1][RADIO]==RADIO_PIN and pair[1][SIDE]==MEDIA
         assert pair[0][TARGET]==pair[1][TARGET] and SIDE not in pair[0]
         inventories=pair[:2]
@@ -140,7 +145,7 @@ def installed(name):
         inventories=check(profile,version)
     stock,target=({k:bytes.fromhex(d) for k,d in files.items()} for files in inventories)
     actual=stock if restored else target
-    if profile=='enhanced' and not restored and version!='A011-R15':
+    if profile=='enhanced' and not restored and version not in ('A011-R15','A011-R16'):
         if version in (R10,R11,R12,R13,R14):verify_radio(version,actual)
         assert actual[TARGET]==sha256(enhanced_media(version)).digest()
     else:
@@ -156,10 +161,13 @@ def installed(name):
     if repeat:
         from check_a011_cycle import first_return
         from check_a011_lineage import R13_RETURN
-        assert version==(R14 if repeat14 else R13) and profile=='enhanced' and restored!=reinstall
+        assert version==('A011-R15' if repeat15 else R14 if repeat14 else R13) and profile=='enhanced' and restored!=reinstall
         report['first_return']=first_return(HOME/f'{version}-{profile}-cycle1',
             json.loads(replay.read_bytes()),journals,report.copy(),stock,target,prior)
-        if repeat14:
+        if repeat15:
+            from check_oasis93_completion import COLD
+            assert report['first_return']['receipt']==COLD
+        elif repeat14:
             from check_a011_wait import DOC
             receipt14=json.loads((DOC/'a011-r14-c1-restore.json').read_bytes())['rows'][-1]['receipt']
             assert report['first_return']['receipt']==receipt14
@@ -182,6 +190,9 @@ def installed(name):
             from check_a011_lineage import R14_RETURN
             assert receipt14==R14_RETURN and lab.file_hash(receipt)==REINSTALL
             assert cold['raw']['differing']==18 and len(actual)==125
+        elif repeat15:
+            assert len(actual)==cold['raw']['members']==119 and not cold['raw']['differing']
+            assert cold['media']['runs']==report['first_return']['media']['runs']==[[14812,152767]]
         elif repeat14:
             from check_a011_wait import DOC
             saved=json.loads((DOC/'a011-r14-c2-restore.json').read_bytes())
@@ -200,7 +211,7 @@ def control(key,row,doc):
     ref='Matched96'+tag+'26'
     base=json.loads((doc/('rear96'+ref+'.json')).read_bytes())
     assert base['key']==ref and base['physical'] is False
-    if enhanced and revision(name)=='A011-R15':
+    if enhanced and revision(name) in ('A011-R15','A011-R16'):
         from check_oasis93_side import RADIO_PIN
         from check_a011_pair import RADIO9
         assert row['dispatcher']==RADIO_PIN and base['dispatcher']==RADIO9
@@ -282,7 +293,7 @@ def score(key,row):
     report=dict(observation=row,copy=detail,partial=partial,delta_ticks=delta,
                 dispatcher_control=variant['key'],variant_delta_ticks=variant_delta,
                 same_map=row['screens']['map']==prior['screens']['map'],release=False)
-    if revision(row['profile']) in (R10,R11,R12,R13,R14,'A011-R15'):
+    if revision(row['profile']) in (R10,R11,R12,R13,R14,'A011-R15','A011-R16'):
         report['milestones_32768hz']=[milestones(v) for v in (prior,variant,row)]
     return report
 

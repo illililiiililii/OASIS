@@ -1,4 +1,4 @@
-"""Offline R14 and R15 review. Only read named local copies. Never issue an installation decision."""
+"""Offline R14 through R16 review. Only read named local copies. Never issue an installation decision."""
 import argparse
 import csv
 from collections import Counter
@@ -15,6 +15,7 @@ from gd13my_field_accel_log import summarize as accelerate
 from oasis92_timing import timing
 
 EDITION = 'a011-r14-enhanced'
+SIDE = ('a011-r15-enhanced','a011-r16-enhanced')
 USB_EVENTS = ('usb_accessory_open', 'usb_accessory_end', 'usb_gate_cancelled', 'usb_deadline',
               'usb_submit_failed', 'usb_status_unavailable', 'usb_transfer_status',
               'usb_invalid_length', 'usb_projection_interrupted', 'usb_transfer_close_failed',
@@ -26,7 +27,7 @@ STEPS = (b'attach', b'version', b'tls', b'request', b'auth', b'resume', b'frame'
 EXITS = tuple(b'end-' + bytes([code]) for code in b'123456789ABCD')
 INTERRUPTS = (b'rejected', b'version-failed', b'read', b'incomplete', b'receive', b'output')
 ENDS = (b'goodbye', b'release', b'cleanup', b'stopped') + INTERRUPTS + EXITS
-BOUNDARIES = (b'R14 verified', b'R15 verified', b'phone92 claimed', b'phone92 parked',
+BOUNDARIES = (b'R14 verified', b'R15 verified', b'R16 verified', b'phone92 claimed', b'phone92 parked',
               b'phone92 unavailable', b'navigation ready', b'AA90 ready ')
 ERRORS = (csv.Error, OSError, ValueError, LookupError, TypeError, RuntimeError, AssertionError,
           ArithmeticError, StopIteration)
@@ -149,7 +150,7 @@ def performance(raw):
 def snapshot(folder, phase, *, edition=EDITION):
     # A STOP in either independent read must not disappear behind a
     # mismatched pair, even when one read otherwise looks complete.
-    if edition == 'a011-r15-enhanced' and phase in PHASE:
+    if edition in SIDE and phase in PHASE:
         from gates48_review import review as gate_review
         stop = {}
         for copy in ('A','B'):
@@ -174,12 +175,12 @@ def snapshot(folder, phase, *, edition=EDITION):
     item, raw = inventory_snapshot(folder, phase, edition=edition)
     if raw is not None:
         item['registry_hints'] = hardware(raw)
-        if edition=='a011-r15-enhanced' and 'verified' not in item:
+        if edition in SIDE and 'verified' not in item:
             from oasis92_inventory import interruption
             try:
                 if paired(folder,LOG) != raw:
                     raise ValueError('unpaired interrupted inventory')
-                item['interruption'] = interruption(raw)
+                item['interruption'] = interruption(raw,edition=edition)
                 if item['interruption']['manager_backup_body'] != 'absent':
                     item['blockers'].append('manager_backup_entry_present')
             except ERRORS:
@@ -205,13 +206,17 @@ def hardware(raw):
                 exact_soc_confirmed=False, measured_clock=False)
 
 
-def r15_space(data):
+def r15_space(data, *, version='r15'):
     """Negative screening only, not a physical allocation or deletion guarantee.
 
     The virtual menu cycle allocated 322419 -> 319746 clusters. See the two
     conservative restore peaks in oasis93/contract.json. One extra directory
     cluster or an unrecognized geometry must remain visible to the operator.
     """
+    if version not in ('r15','r16'):
+        raise ValueError('unrecognized layout')
+    # R16 panel grows by two 512-byte clusters. Same manager and side resource.
+    installed = 319748 if version=='r16' else 319746
     out = {'release_confirmed': None, 'physical_layout_known': False,
            'safe_to_retry': False, 'issues': [], 'steps': {}}
     free = {}
@@ -229,7 +234,7 @@ def r15_space(data):
         if phase not in ('install-pre','return-pre'):
             continue
         install = phase == 'install-pre'
-        occupied = 322419 if install else 319746
+        occupied = 322419 if install else installed
         peak = 323427 if install else 323402
         usable = min(block['available'], block['free'])
         step = out['steps'][phase] = {
@@ -245,7 +250,7 @@ def r15_space(data):
             step['side_not_released_bytes'] = usable-(65536+356900-occupied)*512
             if step['side_not_released_bytes'] < 0:
                 out['issues'].append(phase+':r15_side_release_space_risk')
-    expected = (322419-319746)*512
+    expected = (322419-installed)*512
     for prefix, change in (('install',expected), ('return',-expected)):
         pre,post = prefix+'-pre',prefix+'-post'
         if pre in free and post in free:
@@ -253,6 +258,8 @@ def r15_space(data):
             out['steps'][pre].update(free_change=actual,model_change=change)
             if actual != change:
                 out['issues'].append(prefix+':r15_space_delta_review')
+    if version!='r15':
+        out['issues']=[issue.replace('r15_',version+'_') for issue in out['issues']]
     return out
 
 
@@ -270,7 +277,7 @@ def restored_space(data):
 
 
 def review(folder, *, edition=EDITION):
-    if edition not in (EDITION, 'a011-r15-enhanced'):
+    if edition not in (EDITION, *SIDE):
         raise ValueError('choose a fixed build')
     if not __debug__:
         raise RuntimeError('assertions required')
@@ -306,9 +313,10 @@ def review(folder, *, edition=EDITION):
             issues.extend(phase + ':' + flag for flag in observations(root/'sheets'/(phase+'.json'), phase))
         except ERRORS:
             issues.append(phase + ':worksheet_unconfirmed')
-    if edition == 'a011-r15-enhanced':
-        out['r15_space'] = r15_space(data)
-        issues.extend(out['r15_space']['issues'])
+    if edition in SIDE:
+        version=edition.split('-')[1]
+        model=out[version+'_space']=r15_space(data,version=version)
+        issues.extend(model['issues'])
     out['restored_space_delta_bytes'] = restored_space(data)
     if any((out['restored_space_delta_bytes'] or {}).values()):
         issues.append('restored_space_changed')
@@ -355,7 +363,7 @@ def review(folder, *, edition=EDITION):
 
 
 def brief(data):
-    version = 'R15' if data['edition']=='a011-r15-enhanced' else 'R14'
+    version = data['edition'].split('-')[1].upper()
     rows = [f'A011-{version} · 실기 설치 보류 · 로그 출처와 독립 복구 수단 별도 확인']
     signals = data['inputs']
     for phase, title in zip(PHASE, ('G1 순정', 'G2 설치 후', 'G3 복원 전', 'G4 복원 후')):
@@ -373,7 +381,7 @@ def brief(data):
                         f" · 추가 파일 {h['additions']}/7 · 자동 재시도 금지")
             if h['manager_backup_body'] != 'absent':
                 rows.append(f"  관리자 .up 잔존 {h['manager_backup_body']} · 독립 복구 미확인 · 변경 금지")
-    for phase,step in data.get('r15_space',{}).get('steps',{}).items():
+    for phase,step in data.get(version.lower()+'_space',{}).get('steps',{}).items():
         label = '설치' if phase=='install-pre' else '복원'
         rows.append(f"{label} 공간 모형 · 32MiB 보존 후 {step['after_floor_bytes']:+,} 바이트")
         if 'side_not_released_bytes' in step:
@@ -417,10 +425,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('--brief', action='store_true')
-    parser.add_argument('--r15', action='store_true', help='expect the R15 side-resource PC trial')
+    labels=parser.add_mutually_exclusive_group()
+    labels.add_argument('--r16', action='store_true', help='expect the R16 enhanced PC trial')
+    labels.add_argument('--r15', action='store_true', help='expect the R15 side-resource PC trial')
     args = parser.parse_args()
     try:
-        data = review(args.folder, edition='a011-r15-enhanced' if args.r15 else EDITION)
+        data = review(args.folder, edition=SIDE[1] if args.r16 else SIDE[0] if args.r15 else EDITION)
     except ERRORS:
         print('HOLD - invalid or incomplete local evidence')
         return 1

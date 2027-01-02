@@ -1,19 +1,24 @@
 """One checked private R15 cycle. Only continue at a verified receipt boundary."""
 import json
 import sys
-from check_oasis93_stage import UP, BACK, RUN, readback, create, VERSION, HOME
+from check_oasis93_stage import create, HOME
 from check_a011_cycle import (lab, SEED, setup, selection, commands, observe, ORDER, replay_steps,
                               validate, EXISTING)
 
 
 def run(start, stop, cycle='cycle1'):
+    if cycle=='r16':
+        from check_oasis94_stage import UP,BACK,RUN,readback,VERSION
+        cycle='cycle1'
+    else:
+        from check_oasis93_stage import UP,BACK,RUN,readback,VERSION
     if cycle not in ('cycle1','cycle2'):
         raise ValueError('R15 supports exactly two verified passes')
     dest=HOME/f'{VERSION}-enhanced-{cycle}'
     if (not __debug__ or start not in ORDER or stop not in ORDER or ORDER.index(start)>ORDER.index(stop)
             or dest.resolve()!=dest or dest.exists()!=(start!=ORDER[0]) or EXISTING.resolve()!=EXISTING
             or not EXISTING.is_dir() or lab.disk_usage(HOME).free<(16<<30)+(300<<20)):
-        raise ValueError('fixed R15 local PC test and receipt boundary required')
+        raise ValueError('fixed local PC test and receipt boundary required')
     setup()
     assert lab.file_hash(lab.REPLAY)=='02df2976336c6019bb46613fa91637b9f1224192607d85f1124c4df1e4c8a38c'
     stock,target,item=readback()
@@ -58,7 +63,7 @@ def run(start, stop, cycle='cycle1'):
             assert row['media']['runs']==[[14812,152767]]
         with receipt.open('x',encoding='utf8') as out:
             json.dump(report,out,indent=2)
-        print('Checked R15',action,row['pin'],flush=True)
+        print('Checked',VERSION,action,row['pin'],flush=True)
 
 
 if __name__=='__main__':
