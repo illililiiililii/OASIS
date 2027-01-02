@@ -232,6 +232,9 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
     profile=settings_profile(edition)
     live = edition in PHONE
     menu_install = edition in INSTALLED
+    counter_mode=os.environ.get('OASIS95_FIELD_COUNTERS','')
+    if counter_mode and (counter_mode!='virtual' or edition!=R17_TEST):
+        raise ValueError('R17 virtual field counters only')
     if menu_install:
         if edition==R17_TEST:
             from oasis95_installed import checked_app
@@ -282,6 +285,14 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
                 from oasis_r14_phone import InstalledProbe
                 class InstalledGuest(InstalledProbe, PhoneGuest):
                     observe_stop95 = edition == R17_TEST
+                    if counter_mode:
+                        from oasis95_counters import Counters
+                        field95=Counters()
+
+                        def service_usb_test(self):
+                            super().service_usb_test()
+                            for row in self.field95.read(self.uart.output):
+                                metric('R17 field', round(monotonic()-self.boot_started,4), *row)
                 machine_class = InstalledGuest
             if edition in WAITING:
                 from oasis92_standby import Standby
@@ -344,6 +355,10 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
         lo = lab.DISK_START_LBA
         card = v.ReadOnlyHsMmc(image, first_lba=lo,
                                writable_lbas=(lo, lo + lab.MEDIA.stat().st_size // 512))
+        if counter_mode:
+            from oasis95_counters import opt_in
+            sectors=opt_in(mount,image,parts,sectors)
+            metric('R17 virtual field counters enabled')
         card.initial_sectors.update(sectors)
         # Bind the database to the actual seed as well as the backing partition hashes.
         saved = 0

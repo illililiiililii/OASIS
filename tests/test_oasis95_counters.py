@@ -19,6 +19,12 @@ class Observe(unittest.TestCase):
            b'0 decode_calls_ms 3 9999999999\n34 perf_ms_frames 5000 11\n')
         self.assertEqual(Counters().read(s),[('perf_ms_frames',34,5000,11)])
 
+    def test_exit_and_cleanup_are_independent(self):
+        c=Counters()
+        first=b'1 projection_exit 10 0\r\n'
+        self.assertEqual(c.read(first),[('projection_exit',1,10,0)])
+        self.assertEqual(c.read(first+b'4 projection_cleanup 113 2\n'),[('projection_cleanup',4,113,2)])
+
     def test_overlay(self):
         class Volume:
             def __init__(self,d):self.d=d

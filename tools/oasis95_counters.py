@@ -3,7 +3,8 @@ import re
 
 MARKER='/i30-aa-diagnostics.opt'
 TAG=re.compile(rb'(?<![0-9])([0-9]{1,10}) (aa_audio_focus|perf_ms_frames|decode_calls_ms|'
-               rb'display_dropped_suppressed|system_busy_ms_ram_free|music_stop|'
+               rb'display_dropped_suppressed|system_busy_ms_ram_free|music_stop|music_start|music_wait_start|'
+               rb'waveout_error|waveout_close|projection_exit|video_focus|local_goodbye|video_packet_error|'
                rb'pcm_rx_queued_bytes|pcm_busy_unfocused_bytes|projection_cleanup|'
                rb'presentation_max_ms|video_bytes_ack_ms) ([0-9]{1,10}) ([0-9]{1,10})\r?\n')
 

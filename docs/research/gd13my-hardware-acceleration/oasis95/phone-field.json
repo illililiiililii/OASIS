@@ -1,0 +1,216 @@
+{
+  "version": "A011-R17",
+  "receiver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+  "physical": false,
+  "release": false,
+  "desktop_registration": true,
+  "radio": "A2DP desktop",
+  "phone": "Samsung",
+  "virtual_diagnostics": true,
+  "usb_recovery": "manual return, normal confirmed, reclaim without cable, second auth",
+  "bt": {
+    "auth_s": 32.316,
+    "first_s": 37.374,
+    "observations": {
+      "seconds_ce": 110.982,
+      "frames": 174,
+      "guest_fps": 1.568,
+      "host_fps_approx": 0.205,
+      "busy_fraction": 0.99877,
+      "minimum_free_bytes": 108048384,
+      "max_projected_lcd_gap_s": 73.431
+    },
+    "focus": [
+      {
+        "press_after_attach": 145.032,
+        "grants": 10,
+        "ce_grant_span_ms": 67,
+        "first_grant_seen_s": 16.194,
+        "last_active_sample_end_s": 5.344,
+        "media_positive_samples": 4,
+        "ce_sounds": 0
+      },
+      {
+        "press_after_attach": 226.877,
+        "grants": 10,
+        "ce_grant_span_ms": 66,
+        "first_grant_seen_s": 25.416,
+        "last_active_sample_end_s": 6.45,
+        "media_positive_samples": 5,
+        "ce_sounds": 0
+      }
+    ],
+    "meters": {
+      "focus95": {
+        "samples": 284,
+        "media": 9,
+        "concurrent": 0,
+        "ce_output_samples": 0,
+        "ce_peak": 0.0
+      }
+    },
+    "transport": [
+      [
+        "attach",
+        0.0
+      ],
+      [
+        "tls",
+        32.316
+      ],
+      [
+        "request",
+        32.316
+      ],
+      [
+        "bt",
+        32.316
+      ],
+      [
+        "external",
+        32.316
+      ],
+      [
+        "auth",
+        32.316
+      ],
+      [
+        "resume",
+        32.32
+      ],
+      [
+        "frame",
+        37.374
+      ],
+      [
+        "goodbye",
+        881.678
+      ]
+    ],
+    "wave_delta": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "usb": {
+    "auth_s": 31.815,
+    "first_s": 36.031,
+    "observations": {
+      "seconds_ce": 50.306,
+      "frames": 113,
+      "guest_fps": 2.246,
+      "host_fps_approx": 0.3,
+      "busy_fraction": 0.99998,
+      "minimum_free_bytes": 106606592,
+      "max_projected_lcd_gap_s": 21.394
+    },
+    "focus": [
+      {
+        "press_after_attach": 214.052,
+        "grants": 10,
+        "ce_grant_span_ms": 69,
+        "first_grant_seen_s": 12.557,
+        "last_active_sample_end_s": 5.976,
+        "media_positive_samples": 5,
+        "ce_sounds": 0
+      },
+      {
+        "press_after_attach": 258.666,
+        "grants": 10,
+        "ce_grant_span_ms": 69,
+        "first_grant_seen_s": 13.996,
+        "last_active_sample_end_s": 7.593,
+        "media_positive_samples": 6,
+        "ce_sounds": 1
+      },
+      {
+        "press_after_attach": 318.205,
+        "grants": 2,
+        "ce_grant_span_ms": 42,
+        "first_grant_seen_s": 2.668,
+        "last_active_sample_end_s": 41.55,
+        "media_positive_samples": 38,
+        "ce_sounds": 0
+      }
+    ],
+    "meters": {
+      "usb95": {
+        "samples": 286,
+        "media": 51,
+        "concurrent": 0,
+        "ce_output_samples": 1,
+        "ce_peak": 0.163072
+      },
+      "usbhost": {
+        "samples": 134,
+        "media": 0,
+        "concurrent": 0,
+        "ce_output_samples": 0,
+        "ce_peak": 0.0
+      },
+      "usbtmap": {
+        "samples": 98,
+        "media": 7,
+        "concurrent": 0,
+        "ce_output_samples": 0,
+        "ce_peak": 0.0
+      }
+    },
+    "transport": [
+      [
+        "attach",
+        0.0
+      ],
+      [
+        "tls",
+        30.784
+      ],
+      [
+        "request",
+        30.784
+      ],
+      [
+        "usb",
+        30.784
+      ],
+      [
+        "auth",
+        31.815
+      ],
+      [
+        "resume",
+        31.815
+      ],
+      [
+        "frame",
+        36.031
+      ],
+      [
+        "release",
+        408.437
+      ]
+    ],
+    "wave_delta": [
+      74880,
+      0,
+      4,
+      27,
+      0,
+      0
+    ]
+  },
+  "limits": [
+    "Observer seconds are host wall time. Bundled field events may arrive together.",
+    "10 replies with state 6 do not prove the time any reply was received by Android.",
+    "Frame counts use CE perf_ms_frames not LCD swaps. Sparse scene changes, pauses and exit are included.",
+    "No decode cost inferred from zero decoder counters in a one-slot release worker.",
+    "Wave order is DMA media bytes, guidance bytes, audible blocks, host blocks, dropped source frames, errors.",
+    "Windows peak detection is not acoustic output. Observer windows may overlap. USB media handoff is not proven by the Android speaker label.",
+    "usbtmap and usbhost ended with the monitored process. No claims for unsampled intervals.",
+    "No projection_exit reason captured on initial probes. Release after TMAP interaction is not a user-requested exit."
+  ]
+}
