@@ -1,0 +1,196 @@
+{
+  "retained": {
+    "version": "A011-R17",
+    "side": "install",
+    "physical": false,
+    "release": false,
+    "receipt": "2ab37fbee86a10f97a825d4e5f1cc438c4e5890a4213ca6782edf92956ece11c",
+    "cycle": 2,
+    "first_return": {
+      "receipt": "6cc0e9a57a41348cbb832d226f5cc4f3a841da51a8877485d7ff3dc2608bdae4",
+      "pins": [
+        "de5b583dc2cc1fa6b80f757f3d1adc9c749de30e77ce5fbcadc93246eb588f7a",
+        "8169f8168f66782f8acae38b53d1aa0d3b739f8c27cd381c036690d9fb8c0034",
+        "055033e67ff0d6e72de1ee62b12bbd00db3fd4f5fe84c93fc65c236e2d0eb1ba",
+        "1af095af021c189cb270826aec8b473884fbd35551acbb5ed9b4b10c143fa68a",
+        "3c6e45924b2d215bc998bce07f27118b187b9d3d7028fd1807c6428e7a9ac4a8",
+        "293abdf9347fac1aa7b9c0d0e7cbbfd9cdadc4cdd3d6d1e570848372e7380f05",
+        "41d6acec02ac520254136705989ae3723dd7a7ed9783746a19c71e0128cd0a78"
+      ],
+      "media": {
+        "free": 70795,
+        "runs": [
+          [
+            14812,
+            152767
+          ]
+        ],
+        "extents": 1
+      }
+    },
+    "cold_install": "2ab37fbee86a10f97a825d4e5f1cc438c4e5890a4213ca6782edf92956ece11c",
+    "map_partition_sha256": "fbb98060ee11ca485e1b3277454acda19627f50758f56f31ff012c35b4d77750",
+    "map_files": 914,
+    "map_bytes": 3346862982,
+    "map_sectors": 7340032,
+    "profile_retained": true,
+    "history": {
+      "seed": {
+        "user_overlay": 3067,
+        "owned": 520,
+        "files": 18,
+        "different": 0,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "cycle1/install-prepared": {
+        "user_overlay": 10036,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "cycle1/install-applied": {
+        "user_overlay": 0,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "cycle1/install-cold": {
+        "user_overlay": 872,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "cycle1/restore-prepared": {
+        "user_overlay": 10180,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "cycle1/restore-applied": {
+        "user_overlay": 0,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "cycle1/restore-cold": {
+        "user_overlay": 886,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "install-prepared": {
+        "user_overlay": 9993,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "install-applied": {
+        "user_overlay": 0,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      },
+      "install-cold": {
+        "user_overlay": 856,
+        "owned": 520,
+        "files": 18,
+        "different": 1,
+        "both_fats_equal": true,
+        "map_overlay": 0
+      }
+    }
+  },
+  "stages": {
+    "install-prepared": {
+      "receipt": "68f0b125b772306bad73d995d3cdcd5e6a639e1ef12b249ac23b03f44f2cd4c6",
+      "journal": "e39f3ec59e25258c575c4b957819eea530d99b2166e059cd3247e15478ffed75",
+      "count": 119,
+      "marker": "01",
+      "screen": "bc374c370314806bff34879f99de3f4c1373233c66a9ecf96f5a5e1a36430ba7",
+      "app_budget": {
+        "peak": 165079040,
+        "min_free": 97064960,
+        "final": 165079040,
+        "writes": 5
+      }
+    },
+    "install-applied": {
+      "receipt": "43cb4a0e86677fd660a9cd4acbc4b77e467d7e63863f2390147bfd547d48b8e5",
+      "journal": "5f53e236e93bf421823aed397a11bc14b731d07f5a0a6cfe4eaee9844e3bdb81",
+      "count": 126,
+      "marker": null,
+      "screen": "ce7519f491c67e8b166781c457c3ba32c3d380f852e8ac817277c8c82f22d32c",
+      "app_budget": {
+        "peak": 165590528,
+        "min_free": 96553472,
+        "final": 163711488,
+        "writes": 151296
+      },
+      "completion": {
+        "commands": 5065,
+        "post_marker": 19,
+        "freed_per_fat": [
+          967,
+          967
+        ],
+        "return_ticks": 247478
+      },
+      "media": {
+        "free": 73465,
+        "runs": [
+          [
+            14812,
+            152767
+          ]
+        ],
+        "extents": 1
+      }
+    },
+    "install-cold": {
+      "receipt": "2ab37fbee86a10f97a825d4e5f1cc438c4e5890a4213ca6782edf92956ece11c",
+      "journal": "4b7f7b515d01b9da59ec12b15f4b87a1ee87af920cf8d5e8dcf08e840f1ebeed",
+      "count": 126,
+      "marker": null,
+      "screen": "59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb",
+      "completion": {
+        "commands": 3145,
+        "first_menu": 16598102,
+        "confirmed": 16625105,
+        "later_writes": 8,
+        "settings_sha256": "15fe4ff24b3d3949bb5037120891d5ee261a519d41d86b581e6ab95f2a3f1b22"
+      },
+      "media": {
+        "free": 73465,
+        "runs": [
+          [
+            14812,
+            152767
+          ]
+        ],
+        "extents": 1
+      }
+    }
+  },
+  "last_verified": "install-cold",
+  "physical": false,
+  "release": false,
+  "second_restore": false,
+  "power_off_permission": false
+}

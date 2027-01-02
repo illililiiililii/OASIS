@@ -1,5 +1,7 @@
 # 다음 작업
 
+이번 회차 종료 뒤 새 승인 없이 시험을 재개하지 않는다. 기존 사용 창 보존. R17 삼성폰 음악 중 영상 지연과 음향 중단, USB 음악 중 예기치 않은 반환, 실물 등록과 관리자 독립 복구가 남았다. Gate 0 유지. 설치 매체 쓰기·차량 설치·물리 DSP는 보류한다.
+
 python -m check_oasis95_repeat install-prepared 로 재검산한다. 두 번째 저널과 첫 복원 해시를 검증하고 이미 완료된 단계에 한해 install-applied 또는 install-cold를 지정한다. 18개 회귀시험 통과. 이전 보관본과 첫 회차 검산 목록은 그대로 둔다.
 
 python -m unittest test_oasis95_playback 등 87개와 독립 ARM 선점·재연결 시험 19개 통과. ARM 모의 링크에서 4바이트와 2바이트 wchar_t 경고가 있었다. 호스트 단조시각으로 한 세션의 계기와 투영 LCD 시각을 oasis95_playback.playback_windows에 함께 전달하고 출력이 재생 표본 밖에 있으면 분리한다. 제품 음악과 실차 적용은 미통과다.
