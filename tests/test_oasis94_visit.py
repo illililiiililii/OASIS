@@ -37,11 +37,18 @@ class Visit(unittest.TestCase):
         self.assertIsNone(audit['bootable'])
         self.assertFalse(audit['safe_to_retry'])
 
+    def test_registry_only_trial_never_matches_r16_1(self):
+        draft=side94()
+        draft['/application/navi/gddnavi.exe']=dict(bytes=6206976,
+            sha256='eb84c33d359669d23978744d44867bb132f1f8b9701d41253afc467f975ec682')
+        self.phase('return-pre',draft)
+        self.assertNotIn('verified',self.read()['inputs']['return-pre'])
+
     def test_capacity(self):
         def sample(n):
             return dict(verified={'files':126},gate={'volumes':{'DiskA':dict(
                 block=512,total=262144000,available=n,free=n)}})
-        need=(65536+356900-319748)*512
+        need=(65536+356900-319749)*512
         for n in (need-512,need):
             model=r15_space({'return-pre':sample(n)},version='r16')
             self.assertEqual(model['steps']['return-pre']['side_not_released_bytes'],n-need)

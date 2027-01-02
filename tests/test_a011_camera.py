@@ -63,6 +63,8 @@ class CameraInputs(unittest.TestCase):
         expected.add('MatchedA011R14EnhancedUndoRepeat26')
         expected.add('MatchedA011R14EnhancedReinstall26')
         expected.update(('MatchedA011R15Enhanced26','MatchedA011R15EnhancedUndo26'))
+        expected.update(('MatchedA011R15EnhancedUndoRepeat26','MatchedA011R16Enhanced26',
+                         'MatchedA011R16EnhancedUndo26'))
         self.assertEqual(set(r1.A011_MATCH),expected)
         for key,(name,*_) in r1.A011_MATCH.items():
             with self.subTest(key=key):
@@ -71,7 +73,7 @@ class CameraInputs(unittest.TestCase):
                 path=DOC/('rear96Matched96'+tag+'26.json')
                 row=json.loads(path.read_bytes())
                 row['profile']=name
-                if name=='a011r15-enhanced':
+                if name in ('a011r15-enhanced','a011r16-enhanced'):
                     from check_oasis93_side import RADIO_PIN
                     with self.assertRaises(AssertionError):
                         r1.control(key,row,DOC)
@@ -86,6 +88,22 @@ class CameraInputs(unittest.TestCase):
                 for bad in (dict(dispatcher='0'*64),dict(inputs=[]),dict(profile=name+'-other')):
                     with self.assertRaises(AssertionError):
                         r1.control(key,dict(row,**bad),DOC)
+
+    def test_cow_cannot_be_used_as_a_menu_receipt(self):
+        from check89_sync import RAM94,COW94
+        from check_oasis94_cow import check_meta,expected,HOME
+        self.assertNotIn(RAM94,r1.A011_MATCH)
+        self.assertEqual(COW94,{RAM94:('a011r15-enhanced','original','26','path')})
+        root=HOME.parent/'astra92'/('rear96'+RAM94)/('compare89sync'+RAM94)
+        info=dict(profile='a011r15-enhanced',mode='original',layout_proof=expected(),
+                  files=126,physical=False)
+        check_meta(info,root)
+        for bad in (dict(files=125),dict(physical=True),dict(profile='a011r16-enhanced'),
+                    dict(layout_proof=None),dict(layout_proof=dict(expected(),normal_install=True))):
+            with self.assertRaises(AssertionError):
+                check_meta(dict(info,**bad),root)
+        with self.assertRaises(AssertionError):
+            check_meta(info,root.with_name('compare89syncMatchedA011R16Enhanced26'))
 
     def test_radio_probe_rejects_crossed_revision(self):
         from check89_path import pin,APP,FILL

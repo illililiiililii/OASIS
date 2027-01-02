@@ -158,9 +158,9 @@ class Origin89(Capture88):
 
 def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
     if profile.startswith(A011_PREFIXES):
-        from check89_sync import A011_MATCH,EARLY13,RAM_TAIL14
+        from check89_sync import A011_MATCH,EARLY13,RAM_TAIL14,COW94
         if (not replay or trace!='trace' or not tag.startswith('compare89sync') or
-                (A011_MATCH|EARLY13|RAM_TAIL14).get(tag.removeprefix('compare89sync'))!=(profile,mode,at,panel)):
+                (A011_MATCH|EARLY13|RAM_TAIL14|COW94).get(tag.removeprefix('compare89sync'))!=(profile,mode,at,panel)):
             raise ValueError('only matched A011 runs from installed or restored journals')
     if profile=='rollback102':
         from check102_return import KEY
@@ -233,6 +233,10 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             if linear97:
                 from check97_rollback_layout import expected_layout
                 assert json.loads(json.dumps(proof))==expected_layout()
+        if paint_tag=='Ram94Persist26':
+            from check_oasis94_cow import overlay
+            assert replay and profile=='a011r15-enhanced' and proof is None
+            proof,app=overlay(image,parts,sectors,app)
         if paint_tag in STATUS93:
             if not replay or (profile,mode,at,panel)!=STATUS93[paint_tag]:
                 raise ValueError('isolated PC52 camera comparison only')

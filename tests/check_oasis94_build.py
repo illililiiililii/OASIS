@@ -11,7 +11,7 @@ VERSION='A011-R16'
 UP=HOME/(VERSION+'-enhanced-PC-HOLD')
 BACK=HOME/(VERSION+'-restore11-PC-HOLD')
 RUN=HOME/(VERSION+'-enhanced-cycle1')
-PANEL='eb84c33d359669d23978744d44867bb132f1f8b9701d41253afc467f975ec682'
+PANEL='47ce7fdb31bf6702c3d96a9f7901e7690fca57196c2289ca17c5a6e21237e806'
 
 
 def build():
@@ -20,8 +20,8 @@ def build():
     assert before[NAV]==UI and before[DRIVER]==PIN and before[RADIO]==RADIO_PIN
     original_pair=read(BEFORE/'USB/GD13MY',SOURCE[0])
     undo=read(RETURN/'USB/GD13MY',SOURCE[1])
-    panel=build_profile(65)
-    assert len(panel)==6206976 and sha256(panel).hexdigest()==PANEL
+    panel=build_profile(66)
+    assert len(panel)==6207488 and sha256(panel).hexdigest()==PANEL
     install=_stream_table(original_pair,set(hashes(original_pair)),{NAV:panel})
     delta,back=hashes(install),hashes(undo)
     target=stock | delta

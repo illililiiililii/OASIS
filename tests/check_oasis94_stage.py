@@ -5,12 +5,12 @@ from check_oasis93_stage import (HOME,OEM,OFFICIAL,inventory,directory,ARCHIVE_N
                                  stage_install,verify_copy,create,check_tree,read,hashes,OWN)
 from check_oasis93_stage import PINS as ORIGINAL,receipt as prior
 
-PINS=[('ff3157821f5b6b5aafef0b26b53a883b3afe2fc527e028edf3a9e8891d7eb0e0',
-       'ceb9e9415e7b9bbedc2b4c8db9fc871333556c387918feb150fc04a12e64eed2'), ORIGINAL[1]]
+PINS=[('eb0a52f8a6e80e630519ddd27ee08cab16ba29c60a6acdf6d16cee4b4969adbe',
+       'ed263a9890ed3a20a240c6e6321be4f0e368fc512117628a93cdc128fedd0452'), ORIGINAL[1]]
 
 
 def receipt():
-    return prior()|dict(version=VERSION,rollback=BACK.name,pins=['103321a57de6dc809b9d89634dc907f04a6d81f9f606ff5e80e13e2d0be27e40','89b7ef7379f1985abd29f97cf775c0b8ee73c51c39808804e73a278d2a70136b'])
+    return prior()|dict(version=VERSION,rollback=BACK.name,pins=['8de9b2ac1cad52c12b14e3c9441c21aba2b5f317754bee48a8e7fee51ac13ee5','20d40de355cd654001c604553964e4caf133dd106aaf6897411e210b462ab637'])
 
 
 def readback():
@@ -30,14 +30,21 @@ def readback():
 
 
 def stage():
-    if not __debug__ or any(root.exists() for root in (UP,BACK,RUN)):
+    if not __debug__ or UP.exists() or RUN.exists():
         raise ValueError('empty R16 workspace required')
+    if BACK.exists():
+        # An already staged rollback can only be reused byte-for-byte.
+        _,checked=check_tree(BACK)
+        if checked!=receipt()['rollback_pins']:raise ValueError('rollback differs')
     install,undo,stock,target,capacity=build()
     assert [identify(install),identify(undo)]==PINS
     assert capacity=={'install':{'peak':323427,'margin':4251},'restore':{'peak':323402,'margin':4276}}
     sources=inventory(OEM)
     refs=directory('full119')/'USB/COMMON'
     for root,pair,expected in [(UP,install,target),(BACK,undo,stock)]:
+        if root==BACK and BACK.exists():
+            assert hashes(read(BACK/'USB/GD13MY',PINS[1]))==hashes(pair)
+            continue
         create(root)
         files=root/'archive'
         files.mkdir()
@@ -60,5 +67,7 @@ def stage():
 
 if __name__=='__main__':
     if not __debug__ or sys.argv[1:] not in ([],['--stage-pc-hold']):raise ValueError('PC only')
-    if sys.argv[1:]:stage()
+    if sys.argv[1:]:
+        stage()
+        print(readback()[-1])
     else:print(readback()[-1])

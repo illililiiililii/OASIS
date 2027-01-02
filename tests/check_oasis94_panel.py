@@ -121,8 +121,8 @@ def capture(folder,steps,installed,persistent):
             assert sha256(blob).hexdigest()==PANEL
             src=folder/'navigation.pc'
             with src.open('xb') as f:f.write(blob)
-            stack.enter_context(patch.dict(renderer.PROFILES,{65:(src,PANEL,3)}))
-            stack.enter_context(patch('oasis90_drive.settings_profile',return_value=65))
+            stack.enter_context(patch.dict(renderer.PROFILES,{66:(src,PANEL,4)}))
+            stack.enter_context(patch('oasis90_drive.settings_profile',return_value=66))
         machine('enhanced',viewer.ViewerMessages(),TouchQueue(),Event(),closing,
                 SimpleQueue(),folder.parent)
     assert closing.is_set() and len(rows)==len(steps)

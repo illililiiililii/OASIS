@@ -55,6 +55,9 @@ def audit(key):
         validate(meta)
     elif key==MEDIA_CONTROL96:
         check_pair(meta)
+    elif key=='Ram94Persist26':
+        from check_oasis94_cow import check_meta
+        check_meta(meta,folder)
     else:
         assert meta['layout_proof'] is None
     journals,app=chain(meta['profile'])

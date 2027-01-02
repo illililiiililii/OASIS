@@ -36,7 +36,7 @@ def match_trace(folder,proof):
             assert lba not in rb
             rb[lba]=len(rb)
     slim=meta['profile']=='slim89'
-    side93=meta['profile']=='a011r15-enhanced'
+    side93=meta['profile'] in ('a011r15-enhanced','a011r16-enhanced')
     assert len(rb)==(33498 if side93 else (9473084+511)//512 if slim else 152767)
     version='enhanced' if meta['profile']=='enhanced' else 'full119'
     from oasis88_package import rear89_root
@@ -47,7 +47,12 @@ def match_trace(folder,proof):
     if side93:
         from check_oasis93_stage import UP,PINS as PAIR,read as load_pair93
         from check_oasis93_side import SIDE,MEDIA
-        assert meta['mode']=='original' and meta['layout_proof'] is None
+        assert meta['mode']=='original'
+        if meta['profile']=='a011r16-enhanced':
+            from check_oasis94_stage import UP,PINS as PAIR
+        if meta['layout_proof'] is not None:
+            from check_oasis94_cow import check_meta
+            check_meta(meta,folder)
         body,=[x for n,x in app_files(*load_pair93(UP/'USB/GD13MY',PAIR[0])) if n.casefold()==SIDE]
         assert sha256(body).hexdigest()==MEDIA
     elif meta['profile'] in A011_ENHANCED:

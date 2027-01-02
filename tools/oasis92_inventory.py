@@ -54,9 +54,9 @@ def side94():
     path='/application/navi/gddnavi.exe'
     if profile[path]['bytes']!=6205952:
         raise ValueError('unexpected R15 navigation')
-    profile[path]=dict(bytes=6206976,sha256='eb84c33d359669d23978744d44867bb132f1f8b9701d41253afc467f975ec682')
+    profile[path]=dict(bytes=6207488,sha256='47ce7fdb31bf6702c3d96a9f7901e7690fca57196c2289ca17c5a6e21237e806')
     image=json.dumps({k:v['sha256'] for k,v in profile.items()},sort_keys=True,indent=2).encode()
-    if len(profile)!=126 or sha256(image).hexdigest()!='89b7ef7379f1985abd29f97cf775c0b8ee73c51c39808804e73a278d2a70136b':
+    if len(profile)!=126 or sha256(image).hexdigest()!='20d40de355cd654001c604553964e4caf133dd106aaf6897411e210b462ab637':
         raise ValueError('R16 inventory mismatch')
     return profile
 

@@ -215,8 +215,8 @@ def r15_space(data, *, version='r15'):
     """
     if version not in ('r15','r16'):
         raise ValueError('unrecognized layout')
-    # R16 panel grows by two 512-byte clusters. Same manager and side resource.
-    installed = 319748 if version=='r16' else 319746
+    # R16 panel grows by three 512-byte clusters. Same manager and side resource.
+    installed = 319749 if version=='r16' else 319746
     out = {'release_confirmed': None, 'physical_layout_known': False,
            'safe_to_retry': False, 'issues': [], 'steps': {}}
     free = {}
