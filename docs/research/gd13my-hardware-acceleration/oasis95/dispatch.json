@@ -1,0 +1,124 @@
+{
+  "auth_s": 29.039,
+  "first_s": 33.18,
+  "observations": {
+    "seconds_ce": 47.049,
+    "frames": 99,
+    "guest_fps": 2.104,
+    "host_fps_approx": 0.419,
+    "busy_fraction": 1.0,
+    "minimum_free_bytes": 108113920,
+    "max_projected_lcd_gap_s": 15.748
+  },
+  "focus": [
+    {
+      "label": "play",
+      "control_after_attach_s": 84.852,
+      "media_positive_samples": 4,
+      "positive_window_after_attach_s": [
+        86.194,
+        90.348
+      ],
+      "grants": 10,
+      "grant_span_ce_ms": 66,
+      "first_grant_seen_after_attach_s": 102.381,
+      "observed_gap_after_media_s": 12.033,
+      "observed_since_press_s": 17.528,
+      "lcd_changes_from_media_to_grant": 8
+    },
+    {
+      "label": "second activity after drag",
+      "control_after_attach_s": 86.379,
+      "media_positive_samples": 5,
+      "positive_window_after_attach_s": [
+        107.045,
+        112.235
+      ],
+      "grants": 10,
+      "grant_span_ce_ms": 66,
+      "first_grant_seen_after_attach_s": 119.584,
+      "observed_gap_after_media_s": 7.349,
+      "observed_since_press_s": null,
+      "lcd_changes_from_media_to_grant": 4
+    },
+    {
+      "label": "next",
+      "control_after_attach_s": 244.497,
+      "media_positive_samples": 5,
+      "positive_window_after_attach_s": [
+        245.0,
+        250.178
+      ],
+      "grants": 10,
+      "grant_span_ce_ms": 66,
+      "first_grant_seen_after_attach_s": 258.227,
+      "observed_gap_after_media_s": 8.05,
+      "observed_since_press_s": 13.731,
+      "lcd_changes_from_media_to_grant": 1
+    }
+  ],
+  "meters": {
+    "dispatch95": {
+      "samples": 291,
+      "media": 14,
+      "concurrent": 0,
+      "ce_output_samples": 0,
+      "ce_peak": 0.0
+    }
+  },
+  "transport": [
+    [
+      "attach",
+      0.0
+    ],
+    [
+      "tls",
+      27.992
+    ],
+    [
+      "request",
+      29.038
+    ],
+    [
+      "bt",
+      29.039
+    ],
+    [
+      "external",
+      29.039
+    ],
+    [
+      "auth",
+      29.039
+    ],
+    [
+      "resume",
+      29.042
+    ],
+    [
+      "frame",
+      33.18
+    ]
+  ],
+  "wave_delta": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "version": "A011-R17",
+  "phone": "Samsung",
+  "physical": false,
+  "release": false,
+  "desktop_registration": true,
+  "pc_ready_poll_requested": true,
+  "variant": "BT media / USB guidance / CE SW",
+  "session_retained": true,
+  "notes": [
+    "Times are host observation times. Focus is logged before send and sampled by the observer. No peer receipt measured.",
+    "Windows playback not demonstrated. Three activity windows, two explicit media controls. No independent cause attributed to the drag.",
+    "LCD changes are not decoded video FPS. Guest busy and host rate do not estimate performance in a car."
+  ]
+}
