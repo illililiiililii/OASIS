@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+**OASIS 94 · 14시 07분** — [세 번의 제한 종료](research/gd13my-hardware-acceleration/oasis94/scans.json)에서 확인한 APP·지도 쓰기는 각 0섹터다. 순정 119개, 사용자 설정 18개 중 GPS 로그만 변경됐다. R15 두 번째 준비 시험도 3,600초에 한도 도달, 마지막 표본은 182,471,203틱이다. 적용 및 부팅 단계에 진입하지 않았다. [선별 회귀](research/gd13my-hardware-acceleration/oasis94/regression.json) 145건 통과, 시험 링크의 wchar_t 크기 경고는 남았다.
+
 **OASIS 94 · 현장용 점검표** — 구판의 6개 부재 문구를 R16의 7개로 고쳤다. [독립 실행](research/gd13my-hardware-acceleration/oasis94/offline.json)은 PC 보관본 07을 개발 모듈 없이 실행했다. 모의 로그의 APP 119→126→126→119 확인, R15 혼입·사본 차이·관리자 누락·7개 중 하나만 남은 복원 모두 정상 판정 거절.
 
 **OASIS 94 · R16.1** — [후방](research/gd13my-hardware-acceleration/oasis94/camera.json) RAM 대조 2.200317초 경고, 2.296326초 전경. 네 번째 DMA와 응답은 복사 중이라 경고 8,005·가이드 0, 다섯 번째부터 23,223. 첫 8쌍 미통과다. [반복 모형](research/gd13my-hardware-acceleration/oasis94/roundtrip.json)은 R15 정상 복원 위 두 차례 순정 119개와 원래 RBMedia 체인 일치, 설치 시 APP 319,749클러스터. 두 번째 내비는 3구간이다.

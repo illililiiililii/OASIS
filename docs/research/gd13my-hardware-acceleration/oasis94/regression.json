@@ -1,0 +1,13 @@
+{
+  "command": "python -B -P -u -m unittest test_a011_cold_settle test_a011_camera test_a011_aa_rear test_a011_lineage test_a011_rear_seek test_a011_user_data test_camera102 test_oasis75_camera test_oasis74_camera test_oasis93_repeat test_oasis93_retention test_oasis93_side test_oasis93_visit test_oasis94_visit test_settings63 test_oasis92_visit test_oasis92_timing test_oasis86_visit test_oasis94_roundtrip",
+  "exit_code": 0,
+  "tests": 145,
+  "seconds": 95.874,
+  "scope": "selected PC regression, including ARM fixtures",
+  "warnings": [
+    "GNU ARM test link libc memset object wchar_t size 4 vs 2",
+    "fs pkg_resources deprecated"
+  ],
+  "physical": false,
+  "release": false
+}
