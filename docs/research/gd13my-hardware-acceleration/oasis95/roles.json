@@ -1,0 +1,114 @@
+[
+  {
+    "revision": "A011-R17",
+    "role": "enhanced",
+    "compared_files": 44,
+    "bytes": 2632155769,
+    "sha256": "aeaf2de056fe9bf8d9f5132ec3e66d8600a429f034ca0fd3d7cb62ef3365aebb",
+    "profiles": {
+      "GD": {
+        "install": [
+          "app",
+          "acc",
+          "map",
+          "bsp",
+          "micom"
+        ],
+        "format": [
+          "app",
+          "acc",
+          "map"
+        ],
+        "partition": 0,
+        "delete": 0
+      },
+      "GD13MY": {
+        "install": [
+          "app"
+        ],
+        "format": [],
+        "partition": 0,
+        "delete": 0
+      },
+      "GD14MY": {
+        "install": [
+          "app",
+          "acc",
+          "map",
+          "bsp",
+          "micom"
+        ],
+        "format": [
+          "app",
+          "acc",
+          "map"
+        ],
+        "partition": 0,
+        "delete": 0
+      }
+    },
+    "unsafe_other_models": [
+      "GD",
+      "GD14MY"
+    ],
+    "external_comparison": false,
+    "physical_model_verified": false,
+    "installation": "HOLD"
+  },
+  {
+    "revision": "A011-R17",
+    "role": "restore",
+    "compared_files": 44,
+    "bytes": 2629130242,
+    "sha256": "4b034331585768b54755528c3f98181478e89129c352f5d30010cae5acd46be2",
+    "profiles": {
+      "GD": {
+        "install": [
+          "app",
+          "acc",
+          "map",
+          "bsp",
+          "micom"
+        ],
+        "format": [
+          "app",
+          "acc",
+          "map"
+        ],
+        "partition": 0,
+        "delete": 0
+      },
+      "GD13MY": {
+        "install": [
+          "app"
+        ],
+        "format": [],
+        "partition": 0,
+        "delete": 7
+      },
+      "GD14MY": {
+        "install": [
+          "app",
+          "acc",
+          "map",
+          "bsp",
+          "micom"
+        ],
+        "format": [
+          "app",
+          "acc",
+          "map"
+        ],
+        "partition": 0,
+        "delete": 0
+      }
+    },
+    "unsafe_other_models": [
+      "GD",
+      "GD14MY"
+    ],
+    "external_comparison": false,
+    "physical_model_verified": false,
+    "installation": "HOLD"
+  }
+]
