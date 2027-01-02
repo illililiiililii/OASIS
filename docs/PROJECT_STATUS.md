@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+**OASIS 94 · 현장용 점검표** — 구판의 6개 부재 문구를 R16의 7개로 고쳤다. [독립 실행](research/gd13my-hardware-acceleration/oasis94/offline.json)은 PC 보관본 07을 개발 모듈 없이 실행했다. 모의 로그의 APP 119→126→126→119 확인, R15 혼입·사본 차이·관리자 누락·7개 중 하나만 남은 복원 모두 정상 판정 거절.
+
 **OASIS 94 · R16.1** — [후방](research/gd13my-hardware-acceleration/oasis94/camera.json) RAM 대조 2.200317초 경고, 2.296326초 전경. 네 번째 DMA와 응답은 복사 중이라 경고 8,005·가이드 0, 다섯 번째부터 23,223. 첫 8쌍 미통과다. [반복 모형](research/gd13my-hardware-acceleration/oasis94/roundtrip.json)은 R15 정상 복원 위 두 차례 순정 119개와 원래 RBMedia 체인 일치, 설치 시 APP 319,749클러스터. 두 번째 내비는 3구간이다.
 
 **R16.1 · PC 후보** — 새 01 목록 `8de9b2ac…`, APP 126개 목록 `20d40de3…`·03 복구 `4b034331…`. `check_oasis93_bundle --r16`으로 현장 01·02·03 각 44개, 복구 119개, 178개 의존성과 오프라인 도구 21개를 대조했다. R16 초기형 등록 전용 파일 집합은 이제 현장 분석기가 거부한다. 설치 전후·화면·후방 관련 60건 통과.
