@@ -1,0 +1,45 @@
+{
+  "revision": "A011-R17",
+  "receipt": "027cd4514d254ce7e38694872906f93e014e9f43c0bd0c2b3cf8831ad8391622",
+  "phase": "install",
+  "physical": false,
+  "power_off_permission": false,
+  "independent_recovery_proven": false,
+  "trace": "544a4ab9dc557626ca44798626ec2730c6be40965869220bc24507d8f7ac3ca3",
+  "manager": {
+    "first": 13,
+    "last": 89,
+    "commands": 77,
+    "first_valid_replacement": 90,
+    "previous_chain_shared_at": 12,
+    "independent_backup": false
+  },
+  "old_chain_exposed_as_backup": true,
+  "marker_absent": 5025,
+  "final_command": 5046,
+  "equal_but_incomplete": [
+    5025,
+    5027,
+    5028,
+    5030,
+    5032,
+    5034,
+    5036,
+    5038,
+    5040,
+    5042,
+    5044
+  ],
+  "equal_without_backup_pending_clusters": {
+    "5028": 967,
+    "5030": 940,
+    "5032": 812,
+    "5034": 684,
+    "5036": 556,
+    "5038": 428,
+    "5040": 300,
+    "5042": 172,
+    "5044": 44
+  },
+  "cold_user_writes_after_menu": 0
+}

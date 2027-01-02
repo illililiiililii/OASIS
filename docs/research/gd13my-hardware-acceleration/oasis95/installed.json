@@ -1,0 +1,101 @@
+{
+  "variant": "A011-R17",
+  "virtual": true,
+  "physical": false,
+  "release": false,
+  "restore_tested": false,
+  "install": [
+    "aeaf2de056fe9bf8d9f5132ec3e66d8600a429f034ca0fd3d7cb62ef3365aebb",
+    "ba4d7d8f63d5cd555234ea90dc794e184f9422adf6a0f4c6d7175e2311589b67"
+  ],
+  "rollback": [
+    "4b034331585768b54755528c3f98181478e89129c352f5d30010cae5acd46be2",
+    "66f98f7f2ea82664df7d78948aab017f5d9923468d28f81c233814217475e259"
+  ],
+  "stages": {
+    "install-prepared": {
+      "pin": "8169f8168f66782f8acae38b53d1aa0d3b739f8c27cd381c036690d9fb8c0034",
+      "marker": "01",
+      "app_count": 119,
+      "settings_count": 18,
+      "overlay_sectors": [
+        4,
+        0,
+        10036
+      ],
+      "receipt": "986fd1203857ce43bfc3518fd6ff5a10f3f9eafdf615ddd669ff59f668e84b37",
+      "app_budget": {
+        "peak": 165078528,
+        "min_free": 97065472,
+        "final": 165078528,
+        "writes": 5
+      },
+      "screen": "bc374c370314806bff34879f99de3f4c1373233c66a9ecf96f5a5e1a36430ba7"
+    },
+    "install-applied": {
+      "pin": "055033e67ff0d6e72de1ee62b12bbd00db3fd4f5fe84c93fc65c236e2d0eb1ba",
+      "marker": null,
+      "app_count": 126,
+      "settings_count": 18,
+      "overlay_sectors": [
+        149794,
+        0,
+        0
+      ],
+      "completion": {
+        "commands": 5046,
+        "post_marker": 21,
+        "freed_per_fat": [
+          967,
+          967
+        ],
+        "return_ticks": 247511
+      },
+      "receipt": "3637abb70f485d3636cf01e775e3d594ec9437876ce4a0020cb6afbc845c1d59",
+      "owned_clusters": 319749,
+      "stock_rb": [
+        [
+          14812,
+          152767
+        ]
+      ],
+      "delta": 18,
+      "app_budget": {
+        "peak": 165590528,
+        "min_free": 96553472,
+        "final": 163711488,
+        "writes": 151282
+      },
+      "screen": "ce7519f491c67e8b166781c457c3ba32c3d380f852e8ac817277c8c82f22d32c"
+    },
+    "install-cold": {
+      "pin": "1af095af021c189cb270826aec8b473884fbd35551acbb5ed9b4b10c143fa68a",
+      "marker": null,
+      "app_count": 126,
+      "settings_count": 18,
+      "overlay_sectors": [
+        0,
+        0,
+        872
+      ],
+      "cold_menu": true,
+      "completion": {
+        "commands": 3200,
+        "first_menu": 16663123,
+        "confirmed": 16674134,
+        "later_writes": 0,
+        "settings_sha256": "18c01af5445cb8b4fc5c7b775a059f9edabc7561e4f370fa88b8f0e5da231527"
+      },
+      "receipt": "027cd4514d254ce7e38694872906f93e014e9f43c0bd0c2b3cf8831ad8391622",
+      "owned_clusters": 319749,
+      "stock_rb": [
+        [
+          14812,
+          152767
+        ]
+      ],
+      "delta": 18,
+      "screen": "59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb"
+    }
+  }
+}
