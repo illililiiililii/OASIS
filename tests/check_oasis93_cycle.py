@@ -1,4 +1,4 @@
-"""One checked private R15 cycle. Only continue at a verified receipt boundary."""
+"""One checked private side-resource cycle. Only continue at a verified receipt boundary."""
 import json
 import sys
 from check_oasis93_stage import create, HOME
@@ -7,7 +7,10 @@ from check_a011_cycle import (lab, SEED, setup, selection, commands, observe, OR
 
 
 def run(start, stop, cycle='cycle1'):
-    if cycle=='r16':
+    if cycle=='r17':
+        from check_oasis95_stage import UP,BACK,RUN,readback,VERSION
+        cycle='cycle1'
+    elif cycle=='r16':
         from check_oasis94_stage import UP,BACK,RUN,readback,VERSION
         cycle='cycle1'
     else:

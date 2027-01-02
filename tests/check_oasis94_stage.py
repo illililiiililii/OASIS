@@ -14,6 +14,10 @@ def receipt():
 
 
 def readback():
+    return checked(UP,BACK,receipt,PANEL)
+
+
+def checked(UP,BACK,receipt,PANEL):
     stock=hashes(read(OEM/'GD13MY',OFFICIAL))
     up,pins=check_tree(UP)
     back,undo=check_tree(BACK)
@@ -30,8 +34,12 @@ def readback():
 
 
 def stage():
-    if not __debug__ or UP.exists() or RUN.exists():
-        raise ValueError('empty R16 workspace required')
+    return stage_pair(UP,BACK,RUN,build,PINS,receipt,'r16side11pc')
+
+
+def stage_pair(UP,BACK,RUN,build,PINS,receipt,rollback,*,resume_install=False):
+    if not __debug__ or UP.exists()!=resume_install or RUN.exists():
+        raise ValueError('empty fixed workspace required')
     if BACK.exists():
         # An already staged rollback can only be reused byte-for-byte.
         _,checked=check_tree(BACK)
@@ -39,9 +47,14 @@ def stage():
     install,undo,stock,target,capacity=build()
     assert [identify(install),identify(undo)]==PINS
     assert capacity=={'install':{'peak':323427,'margin':4251},'restore':{'peak':323402,'margin':4276}}
+    if resume_install:
+        checked_delta,checked_pins=check_tree(UP)
+        assert checked_pins==receipt()['pins'] and checked_delta==hashes(install)
+        assert stock|checked_delta==target and not BACK.exists()
     sources=inventory(OEM)
     refs=directory('full119')/'USB/COMMON'
     for root,pair,expected in [(UP,install,target),(BACK,undo,stock)]:
+        if root==UP and resume_install:continue
         if root==BACK and BACK.exists():
             assert hashes(read(BACK/'USB/GD13MY',PINS[1]))==hashes(pair)
             continue
@@ -50,7 +63,7 @@ def stage():
         files.mkdir()
         for name,value in zip(ARCHIVE_NAMES,pair,strict=True):
             (files/name).write_bytes(value)
-        opts=dict(a010_return='r16side11pc' if root==BACK else None)
+        opts=dict(a010_return=rollback if root==BACK else None)
         for name,value in derive(OEM,files,**opts).items():
             (files/name).write_bytes(value)
         usb=root/'USB'

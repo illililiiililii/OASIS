@@ -23,9 +23,9 @@ SITES89={
 
 def pin(app,profile=None):
     key=app[APP].hex()
-    if profile in ('a011r15-enhanced','a011r16-enhanced'):
+    if profile in ('a011r15-enhanced','a011r16-enhanced','a011r17-enhanced'):
         from check_oasis93_side import RADIO_PIN
-        if key!=RADIO_PIN:raise ValueError('wrong R15/R16 AV')
+        if key!=RADIO_PIN:raise ValueError('wrong side-resource AV')
         return FILL
     if profile in ('a011r14-enhanced','a011r14-enhanced-reinstall'):
         from check_a011_r14_warning import DISPATCH_PIN

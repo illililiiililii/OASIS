@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+**OASIS 95 · A011-R17** — [R16.2 프로필 67 통합](research/gd13my-hardware-acceleration/oasis95/stage.json). 01·03 각각 44개, 재빌드한 내비게이션 a21a3ff6…와 보관 APP가 일치한다. 기존 수신기와 순정 RBMedia를 보존했다. Gate 0 기존 매체는 Check-Gate85의 읽기 전용 장치·내용 대조에 통과했다. 물리 쓰기 없음.
+
 **OASIS 94 마감 · [R16.1 시험 결과](research/gd13my-hardware-acceleration/oasis94/README.md)** — 개선형 01의 순정 메뉴 가상 설치·콜드부팅 및 전체 재독 검증을 통과했다. 설치본 후방도 약 96ms 부분 표시가 남았다. [후속 R16.2 APP](research/gd13my-hardware-acceleration/oasis94/egg67.json)는 실험 탭에서 이스터에그 노출을 제거했다. 나머지 17개 동일, 완전한 설치 매체로 재검증하지 않았다.
 
 **OASIS 94 · 정상 가상 설치 통과** — R16.1 [설치 기록](research/gd13my-hardware-acceleration/oasis94/installed.json) 및 [독립 재검산](research/gd13my-hardware-acceleration/oasis94/install-retained.json). 정상 메뉴로 119→126, 표식 해제 후 21건 포함 APP 명령 5,046개, RBMedia 데이터·체인 변경 0, 지도 914개 유지. 설정 18개 중 GPS 로그만 변경. 콜드부팅 첫 메뉴 후 쓰기 4건까지 확인. 01 파일 목록 8de9b2ac…, 영수증 331f0d77….

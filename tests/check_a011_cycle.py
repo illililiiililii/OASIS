@@ -53,10 +53,10 @@ def validate(run,action,js,stock,target,prior):
         if side=='restore':
             version,profile,cycle=run.name.rsplit('-',2)
             assert profile in PROFILES and cycle in ('cycle1','cycle2')
-            if version in ('A011-R15','A011-R16'):
+            if version in ('A011-R15','A011-R16','A011-R17'):
                 from oasis_a011_release import require_side93
                 from check_oasis93_stage import RUN
-                assert run in (RUN,HOME/'A011-R15-enhanced-cycle2',HOME/'A011-R16-enhanced-cycle1')
+                assert run in (RUN,HOME/'A011-R15-enhanced-cycle2',HOME/'A011-R16-enhanced-cycle1',HOME/'A011-R17-enhanced-cycle1')
                 proof=got['release']=audit_applied(js,target,trace,side93=True)
                 require_side93(proof['events'])
                 assert proof['trace']==trace and proof['until']==max(
@@ -66,7 +66,7 @@ def validate(run,action,js,stock,target,prior):
             else:
                 got['release']=audit_applied(js,target,trace)
                 verify_release(run/action/'release.json',got['release'],trace,version)
-    if run.name.rsplit('-',2)[0] in ('A011-R14','A011-R15','A011-R16') and step in ('applied','cold'):
+    if run.name.rsplit('-',2)[0] in ('A011-R14','A011-R15','A011-R16','A011-R17') and step in ('applied','cold'):
         from check_a011_r14_close import applied,cold,reread
         detail=json.loads((run/action/'report.json').read_bytes())
         if step=='applied':

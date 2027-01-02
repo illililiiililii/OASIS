@@ -20,7 +20,11 @@ def args_for(args):
         return args[args.index(name)+1]
     path=Path(value('--frame')).parent
     assert path.resolve(strict=True)==path and path.name in ('install-prepared','restore-prepared','restore-applied')
-    if path.parent==HOME/'A011-R16-enhanced-cycle1':
+    if path.parent==HOME/'A011-R17-enhanced-cycle1':
+        from check_oasis95_stage import receipt
+        data=receipt()
+        version,profile=data['version'],data['profile']
+    elif path.parent==HOME/'A011-R16-enhanced-cycle1':
         from check_oasis94_stage import receipt
         data=receipt()
         version,profile=data['version'],data['profile']
@@ -38,7 +42,7 @@ def args_for(args):
     assert Path(value('--staged-usb'))==usb and usb.resolve()==usb
     assert digest(usb/'manifest.json')==(data['rollback_pins'] if restoring else data['pins'])[0]
     assert Path(value('--disk'))==STOCK and Path(value('--media'))==MEDIA
-    limit='3600' if version in ('A011-R15','A011-R16') and path.name.endswith('prepared') else '3000'
+    limit='3600' if version in ('A011-R15','A011-R16','A011-R17') and path.name.endswith('prepared') else '3000'
     assert value('--seconds')==limit and value('--stop-after')==path.name.split('-')[1]
     assert Path(value('--usb-disk'))==BUILD/'oem-full-execution/stock-usb.img'
     assert args.count('--volatile-writes')==args.count('--staged-usb-32k')==1
@@ -68,7 +72,7 @@ def gate_for(path,profile,data,version):
         assert prior['first_return']==proof
         js=first+js[1:]
     assert [Path(sys.argv[i+1]) for i,s in enumerate(sys.argv) if s=='--update-journal']==[p for p,_ in js]
-    side=version in ('A011-R15','A011-R16')
+    side=version in ('A011-R15','A011-R16','A011-R17')
     gate=Release(plan(js,json.loads(manifest.read_bytes()),side93=side),side93=side)
     if side:
         from oasis_a011_release import require_side93

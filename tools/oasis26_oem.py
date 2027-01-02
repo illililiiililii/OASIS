@@ -124,6 +124,9 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
     side93=RUN in (WORK/'astra88/A011-R15-enhanced-cycle1',WORK/'astra88/A011-R15-enhanced-cycle2')
     if side93:
         runs[RUN]=('A011-R15','enhanced')
+    if RUN==WORK/'astra88/A011-R17-enhanced-cycle1':
+        side93=True
+        runs[RUN]=('A011-R17','enhanced')
     if RUN==WORK/'astra88/A011-R16-enhanced-cycle1':
         side93=True
         runs[RUN]=('A011-R16','enhanced')
@@ -163,7 +166,7 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
             profile='factory89'
             menu=Path('docs/research/gd13my-hardware-acceleration/oasis89/menu-factory89.png')
             reference(profile,menu)
-        if RUN==WORK/'astra88/A011-R13-enhanced-cycle2' or (a011 and revision in ('A011-R14','A011-R15','A011-R16')):
+        if RUN==WORK/'astra88/A011-R13-enhanced-cycle2' or (a011 and revision in ('A011-R14','A011-R15','A011-R16','A011-R17')):
             command+=['-m','check_a011_cold_settle',profile,menu]
         else:
             command+=['tools/av11_cold.py',profile,menu]
@@ -231,7 +234,7 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
                 assert cap[k]['data_capacity_bytes']-max(cap[k]['peak_used_bytes'])>=minimum*2**20
     else:
         reference(profile,folder/'oem.png')
-        if RUN==WORK/'astra88/A011-R13-enhanced-cycle2' or (a011 and revision in ('A011-R14','A011-R15','A011-R16')):
+        if RUN==WORK/'astra88/A011-R13-enhanced-cycle2' or (a011 and revision in ('A011-R14','A011-R15','A011-R16','A011-R17')):
             from check_a011_cold_settle import validate
             validate(report['stock_menu'])
         assert report['usb_storage'] is None and report['stock_menu'].get('menu_rendered')

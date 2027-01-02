@@ -8,9 +8,12 @@ from check_oasis93_side import TARGET
 
 
 def audit(version,side):
-    if not __debug__ or side not in ('install','restore') or version not in ('R15','R16'):
+    if not __debug__ or side not in ('install','restore') or version not in ('R15','R16','R17'):
         raise ValueError('named cold receipt required')
-    if version=='R16':
+    if version=='R17':
+        from check_oasis95_stage import RUN,UP,readback
+        root,cycle=RUN,'cycle1'
+    elif version=='R16':
         from check_oasis94_stage import RUN,UP,readback
         root,cycle=RUN,'cycle1'
     else:

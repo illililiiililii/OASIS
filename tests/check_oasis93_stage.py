@@ -30,7 +30,8 @@ def receipt():
 
 def create(root):
     from check_oasis94_build import UP as UP16, BACK as BACK16, RUN as RUN16
-    if (not __debug__ or root not in (UP,BACK,RUN,HOME/'A011-R15-enhanced-cycle2',UP16,BACK16,RUN16) or HOME.resolve(strict=True)!=HOME
+    from check_oasis95_stage import UP as UP17, BACK as BACK17, RUN as RUN17
+    if (not __debug__ or root not in (UP,BACK,RUN,UP17,BACK17,RUN17,HOME/'A011-R15-enhanced-cycle2',UP16,BACK16,RUN16) or HOME.resolve(strict=True)!=HOME
             or root.exists() or root.resolve()!=root or disk_usage(HOME).free<=(16<<30)+(512<<20)):
         raise ValueError('empty fixed private PC destination and free space required')
     root.mkdir()
@@ -41,13 +42,14 @@ def create(root):
 
 def check_tree(root):
     from check_oasis94_stage import UP as UP16, BACK as BACK16, PINS as PINS16
-    if not __debug__ or root not in (UP,BACK,UP16,BACK16) or root.resolve(strict=True)!=root:
+    from check_oasis95_stage import UP as UP17, BACK as BACK17, PINS as PINS17
+    if not __debug__ or root not in (UP,BACK,UP16,BACK16,UP17,BACK17) or root.resolve(strict=True)!=root:
         raise ValueError('unknown fixture')
-    back = root in (BACK,BACK16)
-    expected = PINS16 if root in (UP16,BACK16) else PINS
+    back = root in (BACK,BACK16,BACK17)
+    expected = PINS17 if root in (UP17,BACK17) else PINS16 if root in (UP16,BACK16) else PINS
     files = root/'archive'
     assert files.resolve(strict=True)==files
-    rollback='r16side11pc' if root==BACK16 else 'r15side11pc'
+    rollback='r17side11pc' if root==BACK17 else 'r16side11pc' if root==BACK16 else 'r15side11pc'
     meta = derive(OEM,files,a010_return=rollback if back else None)
     for k,v in meta.items():
         assert (files/k).read_bytes()==v

@@ -13,7 +13,7 @@ from check_a011_cycle import (HOME,VERSION,ORDER,SEED,check,record,validate,obse
 def revision(name):
     if not __debug__ or name not in {v[0] for v in A011_MATCH.values()}:
         raise ValueError('checked A011 receipt required')
-    return {'a011':VERSION,'a011r2':R2,'a011r3':R3,'a011r4':R4,'a011r5':R5,'a011r6':R6,'a011r7':R7,'a011r8':R8,'a011r9':R9,'a011r10':R10,'a011r11':R11,'a011r12':R12,'a011r13':R13,'a011r14':R14,'a011r15':'A011-R15','a011r16':'A011-R16'}[name.split('-',1)[0]]
+    return {'a011':VERSION,'a011r2':R2,'a011r3':R3,'a011r4':R4,'a011r5':R5,'a011r6':R6,'a011r7':R7,'a011r8':R8,'a011r9':R9,'a011r10':R10,'a011r11':R11,'a011r12':R12,'a011r13':R13,'a011r14':R14,'a011r15':'A011-R15','a011r16':'A011-R16','a011r17':'A011-R17'}[name.split('-',1)[0]]
 
 
 def verify_radio(version,actual):
@@ -127,8 +127,10 @@ def installed(name):
     receipt=dest/(end+'.json')
     if not receipt.is_file() or receipt.resolve(strict=True)!=receipt:
         raise ValueError('normal menu cold phase is not verified')
-    if version in ('A011-R15','A011-R16'):
-        if version=='A011-R16':
+    if version in ('A011-R15','A011-R16','A011-R17'):
+        if version=='A011-R17':
+            from check_oasis95_stage import readback,RUN
+        elif version=='A011-R16':
             from check_oasis94_stage import readback,RUN
         else:
             from check_oasis93_stage import readback,RUN
@@ -145,7 +147,7 @@ def installed(name):
         inventories=check(profile,version)
     stock,target=({k:bytes.fromhex(d) for k,d in files.items()} for files in inventories)
     actual=stock if restored else target
-    if profile=='enhanced' and not restored and version not in ('A011-R15','A011-R16'):
+    if profile=='enhanced' and not restored and version not in ('A011-R15','A011-R16','A011-R17'):
         if version in (R10,R11,R12,R13,R14):verify_radio(version,actual)
         assert actual[TARGET]==sha256(enhanced_media(version)).digest()
     else:
@@ -211,7 +213,7 @@ def control(key,row,doc):
     ref='Matched96'+tag+'26'
     base=json.loads((doc/('rear96'+ref+'.json')).read_bytes())
     assert base['key']==ref and base['physical'] is False
-    if enhanced and revision(name) in ('A011-R15','A011-R16'):
+    if enhanced and revision(name) in ('A011-R15','A011-R16','A011-R17'):
         from check_oasis93_side import RADIO_PIN
         from check_a011_pair import RADIO9
         assert row['dispatcher']==RADIO_PIN and base['dispatcher']==RADIO9
@@ -293,7 +295,7 @@ def score(key,row):
     report=dict(observation=row,copy=detail,partial=partial,delta_ticks=delta,
                 dispatcher_control=variant['key'],variant_delta_ticks=variant_delta,
                 same_map=row['screens']['map']==prior['screens']['map'],release=False)
-    if revision(row['profile']) in (R10,R11,R12,R13,R14,'A011-R15','A011-R16'):
+    if revision(row['profile']) in (R10,R11,R12,R13,R14,'A011-R15','A011-R16','A011-R17'):
         report['milestones_32768hz']=[milestones(v) for v in (prior,variant,row)]
     return report
 

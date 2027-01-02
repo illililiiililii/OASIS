@@ -1,0 +1,32 @@
+{
+  "revision": "A011-R17",
+  "source": "R16.2 profile 67",
+  "physical": false,
+  "release": false,
+  "enhanced": {
+    "archive": [
+      "7a457eebd86d3bbf0ecb542fc998394c41d0da28c277c28abe5d3c16534f13b9",
+      "1761513f2a6c859b718a5586843c174cd6647d34d37fb45c66f9085f333ccbb3"
+    ],
+    "manifest": "aeaf2de056fe9bf8d9f5132ec3e66d8600a429f034ca0fd3d7cb62ef3365aebb",
+    "app": "ba4d7d8f63d5cd555234ea90dc794e184f9422adf6a0f4c6d7175e2311589b67",
+    "files": 44,
+    "installed": 126,
+    "navigation": "a21a3ff6f76e7b5d2e1743403c0480ed8c6434a6cf53ea6e50c62ca9c8d0594f",
+    "receiver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad"
+  },
+  "rollback": {
+    "manifest": "4b034331585768b54755528c3f98181478e89129c352f5d30010cae5acd46be2",
+    "app": "66f98f7f2ea82664df7d78948aab017f5d9923468d28f81c233814217475e259",
+    "installed": 119,
+    "files": 44
+  },
+  "gate85": {
+    "matched": true,
+    "mode": "read only",
+    "target_written": false,
+    "sector_size": 512,
+    "cluster_size": 32768,
+    "files_equal_to_previous_gate": 3
+  }
+}

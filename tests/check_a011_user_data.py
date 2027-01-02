@@ -103,7 +103,7 @@ def audit_volumes(root,journals,sequence,version,side,pin,cycle,proof,repeat):
                 data[offset:offset+512]=sector
             overlays.update(user)
             owned=settings(data)
-            if (cycle=='cycle2' or version in (R14,'A011-R15','A011-R16')) and phase in ('install-cold','restore-cold'):
+            if (cycle=='cycle2' or version in (R14,'A011-R15','A011-R16','A011-R17')) and phase in ('install-cold','restore-cold'):
                 from check_a011_cold_settle import validate
                 report=root/phase/'report.json'
                 assert report.resolve(strict=True)==report

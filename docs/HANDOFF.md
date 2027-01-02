@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+**OASIS 95 · A011-R17** — [R16.2 프로필 67 통합](research/gd13my-hardware-acceleration/oasis95/stage.json). 01·03 각각 44개, 재빌드한 내비게이션 a21a3ff6…와 보관 APP가 일치한다. 기존 수신기와 순정 RBMedia를 보존했다. Gate 0 기존 매체는 Check-Gate85의 읽기 전용 장치·내용 대조에 통과했다. 물리 쓰기 없음. **진행 중** — `check_oasis93_cycle install-prepared install-cold r17` 정상 설치와 콜드부팅을 확인한 후에만 R17 실폰 시험을 진행한다. R14 창의 이전 연결은 종료됐다. 후방 부분 합성·독립 복구·정상 복원은 별도 확인할 사항이다.
+
 **OASIS 94 마감 · [R16.1 시험 결과](research/gd13my-hardware-acceleration/oasis94/README.md)** — 개선형 01의 순정 메뉴 가상 설치·콜드부팅 및 전체 재독 검증을 통과했다. 설치본 후방도 약 96ms 부분 표시가 남았다. [후속 R16.2 APP](research/gd13my-hardware-acceleration/oasis94/egg67.json)는 실험 탭에서 이스터에그 노출을 제거했다. 나머지 17개 동일, 완전한 설치 매체로 재검증하지 않았다. **정상 메뉴 복원 대기** — 다음 확인은 install-cold 영수증 331f0d77…에서 시작하는 R16 복원이다. 후방 첫 8쌍과 실폰 종료·재연결 및 독립 복구가 확보되기 전 실제 설치·USB·물리 DSP 금지. 사용자 창은 그대로 둔다. 새 지시 없이 개발을 재개하지 않는다.
 
 **OASIS 94 · 정상 가상 설치 통과** — R16.1 [설치 기록](research/gd13my-hardware-acceleration/oasis94/installed.json) 및 [독립 재검산](research/gd13my-hardware-acceleration/oasis94/install-retained.json). 정상 메뉴로 119→126, 표식 해제 후 21건 포함 APP 명령 5,046개, RBMedia 데이터·체인 변경 0, 지도 914개 유지. 설정 18개 중 GPS 로그만 변경. 콜드부팅 첫 메뉴 후 쓰기 4건까지 확인. 01 파일 목록 8de9b2ac…, 영수증 331f0d77…. **R16.1 다음 단계** — 완료 경계는 install-cold다. 원본 설치본과 일치하는 새 가상 설치의 후방 기록 이름은 `MatchedA011R16Enhanced26`이다. `Ram94Persist26`과 분리한다. 정상 메뉴 복원은 아직 실행하지 않았다. 준비 단계의 시간 제한 종료 기록에서 재개하지 않는다.

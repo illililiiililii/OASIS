@@ -65,6 +65,7 @@ class CameraInputs(unittest.TestCase):
         expected.update(('MatchedA011R15Enhanced26','MatchedA011R15EnhancedUndo26'))
         expected.update(('MatchedA011R15EnhancedUndoRepeat26','MatchedA011R16Enhanced26',
                          'MatchedA011R16EnhancedUndo26'))
+        expected.update(('MatchedA011R17Enhanced26','MatchedA011R17EnhancedUndo26'))
         self.assertEqual(set(r1.A011_MATCH),expected)
         for key,(name,*_) in r1.A011_MATCH.items():
             with self.subTest(key=key):
@@ -73,7 +74,7 @@ class CameraInputs(unittest.TestCase):
                 path=DOC/('rear96Matched96'+tag+'26.json')
                 row=json.loads(path.read_bytes())
                 row['profile']=name
-                if name in ('a011r15-enhanced','a011r16-enhanced'):
+                if name in ('a011r15-enhanced','a011r16-enhanced','a011r17-enhanced'):
                     from check_oasis93_side import RADIO_PIN
                     with self.assertRaises(AssertionError):
                         r1.control(key,row,DOC)

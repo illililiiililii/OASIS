@@ -84,6 +84,8 @@ R15_REPEAT_REAR='MatchedA011R15EnhancedUndoRepeat26'
 A011_MATCH[R15_REPEAT_REAR]=('a011r15-enhanced-repeat-undo','original','26','path')
 A011_MATCH['MatchedA011R16Enhanced26']=('a011r16-enhanced','original','26','path')
 A011_MATCH['MatchedA011R16EnhancedUndo26']=('a011r16-enhanced-undo','original','26','path')
+A011_MATCH['MatchedA011R17Enhanced26']=('a011r17-enhanced','original','26','path')
+A011_MATCH['MatchedA011R17EnhancedUndo26']=('a011r17-enhanced-undo','original','26','path')
 RAM94='Ram94Persist26'
 COW94={RAM94:('a011r15-enhanced','original','26','path')}
 MATCH96.update(COW94)
