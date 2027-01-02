@@ -460,7 +460,7 @@ class Live:
     park95_ticket = None
 
     def park95_observe(self,event):
-        if event in ('release','cleanup','version-failed','unprovisioned14'):
+        if event in ('release','cleanup','version-failed','unprovisioned14','listener-closed95'):
             if self.phone_port.phone is None:
                 return
             ticket=object()

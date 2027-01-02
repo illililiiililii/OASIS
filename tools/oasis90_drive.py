@@ -281,7 +281,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             if menu_install:
                 from oasis_r14_phone import InstalledProbe
                 class InstalledGuest(InstalledProbe, PhoneGuest):
-                    pass
+                    observe_stop95 = edition == R17_TEST
                 machine_class = InstalledGuest
             if edition in WAITING:
                 from oasis92_standby import Standby

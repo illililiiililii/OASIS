@@ -28,8 +28,20 @@ SCAN = re.compile(b'|'.join(map(re.escape, MARKS)))
 TAIL = max(map(len,MARKS))-1
 
 
+# Product builds do not always print O61. A GOODBYE alone can precede
+# listener cleanup, so a manual ticket needs a second, positive CE signal.
+NORMAL_STOP = {
+    ('attach','tls'):'tls', ('tls','request'):'request', ('request','auth'):'authorized',
+    ('authorized','resume'):'authorized', ('authorized','frame'):'showing',
+    ('showing','frame'):'showing', ('showing','resume'):'showing',
+    ('showing','yield'):'showing', ('showing','goodbye'):'finishing',
+    ('finishing','stopped'):'closed',
+}
+
+
 class InstalledProbe:
     """A failed pre-TLS attempt has no projection to emit O61 release."""
+    observe_stop95 = False
     inspected14 = checked14 = 0
     phase14 = owner14 = reply14 = None
 
@@ -51,6 +63,13 @@ class InstalledProbe:
                      and (self.reply14 is None or phone.version_packet is self.reply14))
             if event in ('missing', 'painted', 'stopped') or self.phase14 is not None:
                 metric('R14 pre-auth', self.clock_ticks(), self.phase14, event, 'same reply', valid)
+            if self.observe_stop95 and valid:
+                phase = NORMAL_STOP.get((self.phase14,event))
+                if phase is not None:
+                    self.phase14, self.reply14 = phase, phone.version_packet
+                    if phase == 'finishing':
+                        self.messages.put(('usb','AA 종료 응답 확인  ·  USB 정리 대기'))
+                    continue
             if event == 'missing':
                 # CE can report the same configuration error twice. It is
                 # never proof of paint, listener exit, or a fresh response.
@@ -67,6 +86,16 @@ class InstalledProbe:
             else:
                 self.phase14 = self.owner14 = self.reply14 = None
         self.checked14 = max(self.checked14, len(serial)-TAIL)
+        # Process the entire buffer first. A new attach in this batch
+        # invalidates a listener stop, even if both refer to one device.
+        if self.phase14 == 'closed':
+            self.phase14 = self.owner14 = self.reply14 = None
+            if self.session94 and self.park95_enabled and self.projection is None:
+                self.session94 = False
+                self.messages.put(('usb_session94',False))
+                self.park95_observe('listener-closed95')
+                self.messages.put(('usb','AA 종료 완료  ·  USB 반환 가능'))
+                metric('R17 confirmed listener stop', self.clock_ticks())
         if self.phase14 == 'stopped':
             self.phase14 = self.owner14 = self.reply14 = None
             if self.session94 and self.park95_enabled and self.projection is None:
