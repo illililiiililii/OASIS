@@ -118,7 +118,7 @@ def expected_inputs(root,profile):
     base=Path(__file__).resolve().parents[2]/'Workspace/astra88'
     if root in (base/'A011-R15-enhanced-cycle1',base/'A011-R16-enhanced-cycle1',base/'A011-R17-enhanced-cycle1') and profile in ('candidate','rollback'):
         return 3 if profile=='candidate' else 6
-    if root in (base/'A011-R13-enhanced-cycle2',base/'A011-R15-enhanced-cycle2') and profile in ('candidate','rollback'):
+    if root in (base/'A011-R13-enhanced-cycle2',base/'A011-R15-enhanced-cycle2',base/'A011-R17-enhanced-cycle2') and profile in ('candidate','rollback'):
         return 9 if profile=='candidate' else 12
     for edition,install in (('enhanced','candidate'),('base','factory89')):
         for cycle,prefix in (('cycle1',0),('cycle2',6)):

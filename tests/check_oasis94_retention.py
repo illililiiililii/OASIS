@@ -7,12 +7,17 @@ from check_oasis93_completion import COLD
 from check_oasis93_side import TARGET
 
 
-def audit(version,side):
+def audit(version,side, *, repeat17=False):
     if not __debug__ or side not in ('install','restore') or version not in ('R15','R16','R17'):
         raise ValueError('named cold receipt required')
+    if repeat17 and version!='R17':raise ValueError('R17 only')
     if version=='R17':
         from check_oasis95_stage import RUN,UP,readback
         root,cycle=RUN,'cycle1'
+        if repeat17:
+            from check_oasis95_return import require_first
+            require_first()
+            root,cycle=HOME/'A011-R17-enhanced-cycle2','cycle2'
     elif version=='R16':
         from check_oasis94_stage import RUN,UP,readback
         root,cycle=RUN,'cycle1'
@@ -36,7 +41,10 @@ def audit(version,side):
     if cycle=='cycle2':
         first=history.copy()
         history['first_return']=first_return(RUN,playback,js,first,stock,target,prior)
-        assert history['first_return']['receipt']==COLD
+        expected=COLD
+        if repeat17:
+            from check_oasis95_return import COLD as expected
+        assert history['first_return']['receipt']==expected
         sequence.extend(('previous-'+k,first[k]) for k in ORDER)
     stages=ORDER[:ORDER.index(end)+1]
     offset=len(js)

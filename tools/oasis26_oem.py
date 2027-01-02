@@ -124,7 +124,7 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
     side93=RUN in (WORK/'astra88/A011-R15-enhanced-cycle1',WORK/'astra88/A011-R15-enhanced-cycle2')
     if side93:
         runs[RUN]=('A011-R15','enhanced')
-    if RUN==WORK/'astra88/A011-R17-enhanced-cycle1':
+    if RUN in (WORK/'astra88/A011-R17-enhanced-cycle1',WORK/'astra88/A011-R17-enhanced-cycle2'):
         side93=True
         runs[RUN]=('A011-R17','enhanced')
     if RUN==WORK/'astra88/A011-R16-enhanced-cycle1':

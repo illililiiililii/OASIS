@@ -28,7 +28,10 @@ def read_receipt(directory,step,profile,version):
     with lab.read_share(path):
         row=json.loads(path.read_bytes())
         digest=lab.file_hash(path)
-    if (version,profile)==('A011-R15','enhanced'):
+    if (version,profile)==('A011-R17','enhanced'):
+        from check_oasis95_stage import receipt
+        info=receipt()
+    elif (version,profile)==('A011-R15','enhanced'):
         from check_oasis93_stage import receipt
         info=receipt()
     else:
@@ -41,13 +44,16 @@ def read_receipt(directory,step,profile,version):
 
 
 def prefix(dest,profile,version):
-    side=(version,profile)==('A011-R15','enhanced')
+    side=version in ('A011-R15','A011-R17') and profile=='enhanced'
     if (not __debug__ or profile not in PROFILES or (not side and version not in lab.A011_REPEAT) or
             dest!=HOME/f'{version}-{profile}-cycle2' or dest.resolve(strict=True)!=dest):
         raise ValueError('only recognized A011 PC repeat paths')
     original=HOME/f'{version}-{profile}-cycle1'
     row,digest=read_receipt(original,ORDER[-1],profile,version)
-    if side:
+    if version=='A011-R17' and side:
+        from check_oasis95_return import verified_first
+        verified_first(row,digest)
+    elif side:
         from check_oasis93_completion import COLD
         if digest!=COLD or row['restore-cold']['raw']!=row['restore-applied']['raw']:
             raise ValueError('wrong first R15 return')

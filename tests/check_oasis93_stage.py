@@ -31,7 +31,7 @@ def receipt():
 def create(root):
     from check_oasis94_build import UP as UP16, BACK as BACK16, RUN as RUN16
     from check_oasis95_stage import UP as UP17, BACK as BACK17, RUN as RUN17
-    if (not __debug__ or root not in (UP,BACK,RUN,UP17,BACK17,RUN17,HOME/'A011-R15-enhanced-cycle2',UP16,BACK16,RUN16) or HOME.resolve(strict=True)!=HOME
+    if (not __debug__ or root not in (UP,BACK,RUN,UP17,BACK17,RUN17,HOME/'A011-R17-enhanced-cycle2',HOME/'A011-R15-enhanced-cycle2',UP16,BACK16,RUN16) or HOME.resolve(strict=True)!=HOME
             or root.exists() or root.resolve()!=root or disk_usage(HOME).free<=(16<<30)+(512<<20)):
         raise ValueError('empty fixed private PC destination and free space required')
     root.mkdir()

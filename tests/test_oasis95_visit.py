@@ -37,7 +37,7 @@ class Visit(unittest.TestCase):
         self.assertIsNone(audit['bootable'])
         self.assertFalse(audit['safe_to_retry'])
 
-    def test_registry_only_trial_never_matches_r17_1(self):
+    def test_registry_only_trial_never_matches_r17(self):
         draft=side95()
         draft['/application/navi/gddnavi.exe']=dict(bytes=6206976,
             sha256='eb84c33d359669d23978744d44867bb132f1f8b9701d41253afc467f975ec682')
@@ -56,8 +56,9 @@ class Visit(unittest.TestCase):
             self.assertEqual(bool(model['issues']),n<need)
 
     def test_distinct_journal_counts(self):
-        for path,counts in ((RUN,[3,6]),(FIRST.with_name('A011-R15-enhanced-cycle2'),[9,12])):
+        for path,counts in ((RUN,[3,6]),(FIRST.with_name('A011-R15-enhanced-cycle2'),[9,12]),
+                            (RUN.with_name('A011-R17-enhanced-cycle2'),[9,12])):
             self.assertEqual([expected_inputs(path,k) for k in ('candidate','rollback')],counts)
-        for bad in ['base-cycle1','enhanced-cycle2']:
+        for bad in ['base-cycle1','base-cycle2','enhanced-cycle3']:
             with self.assertRaises(ValueError):
                 expected_inputs(RUN.with_name('A011-R17-'+bad),'candidate')
