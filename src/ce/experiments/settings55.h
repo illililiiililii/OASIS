@@ -23,7 +23,11 @@ typedef struct {
 #ifdef OASIS_HOME58
 #ifdef OASIS_STATUS92
     /* read58 returns -1 or a bounded footer index. Keep the 64-byte ABI. */
+#ifdef OASIS_LAB94
+    int8_t shortcut, lab94;
+#else
     int16_t shortcut;
+#endif
     uint16_t free92;
 #else
     int shortcut;
@@ -42,7 +46,11 @@ typedef struct {
 #endif
 #endif
     int routing61;
+#ifdef OASIS_LAB94
+    uint8_t system_origin, manager_origin, status61, sleep_preview:1, from94:1;
+#else
     uint8_t system_origin, manager_origin, status61, sleep_preview;
+#endif
 #ifdef OASIS_MEDIA77
     const W *lease77;
 #endif

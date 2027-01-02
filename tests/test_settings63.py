@@ -5,6 +5,9 @@ import test_ce_audio_preemption as arm
 
 @unittest.skipUnless(arm.CC.is_file(), 'ARM GNU required')
 class Settings63(unittest.TestCase):
+    def test_r16_lab_registry(self):
+        arm.AudioPreemption.run_arm(self,'ce_oasis94_lab.c')
+
     def test_gnss_speed_requires_its_own_valid_sample(self):
         arm.AudioPreemption.run_arm(self,'ce_speed115.c')
 

@@ -15,7 +15,7 @@ def build_profile(profile):
     original=dict(r.app_files(*pair))[r.NAVI_EXE]
     cc=Path(os.environ['GD13MY_HOME_CC'])
     exp=r.rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
-    if profile not in (44,57,58,59,60,61,62,63,64):raise ValueError('private profile required')
+    if profile not in (44,57,58,59,60,61,62,63,64,65):raise ValueError('private profile required')
     raw=r.center_map_clock(r.patch_navigation(original,cc,exp,native_clock=True,
             home54=True,home55=True,native55=True,home56=True,home58=True,
             home59=True,home60=True,home61=True,home62=True,home63=True,

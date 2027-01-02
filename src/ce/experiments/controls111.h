@@ -67,6 +67,10 @@ static void control111(H dc,CeRect box,const W *text,int kind,int down)
 
 static int kind111(int page,int i)
 {
+#ifdef OASIS_LAB94
+    if(page==LAB94)return i==0 ? CYCLE111 : i!=2 ? NEXT111 :
+        settings55.lab94&FAST94 ? ON111 : OFF111;
+#endif
     if(page==START63){
         if(i==4)return NEXT111;
         if(i==1 || i==2){

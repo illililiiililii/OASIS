@@ -6,7 +6,7 @@ from check108_profile import build_profile,EXPECTED
 
 
 def trial(profile):
-    assert profile in (59,60,61,62,63,64)
+    assert profile in (59,60,61,62,63,64,65)
     native=build_profile(profile)
     assert len(native)%512==0 and len(native)<=6209536, len(native)
     padded=native+bytes(6209536-len(native))

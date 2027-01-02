@@ -1,5 +1,7 @@
 # 다음 작업
 
+**OASIS 94** — 별도 COW 재부팅과 설치본 대조 필요. 변경된 GDDNAVI.EXE와 R15·R16 정상 메뉴 복원 결과를 분리한다. PC만 허용하며 설치와 물리 DSP는 보류한다.
+
 **OASIS 94.** Check existing cycle2 journals before any restart. Preserve R15 media placement. Next check the R16 panel, SW-only fallback, actual installed screen transitions and restore. No physical write or DSP submission.
 
 - OASIS 93 종료 후 대기. 후속 지시가 오면 01 R15·03 한 쌍과 복원 콜드 기록을 보존한 채 지도 준비 후 부분 합성, 2회차 정상 메뉴·콜드와 시동 후방, 제품 수신기 실세션 순으로 검토한다. 19회 추정으로 종료·재시도하지 않는다. 명판별 독립 복구 수단과 쓰기 종료 기준 확인 전 차량 설치 금지. 기존 사용자 창, 인증 폴더, 루트 미추적 oasis90_drive.py 보존.

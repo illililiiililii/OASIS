@@ -25,8 +25,16 @@ static int monitor92(unsigned page){return page==MEDIA63 || page==STATUS92;}
 #else
 #define monitor92(page) ((page)==MEDIA63)
 #endif
+#ifdef OASIS_LAB94
+#include "lab94.h"
+static const uint8_t tabs63[]={START63,PANEL61_AUDIO,HOME63,USB63,LAB94};
+static const W *const tab_names63[]={L"시작 및 연결",L"소리",L"홈 및 버튼",L"백업 및 복원",L"실험 기능"};
+enum { TABS63=5, STEP63=152, FACE63=144 };
+#else
+enum { TABS63=4, STEP63=190, FACE63=182 };
 static const uint8_t tabs63[]={START63,PANEL61_AUDIO,HOME63,USB63};
 static const W *const tab_names63[]={L"시작 및 연결",L"소리",L"홈 및 버튼",L"백업 및 복원"};
+#endif
 static const W *const reset_names63[]={L"프라이버시 통화",L"후진 음악",L"홈 하단 바로가기"};
 static const W *const startup_names63[]={L"시작 화면",L"USB 연결 시 Android Auto",
                                        L"시동 시 Android Auto",L"Android Auto 소리 출력"};
@@ -92,7 +100,11 @@ static int refresh80(U now){
     unsigned page=home_state.settings_open;
     Settings55 *s=&settings55;
     if((!monitor92(page) && page!=INFO63) || s->thread || home_state.clock_pressed ||
+#ifdef OASIS_LAB94
+       now-s->update61<interval94(page,s->lab94))return 0;
+#else
        now-s->update61<1000U)return 0;
+#endif
     s->update61=now;
     U mode=observe61();
 #ifdef OASIS_ROUTE96_VIEW
@@ -116,6 +128,10 @@ static int refresh80(U now){
 }
 #endif
 static void page63(unsigned page){
+#ifdef OASIS_LAB94
+    settings55.from94=home_state.settings_open==LAB94 && (page==TONES66 || page==MEDIA63);
+    if(page==LAB94 || page==MEDIA63)settings55.lab94=read94();
+#endif
 #ifdef OASIS_CHIME66
     cancel66();
     if(page==TONES66){
@@ -148,6 +164,9 @@ static int row63(unsigned page,int i){
     Settings55 *s=&settings55;
     if(s->thread || i<0 || i>=5)return 0;
     switch(page){
+#ifdef OASIS_LAB94
+    case LAB94:return i>=3 || (i!=1 && s->lab94>=0);
+#endif
     case START63:return i<5;
     case LINK63:return i==1 || i==3 || i==4;
 #ifdef OASIS_MEDIA77
@@ -194,7 +213,12 @@ static int hit55(int32_t xy){
     int x=(int16_t)xy,y=(int16_t)((uint32_t)xy>>16);
     if(x<24 || x>=776 || y<0 || y>=480)return 0;
     if(y<72)return x>=636 ? 6 : 0;
-    if(y>=78 && y<136 && (x-24)%190<182)return FIRST_TAB63+(x-24)/190;
+    if(y>=78 && y<136 && (x-24)%STEP63<FACE63){
+#ifdef OASIS_LAB94
+        if((x-24)/STEP63==4)return TAB94;
+#endif
+        return FIRST_TAB63+(x-24)/STEP63;
+    }
 #ifdef OASIS_CHIME66
     if(home_state.settings_open==TONES66){
         if(y<142 || y>=412 || (y-142)%54>=52)return 0;
@@ -236,6 +260,9 @@ static void paint63(H dc){
 #ifdef OASIS_CHIME66
     if(page==TONES66)tab=PANEL61_AUDIO;
 #endif
+#ifdef OASIS_LAB94
+    if(page==LAB94 || (s->from94 && (page==TONES66 || page==MEDIA63)))tab=LAB94;
+#endif
     int sub=page!=tab;
     int err=h->setting_error || h->clock_save_failed;
     const W *hint=err ? L"저장 확인 필요" : s->thread ? L"USB 처리 중" :
@@ -261,6 +288,9 @@ static void paint63(H dc){
         page==STATUS92 ? L"시스템 상태" :
 #endif
         page==LINK63 ? L"연결 관리" : page==INFO63 ? L"소프트웨어 정보" :
+#ifdef OASIS_LAB94
+        page==LAB94 ? L"재시작 필요 없음" :
+#endif
         page>=RESET63 ? L"선택 초기화" :
         page==USB63 && s->status==USB55_MEDIA ? L"USB 확인" : L"";
 #ifdef OASIS_CHIME66
@@ -273,13 +303,17 @@ static void paint63(H dc){
     const CeRect exit={644,9,776,63};
     paint_action_surface(dc,exit,h->clock_pressed==6,0);
     i30_ui_text(dc,h->clock_body,sub ? L"뒤로" : L"완료",exit,I30_UI_TEXT,I30_UI_CENTER);
-    for(int i=0;i<4;i++){
-        int left=24+190*i;
-        CeRect r={left,78,left+182,136};
+    for(int i=0;i<TABS63;i++){
+        int left=24+STEP63*i;
+        CeRect r={left,78,left+FACE63,136};
+        int action=FIRST_TAB63+i;
+#ifdef OASIS_LAB94
+        if(i==4)action=TAB94;
+#endif
         int selected=tab==tabs63[i];
-        paint_action_surface(dc,r,h->clock_pressed==FIRST_TAB63+i,selected);
+        paint_action_surface(dc,r,h->clock_pressed==action,selected);
         i30_ui_text(dc,h->clock_body,tab_names63[i],r,I30_UI_TEXT,I30_UI_CENTER);
-        if(selected)i30_ui_fill(dc,(CeRect){left+62,132,left+120,135},0xffd582);
+        if(selected)i30_ui_fill(dc,(CeRect){left+FACE63/2-29,132,left+FACE63/2+29,135},0xffd582);
     }
 #ifdef OASIS_CHIME66
     if(page==TONES66){panel66(dc);return;}
@@ -288,6 +322,18 @@ static void paint63(H dc){
         line63(dc,0,s->reading ? L"백업 읽는 중" : L"백업 저장 중",L"USB 연결 유지");
         return;
     }
+#ifdef OASIS_LAB94
+    if(page==LAB94){
+        int p=s->lab94;
+        line63(dc,0,L"AA 영상 복호 선호",p<0 ? L"확인 필요" : (p&3)==AUTO94 ? L"자동" :
+               (p&3)==ARM94 ? L"소프트웨어" : L"DSP 가속");
+        line63(dc,1,L"DSP 미지원  ·  적용 방식",L"ARM 소프트웨어");
+        line63(dc,2,L"음향 경로 빠른 갱신",p<0 ? L"확인 필요" : p&FAST94 ? L"0.25초" : L"1초");
+        line63(dc,3,L"현재 미디어 및 음향 경로",L"열기");
+        line63(dc,4,L"웰컴 · 굿바이 소리",L"미리 듣기");
+        return;
+    }
+#endif
     if(page==START63 || page==REVIEW63){
         for(int i=0;i<4;i++){
             int current=i ? h->options[i-1] : (int)h->prefer_home;
@@ -462,6 +508,13 @@ static void select63(int action){
     HomeState *h=&home_state;
     Settings55 *s=&settings55;
     unsigned page=h->settings_open;
+#ifdef OASIS_LAB94
+    if(action==TAB94){if(!s->thread)page63(LAB94);return;}
+    if(action==6 && s->from94 && (page==TONES66 || page==MEDIA63)){
+        page63(LAB94);
+        return;
+    }
+#endif
 #ifdef OASIS_CHIME66
     if(page==INFO63 && action==2){
         if(tap66(&s->tap_tick,&s->taps,GetTickCount(),1))page63(TONES66);
@@ -491,6 +544,13 @@ static void select63(int action){
     }
     int row=action-1;
     if(!row63(page,row))return;
+#ifdef OASIS_LAB94
+    if(page==LAB94){
+        if(row>=3)page63(row==3 ? MEDIA63 : TONES66);
+        else h->setting_error=!save94(row);
+        return;
+    }
+#endif
     if(page==START63 && row==4)page63(LINK63);
     else if(page==START63)native_change55(action+1);
 #ifdef OASIS_MEDIA77
