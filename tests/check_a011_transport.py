@@ -20,7 +20,12 @@ def args_for(args):
         return args[args.index(name)+1]
     path=Path(value('--frame')).parent
     assert path.resolve(strict=True)==path and path.name in ('install-prepared','restore-prepared','restore-applied')
-    if path.parent in (HOME/'A011-R17-enhanced-cycle1',HOME/'A011-R17-enhanced-cycle2'):
+    if path.parent==HOME/'A011-R17P-enhanced-cycle1':
+        from check_oasis96_stage import receipt
+        assert path.name=='install-prepared'
+        data=receipt()
+        version,profile=data['version'],data['profile']
+    elif path.parent in (HOME/'A011-R17-enhanced-cycle1',HOME/'A011-R17-enhanced-cycle2'):
         from check_oasis95_stage import receipt
         data=receipt()
         version,profile=data['version'],data['profile']
@@ -42,7 +47,7 @@ def args_for(args):
     assert Path(value('--staged-usb'))==usb and usb.resolve()==usb
     assert digest(usb/'manifest.json')==(data['rollback_pins'] if restoring else data['pins'])[0]
     assert Path(value('--disk'))==STOCK and Path(value('--media'))==MEDIA
-    limit='3600' if version in ('A011-R15','A011-R16','A011-R17') and path.name.endswith('prepared') else '3000'
+    limit='3600' if version in ('A011-R15','A011-R16','A011-R17','A011-R17P') and path.name.endswith('prepared') else '3000'
     assert value('--seconds')==limit and value('--stop-after')==path.name.split('-')[1]
     assert Path(value('--usb-disk'))==BUILD/'oem-full-execution/stock-usb.img'
     assert args.count('--volatile-writes')==args.count('--staged-usb-32k')==1

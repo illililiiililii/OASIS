@@ -15,3 +15,11 @@ PC 시험 후보이며 실차 설치 승인이 없다. 기존 R17 USB는 그대�
 - `python -m check_oasis96_protected --candidate`와 `python -m check_oasis96_stage --create`는 신규 PC 폴더 전용이다. 재검산은 `python -m check_oasis96_stage`를 사용한다. 정상 등록이 없을 때 실제 패키지의 드라이버가 AuthRequired로 복귀하는 것을 확인했다.
 - `Workspace/astra88/A011-R17P-enhanced-PC-HOLD/USB` 44개 2,632,156,004바이트. .061 순정 관리자 APP 선택 검사와 재독을 완료했다. 인증 파일은 없다. 기존 읽기 전용 지도 3개는 프로젝트 방식대로 PC 하드링크로 공유한다. 편집하지 않는다. 기존 R17 복원본과 미등록 상태에서 정적 파일 집합을 대조했다. R17P 실설치와 정상 메뉴 복원은 미검증이다.
 - 현장 결과와 PC 결과를 구분한다. 실물 DSP 및 차량 작업을 수행하지 않았다.
+
+## 설치본 실폰 시험 추가 결과
+
+가상 .061 순정 메뉴에서 개선형 R17P 설치를 완료했다. 업데이트 관리자와 APP 쓰기를 관찰한 뒤 가상 USB를 제외하고 콜드부팅했다. APP 126개, 설정 18개, 지도 파티션 무기록, RBMedia 원래 연속 구간을 확인했다. 미등록 설치본의 순정 복원은 이 시험에서 다루지 않았다.
+
+해당 설치 이력으로 연 WinCE의 홈에서 Android Auto를 눌렀다. 삼성폰의 버전 응답과 같은 연결에서 수신기 인증서 미등록 및 오류 표시를 확인했다. 인증서와 개인키를 주입하지 않았다. TLS와 AA 영상, TMAP은 성립하지 않았다. R14 pre-auth 표기는 공용 관찰 코드의 이름이다. 실험에 사용한 수신기는 R17P로 고정했다. 물리 USB 쓰기 없음.
+
+기존 이력 확인은 check_oasis96_stage.checked_app()을 사용한다. 출처는 Workspace/astra88/A011-R17P-enhanced-cycle1이며 실폰 검증 요약은 Workspace/astra96/R17P-menu-phone-result.json에 보관했다. 실폰 시험은 사용자의 명시적인 요청이 있을 때만 별도 창으로 실행한다.

@@ -66,7 +66,7 @@ def validate(run,action,js,stock,target,prior):
             else:
                 got['release']=audit_applied(js,target,trace)
                 verify_release(run/action/'release.json',got['release'],trace,version)
-    if run.name.rsplit('-',2)[0] in ('A011-R14','A011-R15','A011-R16','A011-R17') and step in ('applied','cold'):
+    if run.name.rsplit('-',2)[0] in ('A011-R14','A011-R15','A011-R16','A011-R17','A011-R17P') and step in ('applied','cold'):
         from check_a011_r14_close import applied,cold,reread
         detail=json.loads((run/action/'report.json').read_bytes())
         if step=='applied':

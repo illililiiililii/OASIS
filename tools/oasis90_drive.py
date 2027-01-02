@@ -16,8 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT.parent / 'Workspace' / 'astra90' / 'operator'
 R14_TEST = 'r14-installed'
 R17_TEST = 'r17-installed'
-INSTALLED = frozenset((R14_TEST,R17_TEST))
+R17P_TEST = 'r17p-installed'
+INSTALLED = frozenset((R14_TEST,R17_TEST,R17P_TEST))
 EDITIONS = {
+    R17P_TEST: 'A011-R17P · 개선형 설치본 · CE SW',
     R17_TEST: 'A011-R17 · 개선형 설치본 · CE SW',
     R14_TEST: 'A011-R14 · 개선형 설치본 · CE SW',
     'bt-pcm': '실폰 AA · BT 음악 · USB 안내  |  PC50',
@@ -236,7 +238,9 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
     if counter_mode and (counter_mode!='virtual' or edition!=R17_TEST):
         raise ValueError('R17 virtual field counters only')
     if menu_install:
-        if edition==R17_TEST:
+        if edition==R17P_TEST:
+            from check_oasis96_stage import checked_app
+        elif edition==R17_TEST:
             from oasis95_installed import checked_app
         else:
             from oasis_r14_phone import checked_app
@@ -249,9 +253,10 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
 
         def flush_serial(self):
             self.uart.drain_diagnostics()
-            if not self.prompt and viewer.navigation_consent_point(self.display, self.uart.output):
+            point = None if self.prompt else viewer.navigation_consent_point(self.display, self.uart.output)
+            if point:
                 self.prompt = True
-                self.messages.put(('consent', None))
+                self.messages.put(('consent', point if edition==R17P_TEST else None))
                 metric('consent ready', self.clock_ticks())
 
     with ExitStack() as stack:
@@ -284,7 +289,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             if menu_install:
                 from oasis_r14_phone import InstalledProbe
                 class InstalledGuest(InstalledProbe, PhoneGuest):
-                    observe_stop95 = edition == R17_TEST
+                    observe_stop95 = edition in (R17_TEST,R17P_TEST)
                     if counter_mode:
                         from oasis95_counters import Counters
                         field95=Counters()
@@ -333,7 +338,9 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
         assert sha256(config(image, parts, sectors)).hexdigest() == PREF
         if menu_install:
             assert fixture is None and live and not packed
-            if edition==R17_TEST:
+            if edition==R17P_TEST:
+                metric('R17P verified APP',len(app),'CE SW, stock loader, package only')
+            elif edition==R17_TEST:
                 metric('R17 verified APP',len(app),'CE SW, stock loader')
             else:
                 metric('R14 verified APP',len(app),'CE SW, no PC enrollment')
@@ -418,9 +425,11 @@ def present_trial(edition):
             and os.environ.get('OASIS_PC52_PRESENT')=='event')
 
 
-def launch(edition, *, event_loop=False):
+def launch(edition, *, event_loop=False, installed_test=None):
     from oasis95_installed import select
     edition=select(edition,os.environ.get('OASIS95_INSTALLED'))
+    if installed_test is not None and edition!=R17P_TEST:
+        raise ValueError('single R17P install test only')
     import tkinter as tk
     from tkinter import messagebox
     from PIL import Image, ImageTk
@@ -488,7 +497,7 @@ def launch(edition, *, event_loop=False):
         title='OASIS 91   ·   개선형 설정   |   '+('실폰 AA · BT 음악 · USB 안내' if live else 'PC · 직접 조작')
         standby_title='OASIS 91   ·   개선형 설정   |   폰 연결 대기'
     if edition in INSTALLED:
-        version='R17' if edition==R17_TEST else 'R14'
+        version={R17_TEST:'R17',R17P_TEST:'R17P',R14_TEST:'R14'}[edition]
         title=f'OASIS A011-{version}  ·  개선형 설치본  |  실폰 USB 시험  ·  CE SW'
         standby_title=title+'  ·  폰 연결 대기'
     root.title(standby_title if waiting else title)
@@ -743,6 +752,8 @@ def launch(edition, *, event_loop=False):
                     return True
                 kind, data = messages.get_nowait()
                 n += 1
+                if installed_test is not None and kind in ('consent','navigation_ready','standby','projection_active','fault'):
+                    installed_test.observe(kind,data)
                 if kind == 'frame':
                     begin = monotonic()
                     raw = data[0]
@@ -884,7 +895,7 @@ def launch(edition, *, event_loop=False):
                             note.set('USB 상태 변경  ·  연결 상태를 확인하세요')
                         connection.set(data)
                     if edition in INSTALLED and data.startswith('WinCE에서 실폰 Android Auto 버전 응답 수신'):
-                        metric('R17 phone version reply' if edition==R17_TEST else 'R14 phone version reply')
+                        metric(version+' phone version reply')
                     if data.startswith(('WinCE 인증', 'WinCE에서 Android Auto 영상', '실폰 버전', 'WinCE TLS',
                                         'WinCE Android Auto 영상', 'Android Auto 연결 실패')):
                         metric('AA90', data)
@@ -986,6 +997,8 @@ def launch(edition, *, event_loop=False):
             repair = tk.Button(bar, text='USB 복구', command=restore_usb, bg='#254563',
                                fg='white', relief='flat', bd=0, state='disabled')
     root.protocol('WM_DELETE_WINDOW', close)
+    if installed_test is not None:
+        installed_test.start(root,closing,lambda: frame,usb,pointer)
     if event_loop:
         from oasis94_present import Present
         messages = Present()

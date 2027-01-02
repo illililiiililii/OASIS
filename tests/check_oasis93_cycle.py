@@ -7,7 +7,13 @@ from check_a011_cycle import (lab, SEED, setup, selection, commands, observe, OR
 
 
 def run(start, stop, cycle='cycle1'):
-    if cycle in ('r17','r17-repeat'):
+    if cycle=='r17p':
+        from check_oasis96_stage import DEST as UP,RUN,checked_pair as readback,VERSION
+        from check_oasis95_stage import BACK
+        if stop not in ORDER[:3]:
+            raise ValueError('R17P installation only')
+        cycle='cycle1'
+    elif cycle in ('r17','r17-repeat'):
         from check_oasis95_stage import UP,BACK,RUN,readback,VERSION
         cycle='cycle2' if cycle=='r17-repeat' else 'cycle1'
     elif cycle=='r16':
