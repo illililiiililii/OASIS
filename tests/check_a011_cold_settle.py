@@ -45,6 +45,18 @@ def disk3(card):
 def checkpoint(card,marks,tick,*,defer=False):
     elapsed=tick-marks['menu_rendered']
     if elapsed<0 or elapsed>BOUND or card.first_backing_error is not None:
+        # Preserve numeric evidence even if the OEM observer cannot finish its report.
+        # Never emit disk contents, user setting names, UART bytes or exception messages.
+        samples = marks.get('settings_observations', ())
+        last = samples[-1] if samples else {}
+        print('cold checkpoint failed', dict(elapsed=elapsed, samples=len(samples),
+              first=marks['menu_rendered'], last=last.get('ticks'), owned=last.get('owned'),
+              invalid=sum('error' in row for row in samples),
+              first_write=samples[0]['writes'] if samples else None, last_write=last.get('writes'),
+              started=card.write_outcomes['started'], completed=card.write_outcomes['completed'],
+              busy=card.write_lba is not None or bool(card.write_payload),
+              backing_error=card.first_backing_error is not None,
+              deferred=len(marks.get('settings_deferred', []))), file=sys.stderr, flush=True)
         raise ValueError('no clean bounded cold checkpoint')
     writes=card.write_outcomes
     if any(n for k,n in writes.items() if k not in ('started','completed')):
