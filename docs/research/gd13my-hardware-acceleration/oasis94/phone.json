@@ -1,0 +1,57 @@
+{
+  "host": "existing R14-enhanced virtual CE launcher",
+  "phone": "physical Samsung",
+  "receiver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+  "product_byte_match": true,
+  "standalone_r16_authenticated": null,
+  "physical_head_unit": false,
+  "private_evidence_in_repository": false,
+  "markers": [
+    "attach",
+    "tls",
+    "request",
+    "auth",
+    "resume",
+    "frame",
+    "yield",
+    "resume",
+    "yield",
+    "resume",
+    "release"
+  ],
+  "aggregate": {
+    "ordered_counts": {
+      "attach": 1,
+      "version": 1,
+      "tls": 1,
+      "request": 1,
+      "auth": 1,
+      "resume": 1,
+      "frame": 1,
+      "release": 1
+    },
+    "first_frame_sessions": 1,
+    "wait_sequences": 1,
+    "sequences_without_frame": 0,
+    "fault_markers": {},
+    "phone_attempts": null,
+    "receiver_fps": null,
+    "touch": null,
+    "audible_output": null,
+    "normal_usb_return": null,
+    "evidence": "operator_log_only"
+  },
+  "observation_ends": "2027-01-02 14:14 KST",
+  "screens_observed": [
+    "AA dashboard",
+    "application list",
+    "TMAP drag",
+    "music app home",
+    "FM and AA return",
+    "virtual rear and AA return",
+    "OEM menu after release"
+  ],
+  "music_playback_confirmed": false,
+  "exit_reason": null,
+  "release": false
+}

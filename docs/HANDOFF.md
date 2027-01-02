@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+**OASIS 94 · R16.1 현장 보관본** — [전체 재독](research/gd13my-hardware-acceleration/oasis94/receipt.json) 220개·7,915,336,410 논리 바이트, 색인 73237070…·오류 지문 거부. [삼성폰](research/gd13my-hardware-acceleration/oasis94/phone.json)은 기존 R14 WinCE 환경에서 동일한 수신기로 인증·첫 화면·TMAP 이동·FM 및 가상 후방 왕복. 이후 release와 순정 메뉴를 확인했다. goodbye와 실패 세부 코드는 관측되지 않아 정상 종료·원인·재연결은 미확인이다. **범위** — 현장 키트와 실폰 개인 화면은 PC에만 보관한다. R16.1 단독 인증이나 음악 소리, 물리 DSP, 부팅 불능 복구는 확인되지 않았다. 원본·인증 환경·사용자 창을 보존한다.
+
 **OASIS 94 · 14시 07분** — [세 번의 제한 종료](research/gd13my-hardware-acceleration/oasis94/scans.json)에서 확인한 APP·지도 쓰기는 각 0섹터다. 순정 119개, 사용자 설정 18개 중 GPS 로그만 변경됐다. R15 두 번째 준비 시험도 3,600초에 한도 도달, 마지막 표본은 182,471,203틱이다. 적용 및 부팅 단계에 진입하지 않았다. [선별 회귀](research/gd13my-hardware-acceleration/oasis94/regression.json) 145건 통과, 시험 링크의 wchar_t 크기 경고는 남았다. **재개 경계** — `check_oasis94_scans`는 준비 도중 종료된 가상 기록의 무결성 검사 전용이다. 해당 기록에서 업데이트를 재개할 수 없다. R16.1 정상 메뉴 시험은 준비 영수증이 생성된 경우에만 이어간다.
 
 **OASIS 94 · 현장용 점검표** — 구판의 6개 부재 문구를 R16의 7개로 고쳤다. [독립 실행](research/gd13my-hardware-acceleration/oasis94/offline.json)은 PC 보관본 07을 개발 모듈 없이 실행했다. 모의 로그의 APP 119→126→126→119 확인, R15 혼입·사본 차이·관리자 누락·7개 중 하나만 남은 복원 모두 정상 판정 거절. **검산** — `check_oasis94_offline`은 승인 도구가 아니다. 종료 코드 2가 정상적인 설치 보류 결과다. 실제 복원 완료는 관리자·쓰기 종료·부팅과 데이터·후방 별도 확인이 필요하다.

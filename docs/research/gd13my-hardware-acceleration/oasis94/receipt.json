@@ -1,0 +1,17 @@
+{
+  "folder": "OASIS94_FIELD_PC-HOLD",
+  "version": "A011-R16.1",
+  "enhanced": "01_개선형_R16",
+  "base": "A011-R14",
+  "index_sha256": "732370701c3e33e625e6dd3f212d9944145d7a3c61f74b3f4a0d6a9eab31ddeb",
+  "files_excluding_index": 220,
+  "logical_bytes_excluding_index": 7915336410,
+  "verified_reread": true,
+  "wrong_index_rejected": true,
+  "software_decode": true,
+  "physical": false,
+  "release": false,
+  "installation": "HOLD",
+  "build": "20ad08592136e8816077f2792dfa9ef8eb147e0c",
+  "stage": "a297dcc65337199eb798cc111b240b6c2339d732"
+}
