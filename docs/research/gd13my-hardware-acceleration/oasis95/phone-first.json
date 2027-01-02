@@ -1,0 +1,236 @@
+{
+  "version": "A011-R17",
+  "package": "ba4d7d8f63d5cd555234ea90dc794e184f9422adf6a0f4c6d7175e2311589b67",
+  "receiver": "aa1bff85eec6058566d00b5bf32afe4a1b04e8bb3e30e1aaf24a40ebdd2941ad",
+  "menu_install": true,
+  "phone": "Samsung",
+  "device_enrollment_from_package": false,
+  "desktop_registration": true,
+  "desktop_avc": false,
+  "virtual_ce": true,
+  "release": false,
+  "physical_install": false,
+  "notes": [
+    "Monotonic seconds from USB attach. UART events can share a drain time.",
+    "LCD changes are not decoded frames or input latency. Includes idle periods.",
+    "Concurrent samples require Android media, a single BT service stream and a live Windows endpoint above the threshold. Not acoustic measurements.",
+    "Wave delta order: DMA media bytes, guidance bytes, audible, host, discarded, errors.",
+    "First pass: FM, DMB (no broadcast), reverse and three returns. Four short playback starts.",
+    "Second: A2DP first, three short starts, no output. CE listener stopped after GOODBYE. A new attach invalidated the manual USB return. No renewed negotiation on those attempts.",
+    "The two boots also differed in core allocation and input timing. No causal speed comparison."
+  ],
+  "first": {
+    "events": [
+      [
+        "attach",
+        0.0
+      ],
+      [
+        "tls",
+        31.668
+      ],
+      [
+        "request",
+        31.668
+      ],
+      [
+        "bt",
+        31.668
+      ],
+      [
+        "external",
+        31.668
+      ],
+      [
+        "auth",
+        31.668
+      ],
+      [
+        "resume",
+        32.69
+      ],
+      [
+        "frame",
+        36.748
+      ],
+      [
+        "yield",
+        718.658
+      ],
+      [
+        "resume",
+        755.31
+      ],
+      [
+        "yield",
+        792.094
+      ],
+      [
+        "resume",
+        818.558
+      ],
+      [
+        "yield",
+        851.079
+      ],
+      [
+        "resume",
+        889.944
+      ],
+      [
+        "goodbye",
+        1042.09
+      ]
+    ],
+    "measures": {
+      "download": {
+        "samples": 115,
+        "media": 14,
+        "guide": 0,
+        "concurrent": 11,
+        "concurrent_runs": [
+          4,
+          4,
+          3
+        ],
+        "max_endpoint_peak": 0.57959,
+        "display": {
+          "seconds": 120.866,
+          "ce_speed": 0.1443,
+          "projected_lcd": 35,
+          "lcd_per_sec": 0.2896,
+          "max_internal_gap": 20.192,
+          "wave_delta": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "second": {
+        "samples": 111,
+        "media": 5,
+        "guide": 0,
+        "concurrent": 4,
+        "concurrent_runs": [
+          4
+        ],
+        "max_endpoint_peak": 0.62572,
+        "display": {
+          "seconds": 115.654,
+          "ce_speed": 0.1641,
+          "projected_lcd": 35,
+          "lcd_per_sec": 0.3026,
+          "max_internal_gap": 19.904,
+          "wave_delta": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "second": {
+    "events": [
+      [
+        "attach",
+        0.0
+      ],
+      [
+        "tls",
+        30.935
+      ],
+      [
+        "request",
+        30.935
+      ],
+      [
+        "bt",
+        30.935
+      ],
+      [
+        "external",
+        30.935
+      ],
+      [
+        "auth",
+        30.935
+      ],
+      [
+        "resume",
+        30.937
+      ],
+      [
+        "frame",
+        35.042
+      ],
+      [
+        "goodbye",
+        670.945
+      ],
+      [
+        "attach",
+        690.876
+      ],
+      [
+        "attach",
+        722.405
+      ]
+    ],
+    "measures": {
+      "prefirst": {
+        "samples": 235,
+        "media": 15,
+        "guide": 0,
+        "concurrent": 0,
+        "concurrent_runs": [],
+        "max_endpoint_peak": 0,
+        "display": {
+          "seconds": 245.133,
+          "ce_speed": 0.1637,
+          "projected_lcd": 96,
+          "lcd_per_sec": 0.3916,
+          "max_internal_gap": 9.478,
+          "wave_delta": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "safevoice": {
+        "samples": 100,
+        "media": 0,
+        "guide": 0,
+        "concurrent": 0,
+        "concurrent_runs": [],
+        "max_endpoint_peak": 0,
+        "display": {
+          "seconds": 104.648,
+          "ce_speed": 0.1583,
+          "projected_lcd": 38,
+          "lcd_per_sec": 0.3631,
+          "max_internal_gap": 9.898,
+          "wave_delta": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}
