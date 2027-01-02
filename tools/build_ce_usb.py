@@ -319,7 +319,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, pair_multiblock=False, media_burst=False, bounded_exit=False, return_probe=False,
           device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False, music_head=False, drain_trial=False, pcm_span_trial=False, dev47=False, dev48=False, dev49=False, audio50=None, device_route_status=False,
           _pc_a010_sw=False, _pc_split190=False, _pc_idle191=False, _pc_packet196=False,
-          _pc_reserve205=False, _pc_cadence206=False, _pc_map_handoff=False):
+          _pc_reserve205=False, _pc_cadence206=False, _pc_map_handoff=False, _protected_key=False):
+    if _protected_key and not (_pc_map_handoff and device_build and device_identity is not None):
+        raise ValueError('protected storage requires the enrolled A011 profile')
     if _pc_map_handoff and not (_pc_reserve205 and not _pc_cadence206 and bounded_exit and
                                 contact_release and device_identity is not None and video_decoder == 'h264bsd'):
         raise ValueError('A011 map handoff requires the bound SW receiver and guarded display')
@@ -515,6 +517,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 api = (*api, 'WriteFile', 'FlushFileBuffers') if runtime_acceleration else (*api, 'FlushFileBuffers')
             if tls:
                 api = (*api, *TLS_API)
+                if _protected_key:
+                    api = (*api, 'CryptUnprotectData')
             video = tls and h264_source is not None
             if video:
                 api = (*api, *VIDEO_API)
@@ -548,6 +552,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
             asm.write_text(import_assembly(exports, api), encoding='ascii')
             elf = work / (target + '.elf')
             units = [asm]
+            if tls and _protected_key:
+                units.append('-DOASIS_CE_PROTECTED_KEY')
             if dev47 and target == DRIVER:
                 units.extend(('-DOASIS_DEV47', '-DI30_VIDEO_RGB565'))
                 if dev48:
@@ -933,6 +939,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 if target == DRIVER:
                     report[target]['export'] = report[target]['exports']['USBDeviceAttach']
             report[target]['sha256'] = sha256(image).hexdigest()
+            if tls and _protected_key:
+                report[target]['private_key_storage'] = 'ce-dpapi-der-v1'
             artifacts[target] = image
     output.mkdir(parents=True, exist_ok=False)
     for target, data in artifacts.items():

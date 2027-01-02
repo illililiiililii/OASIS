@@ -31,7 +31,7 @@ class EmptyUnit(Listener):
         return super().CreateFileW(name, *args)
 
 
-def negative(raw, members, expected):
+def negative(raw, members, expected, *, owned=False):
     fields = (b'Hyundai', b'Android Auto', b'i30 GD13MY USB test', b'1.0')
     if checksum(raw) != expected or raw.count(b''.join(x.ljust(36,b'\0') for x in fields)) != 1:
         raise ValueError('unrecognized receiver')
@@ -42,7 +42,9 @@ def negative(raw, members, expected):
         path.with_name('abi.json').write_text(json.dumps({path.name:dict(
             aoa_manufacturer='Hyundai', aoa_model='Android Auto', aoa_version='1.0')}))
         assert digest(path) == expected
-        guest = EmptyUnit(path, members, expected == PIN)
+        if owned and raw.count(OWNER) != 1:
+            raise ValueError('expected the complete accessory owner guard')
+        guest = EmptyUnit(path, members, expected == PIN or owned)
         attempts = []
         for case in ('version', 'version-disconnect', 'version'):
             guest.requests.clear()

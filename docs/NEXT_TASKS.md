@@ -1,5 +1,7 @@
 # 다음 작업
 
+OASIS 96 · [R17P](research/gd13my-hardware-acceleration/oasis96/protected.md) 사용자 로컬 호환성 확인, CE 보호 지속성 및 단말 간 격리 검증, 승인된 등록·해제 수단 확보가 필요하다. R17P의 등록 전후 설치·복원 실증과 삼성폰 검증이 남았다. 기존 R17 USB에는 추가 기록 금지.
+
 R17 설치 매체는 쓰지 않았다. Gate 0 원본을 PC에 별도 백업하고 USB 자료를 재대조했다. 실차 단독 AA 등록과 음악 유지, 단말별 독립 복구 확인 전 설치 보류. 기존 PC 보관본을 사용한다. 재검산 명령은 python -m check_oasis95_repeat restore-cold 이다. 예약과 개발을 자동 재개하지 않는다.
 
 두 번째 순정 복원은 R17 재설치 콜드부팅 이력에서 이어간다. 두 번째 복원 표식 소실 후 예상 쓰기 23회. 정상 종료 뒤 python -m check_oasis95_repeat restore-cold 로 전체 13개 저널, 119개 파일, RBMedia와 관리자 교체 구간을 검산한다. 인증 환경 보존, 실차 적용과 USB 작성은 보류한다.

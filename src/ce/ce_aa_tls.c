@@ -424,10 +424,51 @@ static CE_HANDLE open_credential(const CE_WCHAR *der, const CE_WCHAR *pem)
     return file;
 }
 
+#ifdef OASIS_CE_PROTECTED_KEY
+#if !defined(OASIS_ENROLLED) || !defined(I30_DEVICE_BUILD) || !defined(OASIS_CARSERVICE)
+#error Protected storage requires the enrolled CarService device receiver
+#endif
+static int der_read(Der *source, uint8_t tag, Der *field);
+typedef struct { uint32_t length; uint8_t *data; } ProtectedBlob;
+int CryptUnprotectData(ProtectedBlob *, CE_WCHAR **, ProtectedBlob *, void *, void *,
+                       uint32_t, ProtectedBlob *);
+
+/* The issuer provisions a DER OCTET STRING containing a CE DPAPI blob on
+ * this unit. The public binding separates identities, it is not a secret.
+ * Never retry with the input bytes as a key, including on provider failure. */
+static unsigned unseal_key(Session *s, unsigned length)
+{
+    Der envelope = {s->encoded, length}, body;
+    if (!der_read(&envelope, 4, &body) || envelope.length || !body.length)
+        return 0;
+    ProtectedBlob input = {body.length, (uint8_t *)body.bytes};
+    ProtectedBlob context = {32, (uint8_t *)oasis_client};
+    ProtectedBlob output = {0, 0};
+    if (!CryptUnprotectData(&input, 0, &context, 0, 0, 1U, &output))
+        return 0;
+    if (!output.data) return 0;
+    unsigned used = 0;
+    if (output.length && output.length <= sizeof(s->key_der) && output.data[0] == 0x30) {
+        memcpy(s->encoded, output.data, output.length);
+        used = output.length;
+    }
+    for (unsigned i = 0; i < output.length; ++i)
+        ((volatile uint8_t *)output.data)[i] = 0;
+    if (LocalFree(output.data)) return 0;
+    return used;
+}
+#endif
+
 static int decode_credentials(Session *s, CE_HANDLE file, uint8_t *bytes, size_t capacity,
                               br_x509_certificate *objects, unsigned limit, int private_key)
 {
     unsigned length = read_bounded(file, s->encoded, sizeof(s->encoded) - 1U);
+#ifdef OASIS_CE_PROTECTED_KEY
+    if (private_key && length) {
+        length = unseal_key(s, length);
+        if (!length) return FILE_FORMAT;
+    }
+#endif
     if (!length)
         return FILE_UNREADABLE;
     if (s->encoded[0] == 0x30) {
@@ -483,7 +524,15 @@ static int read_credentials(Session *s, const CE_WCHAR *der, const CE_WCHAR *pem
     CE_HANDLE file = open_credential(der, pem);
     if (file == (CE_HANDLE)-1)
         return missing_file(GetLastError()) ? FILE_MISSING : FILE_UNREADABLE;
+#ifdef OASIS_CE_PROTECTED_KEY
+    int result = decode_credentials(s, file, bytes, capacity, objects, limit, private_key);
+    if (private_key)
+        for (unsigned i = 0; i < sizeof(s->encoded); ++i)
+            ((volatile uint8_t *)s->encoded)[i] = 0;
+    return result;
+#else
     return decode_credentials(s, file, bytes, capacity, objects, limit, private_key);
+#endif
 }
 
 static int der_read(Der *source, uint8_t tag, Der *field)

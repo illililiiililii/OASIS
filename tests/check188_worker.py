@@ -96,7 +96,9 @@ def a011_receiver(*,handoff=False,r7=False,r8=False,r9=False,swipe=False,retry=F
     return result.pop('session'),result
 
 
-def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=False,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False,full_mix=False,version_event=False,switch_event=False,drain_event=False,owned=False):
+def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=False,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False,full_mix=False,version_event=False,switch_event=False,drain_event=False,owned=False,protected_key=False):
+    if protected_key and not owned:
+        raise ValueError('protected storage requires the complete owner guard')
     if owned and not drain_event:raise ValueError('owner requires drain')
     if drain_event and not switch_event:raise ValueError('drain requires START guard')
     if switch_event and not version_event:raise ValueError("switch event requires R13")
@@ -144,7 +146,7 @@ def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=
                           device_identity=profile,directdraw_output=True,neon_bgra_opt_in=True,
                           a009=True,dev49=True,audio50='focus57',_pc_a010_sw=True,_pc_split190=split,
                           _pc_idle191=idle,_pc_packet196=packet,_pc_reserve205=reserve,_pc_cadence206=cadence,
-                          _pc_map_handoff=handoff)
+                          _pc_map_handoff=handoff,_protected_key=protected_key)
             nav=meta['i30nav.dll']
             assert bool(nav.get('pc_map_handoff'))==handoff
             if handoff:
@@ -153,6 +155,9 @@ def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=
             dll=out/'i30usb.dll'
             assert ('pc_split190' in meta[dll.name])==split
             row=meta[dll.name]
+            if protected_key:
+                assert row['private_key_storage']=='ce-dpapi-der-v1'
+                assert [r['name'] for r in row['imports']].count('CryptUnprotectData')==1
             assert ('pc_idle191' in row)==idle
             assert ('pc_packet196' in row)==packet
             assert row.get('pc_guide_slots205')==(16 if reserve else None)
