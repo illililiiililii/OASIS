@@ -1,0 +1,186 @@
+{
+  "version": "A011-R17",
+  "phone": "Samsung",
+  "virtual_ce": true,
+  "physical_head_unit": false,
+  "release": false,
+  "observations": {
+    "download": {
+      "route": "bt",
+      "windows": [
+        {
+          "samples": 5,
+          "span_s": 5.324,
+          "output_samples": 4,
+          "output_with_lcd_samples": 2,
+          "lcd_changes": 2,
+          "longest_without_observed_change_s": 3.784
+        },
+        {
+          "samples": 4,
+          "span_s": 4.322,
+          "output_samples": 4,
+          "output_with_lcd_samples": 1,
+          "lcd_changes": 2,
+          "longest_without_observed_change_s": 3.748
+        },
+        {
+          "samples": 5,
+          "span_s": 5.284,
+          "output_samples": 3,
+          "output_with_lcd_samples": 0,
+          "lcd_changes": 0,
+          "longest_without_observed_change_s": 5.284
+        }
+      ],
+      "inactive_ce_output_samples": null
+    },
+    "second": {
+      "route": "bt",
+      "windows": [
+        {
+          "samples": 5,
+          "span_s": 5.214,
+          "output_samples": 4,
+          "output_with_lcd_samples": 1,
+          "lcd_changes": 1,
+          "longest_without_observed_change_s": 3.345
+        }
+      ],
+      "inactive_ce_output_samples": null
+    },
+    "prefirst": {
+      "route": "bt",
+      "windows": [
+        {
+          "samples": 5,
+          "span_s": 5.214,
+          "output_samples": 0,
+          "output_with_lcd_samples": 0,
+          "lcd_changes": 2,
+          "longest_without_observed_change_s": 3.595
+        },
+        {
+          "samples": 5,
+          "span_s": 5.203,
+          "output_samples": 0,
+          "output_with_lcd_samples": 0,
+          "lcd_changes": 1,
+          "longest_without_observed_change_s": 2.634
+        },
+        {
+          "samples": 5,
+          "span_s": 5.185,
+          "output_samples": 0,
+          "output_with_lcd_samples": 0,
+          "lcd_changes": 2,
+          "longest_without_observed_change_s": 2.882
+        }
+      ],
+      "inactive_ce_output_samples": null
+    },
+    "focus95": {
+      "route": "bt",
+      "windows": [
+        {
+          "samples": 4,
+          "span_s": 4.203,
+          "output_samples": 0,
+          "output_with_lcd_samples": 0,
+          "lcd_changes": 1,
+          "longest_without_observed_change_s": 3.538
+        },
+        {
+          "samples": 5,
+          "span_s": 5.484,
+          "output_samples": 0,
+          "output_with_lcd_samples": 0,
+          "lcd_changes": 1,
+          "longest_without_observed_change_s": 5.44
+        }
+      ],
+      "inactive_ce_output_samples": null
+    },
+    "usb95": {
+      "route": "usb",
+      "windows": [
+        {
+          "samples": 5,
+          "span_s": 5.236,
+          "output_samples": 0,
+          "output_with_lcd_samples": 0,
+          "lcd_changes": 4,
+          "longest_without_observed_change_s": 2.465
+        },
+        {
+          "samples": 6,
+          "span_s": 6.379,
+          "output_samples": 0,
+          "output_with_lcd_samples": 0,
+          "lcd_changes": 1,
+          "longest_without_observed_change_s": 4.275
+        },
+        {
+          "samples": 40,
+          "span_s": 42.106,
+          "output_samples": 0,
+          "output_with_lcd_samples": 0,
+          "lcd_changes": 12,
+          "longest_without_observed_change_s": 6.684
+        }
+      ],
+      "inactive_ce_output_samples": 1
+    },
+    "usbtmap": {
+      "route": "usb",
+      "windows": [
+        {
+          "samples": 7,
+          "span_s": 7.317,
+          "output_samples": 0,
+          "output_with_lcd_samples": 0,
+          "lcd_changes": 1,
+          "longest_without_observed_change_s": 3.913
+        }
+      ],
+      "inactive_ce_output_samples": 0
+    },
+    "dispatch95": {
+      "route": "bt",
+      "windows": [
+        {
+          "samples": 4,
+          "span_s": 4.154,
+          "output_samples": 0,
+          "output_with_lcd_samples": 0,
+          "lcd_changes": 1,
+          "longest_without_observed_change_s": 2.473
+        },
+        {
+          "samples": 5,
+          "span_s": 5.189,
+          "output_samples": 0,
+          "output_with_lcd_samples": 0,
+          "lcd_changes": 2,
+          "longest_without_observed_change_s": 3.112
+        },
+        {
+          "samples": 5,
+          "span_s": 5.177,
+          "output_samples": 0,
+          "output_with_lcd_samples": 0,
+          "lcd_changes": 1,
+          "longest_without_observed_change_s": 4.238
+        }
+      ],
+      "inactive_ce_output_samples": null
+    }
+  },
+  "notes": [
+    "Approximate one-second meter windows on a shared host clock. Span from first positive player sample start to last positive sample end. Inter-sample gaps are not observations.",
+    "Distinct activity windows are not independent attempts. In particular the two USB surveys have an unsampled interval.",
+    "Output is Windows endpoint correlation with a BT service or CE process during a phone media sample. Not speaker output. Output and LCD in the same sample need not be simultaneous.",
+    "A static AA scene can have no LCD changes. These numbers are not proof of decoder freeze, lost frames or exact acoustic latency.",
+    "After the last USB track change, DMA media count stayed at 74880 up to observed release. One CE signal sample coincided with an inactive Android player earlier in the same session."
+  ]
+}
