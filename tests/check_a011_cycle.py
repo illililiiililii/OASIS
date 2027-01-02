@@ -56,7 +56,7 @@ def validate(run,action,js,stock,target,prior):
             if version=='A011-R15':
                 from oasis_a011_release import require_side93
                 from check_oasis93_stage import RUN
-                assert run==RUN
+                assert run in (RUN, HOME/'A011-R15-enhanced-cycle2')
                 proof=got['release']=audit_applied(js,target,trace,side93=True)
                 require_side93(proof['events'])
                 assert proof['trace']==trace and proof['until']==max(

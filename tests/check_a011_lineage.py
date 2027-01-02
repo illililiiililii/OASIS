@@ -28,7 +28,11 @@ def read_receipt(directory,step,profile,version):
     with lab.read_share(path):
         row=json.loads(path.read_bytes())
         digest=lab.file_hash(path)
-    info=record(profile,version)
+    if (version,profile)==('A011-R15','enhanced'):
+        from check_oasis93_stage import receipt
+        info=receipt()
+    else:
+        info=record(profile,version)
     assert row['version']==version and row['profile']==profile and row['physical'] is False
     assert row['pins']==info['pins'] and row['rollback_pins']==info['rollback_pins']
     assert row['seed']['pin']==SEED[1]
@@ -37,11 +41,16 @@ def read_receipt(directory,step,profile,version):
 
 
 def prefix(dest,profile,version):
-    if (not __debug__ or profile not in PROFILES or version not in lab.A011_REPEAT or
+    side=(version,profile)==('A011-R15','enhanced')
+    if (not __debug__ or profile not in PROFILES or (not side and version not in lab.A011_REPEAT) or
             dest!=HOME/f'{version}-{profile}-cycle2' or dest.resolve(strict=True)!=dest):
         raise ValueError('only recognized A011 PC repeat paths')
     original=HOME/f'{version}-{profile}-cycle1'
     row,digest=read_receipt(original,ORDER[-1],profile,version)
+    if side:
+        from check_oasis93_completion import COLD
+        if digest!=COLD or row['restore-cold']['raw']!=row['restore-applied']['raw']:
+            raise ValueError('wrong first R15 return')
     js=[SEED]+[(original/k/'writes.bin',row[k]['pin']) for k in ORDER]
     return js,evidence(row,digest,js)
 

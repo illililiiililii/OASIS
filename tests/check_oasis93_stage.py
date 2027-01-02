@@ -29,7 +29,7 @@ def receipt():
 
 
 def create(root):
-    if (not __debug__ or root not in (UP,BACK,RUN) or HOME.resolve(strict=True)!=HOME
+    if (not __debug__ or root not in (UP,BACK,RUN,HOME/'A011-R15-enhanced-cycle2') or HOME.resolve(strict=True)!=HOME
             or root.exists() or root.resolve()!=root or disk_usage(HOME).free<=(16<<30)+(512<<20)):
         raise ValueError('empty fixed private PC destination and free space required')
     root.mkdir()

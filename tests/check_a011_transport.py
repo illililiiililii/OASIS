@@ -20,7 +20,7 @@ def args_for(args):
         return args[args.index(name)+1]
     path=Path(value('--frame')).parent
     assert path.resolve(strict=True)==path and path.name in ('install-prepared','restore-prepared','restore-applied')
-    if path.parent==HOME/'A011-R15-enhanced-cycle1':
+    if path.parent in (HOME/'A011-R15-enhanced-cycle1',HOME/'A011-R15-enhanced-cycle2'):
         from check_oasis93_stage import receipt
         data=receipt()
         version,profile=data['version'],data['profile']

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+**OASIS 94 / 2027-01-02, KST 12:18.** Replayed all six first R15 receipts before the second normal .061 menu run. `python -m check_oasis93_cycle install-prepared restore-cold cycle2` is active on the pinned return, never seed a second run from fresh stock. Samsung 1-2, installed R14 UI + unchanged receiver via the existing local RAM launcher, version/TLS/auth/frame, AA dashboard, apps, TMAP and map movement observed. Keep personal screenshots local. This does not establish standalone provisioning. **OASIS 94.** Check existing cycle2 journals before any restart. Preserve R15 media placement. Next check the R16 panel, SW-only fallback, actual installed screen transitions and restore. No physical write or DSP submission.
+
 - [OASIS 93 최종 PC 확인](research/gd13my-hardware-acceleration/oasis93/README.md) · 2027-01-02 KST. D:\GD13MY-Dev-Interim\OASIS93_FIELD_PC-HOLD 보관. 외부 SHA256.json 해시 a194cb5565240cf816c3e241e1845fdede8f6dc35e75da437d65cd3a75c7e4e2. 272파일 7,919,868,039 논리 바이트, 독립 실행 검산과 잘못된 색인 거부 확인. 01 R15, 02 변경 없는 R14 기본형 PC 전용, 03 R15 전용. 설치·실물 매체 HOLD. 2243~2245와 63개 화면은 가상 CE. 실폰·실기 성공 미주장. 37개 모듈 232건 및 배치 3건 통과. 별도 repeat-model은 다음 설치 꼬리 19회 조건부 예측으로 2회차 증거 아님.
 
 - OASIS 93 · check_oasis93_bundle이 실제 OASIS93_FIELD_PC-HOLD에서 01·02·03 44개씩 재열람. 04의 순정 119개와 복원 결과 및 11개 교체·추가 7개 정리 일치. 01 R15·02 미변경 R14 공통 수신기 254976바이트, .061 의존성 각 178개. 05·06 표적과 07 분석기 21개 대조 완료. 최종 색인은 별개다.

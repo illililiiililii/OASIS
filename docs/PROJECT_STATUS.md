@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+**OASIS 94 / 2027-01-02, KST 12:18.** Replayed all six first R15 receipts before the second normal .061 menu run. `python -m check_oasis93_cycle install-prepared restore-cold cycle2` is active on the pinned return, never seed a second run from fresh stock. Samsung 1-2, installed R14 UI + unchanged receiver via the existing local RAM launcher, version/TLS/auth/frame, AA dashboard, apps, TMAP and map movement observed. Keep personal screenshots local. This does not establish standalone provisioning.
+
 - OASIS 93 최종 · R15 가상 설치와 순정 복원 콜드 각 1회. 복원 후 지도 조건 후방 2.544434초. 개선형 약 104ms 부분 표시 P0 유지. 마커 잔여 기록·독립 복구·실제 수신기 실폰 검증·2회차 미완료. AA 실험 2243~2245, 편의 기능 기존 9/35. 설치·USB·물리 DSP 보류. 외부 검산값 oasis93/receipt.json.
 
 - OASIS 93 · 최종 PC 보관 폴더의 설치·복원 역할 및 순정 원본 대응 재검사 통과. 개선형 R15와 기본형 R14를 섞지 않는다. 설치·기록·DSP HOLD.

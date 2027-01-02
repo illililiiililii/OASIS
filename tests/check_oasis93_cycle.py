@@ -6,9 +6,12 @@ from check_a011_cycle import (lab, SEED, setup, selection, commands, observe, OR
                               validate, EXISTING)
 
 
-def run(start, stop):
+def run(start, stop, cycle='cycle1'):
+    if cycle not in ('cycle1','cycle2'):
+        raise ValueError('R15 supports exactly two verified passes')
+    dest=HOME/f'{VERSION}-enhanced-{cycle}'
     if (not __debug__ or start not in ORDER or stop not in ORDER or ORDER.index(start)>ORDER.index(stop)
-            or RUN.resolve()!=RUN or RUN.exists()!=(start!=ORDER[0]) or EXISTING.resolve()!=EXISTING
+            or dest.resolve()!=dest or dest.exists()!=(start!=ORDER[0]) or EXISTING.resolve()!=EXISTING
             or not EXISTING.is_dir() or lab.disk_usage(HOME).free<(16<<30)+(300<<20)):
         raise ValueError('fixed R15 local PC test and receipt boundary required')
     setup()
@@ -23,18 +26,24 @@ def run(start, stop):
     assert seed['settings']==18 and seed['marker'] is None
     report=dict(version=VERSION,profile='enhanced',physical=False,seed=seed,
                 pins=item['pins'],rollback_pins=item['rollback_pins'])
-    replay=RUN/'consent.json'
+    if cycle=='cycle2':
+        from check_a011_cycle import first_return
+        from check_oasis93_completion import COLD
+        proof=first_return(RUN,playback,js,report.copy(),stock,target,prior)
+        assert proof['receipt']==COLD
+        report['first_return']=proof
+    replay=dest/'consent.json'
     if start==ORDER[0]:
-        create(RUN)
+        create(dest)
         with replay.open('x') as out:
             json.dump(playback,out,indent=2)
     assert replay.resolve(strict=True)==replay and json.loads(replay.read_bytes())==playback
-    replay_steps(RUN,ORDER[:ORDER.index(start)],js,report,stock,target,prior)
-    lab.RUN=RUN
+    replay_steps(dest,ORDER[:ORDER.index(start)],js,report,stock,target,prior)
+    lab.RUN=dest
     for action in ORDER[ORDER.index(start):ORDER.index(stop)+1]:
         assert lab.disk_usage(HOME).free>(16<<30)+(250<<20)
-        receipt=RUN/(action+'.json')
-        assert not receipt.exists() and not (RUN/action).exists()
+        receipt=dest/(action+'.json')
+        assert not receipt.exists() and not (dest/action).exists()
         side,step=action.split('-')
         restore=side=='restore'
         old=lab.RESTORE_UI
@@ -44,7 +53,7 @@ def run(start, stop):
             lab.phase(action,js,None if step=='cold' else step,BACK if restore else UP,restore=restore)
         finally:
             lab.RESTORE_UI=old
-        row=report[action]=validate(RUN,action,js,stock,target,prior)
+        row=report[action]=validate(dest,action,js,stock,target,prior)
         if step!='prepared':
             assert row['media']['runs']==[[14812,152767]]
         with receipt.open('x',encoding='utf8') as out:

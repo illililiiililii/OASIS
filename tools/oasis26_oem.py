@@ -121,7 +121,7 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
              WORK/'astra88/enhanced89firstW':(1988,128,1048576),
              WORK/'astra88/enhanced89slimW':(1760,127,245760)}.get(RUN)
     runs=a011_runs()
-    side93=RUN==WORK/'astra88/A011-R15-enhanced-cycle1'
+    side93=RUN in (WORK/'astra88/A011-R15-enhanced-cycle1',WORK/'astra88/A011-R15-enhanced-cycle2')
     if side93:
         runs[RUN]=('A011-R15','enhanced')
     a011=RUN in runs
