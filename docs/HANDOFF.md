@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+**R16.1 · 저장 수정** — 초기형은 콜드 부팅 때 등록값을 잃었다. 프로필 66은 DiskA3 전용 표식을 새로 만들고 검증한 뒤 이름을 바꾼다. 전원 재시작에서 DSP 선호와 250ms 갱신 복원, 자동·1초 원복 및 5개 탭 왕복을 확인했다. `check_oasis94_screens` 첫 17장·재시작 15장과 초기형 재부팅 실패 대조. `ce_projection94.c`는 격리 PC용만 허용하며 실폰용 수신기 핀은 그대로다. **R16.1** — 47ce7fdb… 내비게이션으로 01을 재구성하고 설치 기록과 RAM 대조를 구분한다. `Ram94Persist26`은 R15 메뉴 설치 위 RAM 전용이며 정상 메뉴 실적으로 계산하지 않는다.
+
 **OASIS 94 · 13:10 KST** — R16 초기형 보관 폴더에서 01·02·03 각 44개와 119→126→119, 178개 의존성, 진단 3개·측정 7개·분석기 21개를 대조했다. R15 2차 설치 스캔이 3,000초 제한에 걸려 이전 기록을 보존했다. 준비 단계만 PC의 허용 상한 3,600초로 조정했다. 게스트 시계·음향·후방·설치 기준은 그대로다. **다음 확인** — `check_oasis94_retention R15 install`은 2회차 콜드 기록 생성 이후에만 실행한다. R16 초기형은 CE 재부팅에서 실험 선호가 유지되지 않았다. 재부팅을 확인하기 전까지 배포 금지.
 
 **R16 integration · 2027-01-02 12:45 KST.** The PC candidate from 710bf179 keeps the R15 AV path, stock RBMedia, seven ownership checks, ARM receiver and rollback payload. APP archive `ceb9e941…` with navigation `eb84c33d…`. Both 44-file trees passed independent staging checks. Actual menu runs are in progress. R16 analysis uses `oasis92_visit.py <local copy> --r16 --brief`, retains STOP on either copy and rejects mixed R15 navigation. The estimated free delta differs by two clusters from R15. **R16 recovery.** Check both active PC journals before resuming. R15 cycle2 continues through the prior six journals. R16 cycle1 uses `check_oasis93_cycle install-prepared restore-cold r16` only on an empty destination. Verify full return and actual LCD boundaries before any promotion. No hardware actions.

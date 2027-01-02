@@ -32,7 +32,9 @@ RESTORE=VISIT[:6]+(('reboot',TAB),('default-video',DECODER),('default-rate',UPDA
                    ('backup-tab',(548,100)),('default-check',TAB),('other-exit',BACK))
 
 
-def capture(folder,steps,installed):
+PERSIST='47ce7fdb31bf6702c3d96a9f7901e7690fca57196c2289ca17c5a6e21237e806'
+
+def capture(folder,steps,installed,persistent):
     class Observer(viewer.WindowedRun):
         consent94=False
         last94=None
@@ -108,6 +110,11 @@ def capture(folder,steps,installed):
             def intact(image,parts,sectors,app,*,profile):
                 assert app==chain[1] and app[NAV].hex()==PANEL
             stack.enter_context(patch.object(renderer,'install',intact))
+        elif persistent:
+            src=ROOT/'panel-47ce7fdb.pc'
+            assert src.resolve(strict=True)==src and sha256(src.read_bytes()).hexdigest()==PERSIST
+            stack.enter_context(patch.dict(renderer.PROFILES,{66:(src,PERSIST,4)}))
+            stack.enter_context(patch('oasis90_drive.settings_profile',return_value=66))
         else:
             pair=read(UP/'USB/GD13MY',PINS[0])
             blob,=[v for k,v in app_files(*pair) if k.casefold()==NAV]
@@ -123,7 +130,7 @@ def capture(folder,steps,installed):
 
 
 def run(mode,attempt,visit):
-    if (not __debug__ or mode not in ('panel','installed') or visit not in ('first','restart') or
+    if (not __debug__ or mode not in ('panel','installed','persistent') or visit not in ('first','restart') or
         not attempt.isascii() or not attempt.isdecimal() or ROOT.resolve(strict=True)!=ROOT):
         raise ValueError('fresh local CE observation required')
     base=ROOT/(mode+attempt)
@@ -132,7 +139,7 @@ def run(mode,attempt,visit):
     folder=base/visit
     assert folder.resolve()==folder
     folder.mkdir()
-    rows=capture(folder,STEPS if visit=='first' else RESTORE,mode=='installed')
+    rows=capture(folder,STEPS if visit=='first' else RESTORE,mode=='installed',mode=='persistent')
     print('Captured',len(rows),'frames; require independent review',flush=True)
 
 if __name__=='__main__':run(*sys.argv[1:])

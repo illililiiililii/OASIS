@@ -1,0 +1,238 @@
+{
+  "navigation": "47ce7fdb31bf6702c3d96a9f7901e7690fca57196c2289ca17c5a6e21237e806",
+  "release": false,
+  "physical": false,
+  "installed": false,
+  "older_control_lost_preference": true,
+  "preference_restored": true,
+  "reset_by_user": true,
+  "dsp_active": false,
+  "first": {
+    "home": {
+      "page": "home",
+      "body": "b0ec3a3040101a73bd578fe3493349b68393f28e1b7dd664bab36745e1b65c3e",
+      "touch": 0,
+      "frame": "bb6942b52a96332a78e6b7eef9831512feb08916ed8b5e160cbd5bdeffd7fe29",
+      "png": "cd7839ca71dcc635857e1234759de70fcaae6e3528bfb4babbaf20220d2da68d"
+    },
+    "menu": {
+      "page": "menu",
+      "body": "42a6a8367a2ffe5c237856b171857575da59e9ac0f068420ed75e2205a644257",
+      "touch": 0,
+      "frame": "95ecbe6815397b47fdfd5996d6cdf0bf01a84717a221b8d6b59cff2c53bdb770",
+      "png": "5c5b8d53466ce4632d23c9f8fe2bbc4900a2eb611f9c3d6d0194a118f6620185"
+    },
+    "setting": {
+      "page": "setting",
+      "body": "6ced9afcf80edc76c4fec27d876a014742761c8fb565943975614183e9d46f60",
+      "touch": 7,
+      "frame": "9ca0ec65ec123f19249c48a57c82712da0290356952d20ada91c54aebc89acaa",
+      "png": "99c0b38879f17c1036997b59be56edc63ae74a334f22b85f6f83b32c7e5b5f13"
+    },
+    "other": {
+      "page": "other",
+      "body": "187062873ec8f07d61630514c6b856a397c07463350957e1aa243d4036d5dfe7",
+      "touch": 7,
+      "frame": "bd01d3033a00c08465c5b181f80d8f11a4043e334446fcaf7372f4008cfaeef3",
+      "png": "6141e6fadd43a3f91bc72696d9d67912fc26e6a0315a7b871833c8af7230bee5"
+    },
+    "other4": {
+      "page": "other4",
+      "body": "40ddc0dcfb9d3a63c75d1beea1e646c900c876d06e6799f9632fae71852ef7e9",
+      "touch": 7,
+      "frame": "bccd527e8a195a6eb7106a263d02c317cdded349148c2b98404a4313925fcce0",
+      "png": "705008984998cff70be1711bcd201fa493e7869a6c3d11312128d1e8c0f9aba7"
+    },
+    "start": {
+      "page": "start",
+      "body": "c5908785fedc6e40c41b9a1a384f6861202c32ebdee956441bf38eeee1f6eb53",
+      "touch": 7,
+      "frame": "a7db632b855d2d873d0ce7c804cc1b5883625d25f36432777d3bc4b985aa2a8b",
+      "png": "4b2866abe1ca3d0c5107387c4635f7607d826912ec722228da536e9c2f25a933"
+    },
+    "automatic": {
+      "page": "automatic",
+      "body": "10cf06c966bc7720a2495216e65262a3415abacd8e6d9fc6808ec67f71ce9622",
+      "touch": 7,
+      "frame": "fc0321da11b5bd2a7ec3de4ad2247ee220e9bbb54e68dff0f902a3553eefc434",
+      "png": "f15576bbef3677d9c4e225bf6c15d1c9feb0a2ce5bc7c138ae52339e6bd6e266"
+    },
+    "software": {
+      "page": "software",
+      "body": "b44023ad3556b5821fe1994bba136e1e504a721ba1711c7d5efad71fd53599bf",
+      "touch": 7,
+      "frame": "e52fbd9c92e74aa5d1c0ecdb7cb151b0c887002de61d4e043ad3bb09d3ae32a1",
+      "png": "a6854bb45c854c29101339683f6561607fa57620323c09b4dbcb2cd3a464cd31"
+    },
+    "dsp": {
+      "page": "dsp",
+      "body": "e5c7aa944fcae9cd439523ac23aa3092c74a7b21575e9a14370dba9a7ffcaec8",
+      "touch": 7,
+      "frame": "4f101738875227c532d8d94d309b04e1f9468559d6c80a8163ceaf4bd5fc1e1f",
+      "png": "e165652f57997b064ca794fa210b3b3078a5c42e535868783c802a6a66c68560"
+    },
+    "fast": {
+      "page": "fast",
+      "body": "d4c113c9c7c2839833076ccd096fba3d69d6ea63296e77734002b6deb777c2f8",
+      "touch": 7,
+      "frame": "cc591a02effc24c8b29b716f495b31f7ca706dbd7ce63a39e07fe530b792e3dd",
+      "png": "0f71bcb78bbaddc85489e9d01ab838f0f92585e369940c393510ab82f7e1c949"
+    },
+    "routes": {
+      "page": "routes",
+      "body": "d136441359b2c5140d055ea80b6b1a0d20cd9946d913603c77068b4d64750868",
+      "touch": 7,
+      "frame": "305c6993733189a0ba6349caf7961e938a1df676b4deb4740ae23ed4434f3416",
+      "png": "e5de26ae2c77cbcb27e1473a18a7600a0c696bb1a8b905573dff1ec13c24a05e"
+    },
+    "back": {
+      "page": "back",
+      "body": "d4c113c9c7c2839833076ccd096fba3d69d6ea63296e77734002b6deb777c2f8",
+      "touch": 7,
+      "frame": "cc591a02effc24c8b29b716f495b31f7ca706dbd7ce63a39e07fe530b792e3dd",
+      "png": "0f71bcb78bbaddc85489e9d01ab838f0f92585e369940c393510ab82f7e1c949"
+    },
+    "chime": {
+      "page": "chime",
+      "body": "b3b667cb9747d6f56a8ca7be0984f8a7ec2c643a0b91298b737d8642553aee5b",
+      "touch": 7,
+      "frame": "a687c05a2e32d7d3b370501015a52e8be6099260a7beaba25d850c20d10ff27d",
+      "png": "62a15e5f390c540f84faedaa122bc09d20f68b1f7d5f8c0cd8ac6012f045493d"
+    },
+    "return": {
+      "page": "return",
+      "body": "d4c113c9c7c2839833076ccd096fba3d69d6ea63296e77734002b6deb777c2f8",
+      "touch": 7,
+      "frame": "cc591a02effc24c8b29b716f495b31f7ca706dbd7ce63a39e07fe530b792e3dd",
+      "png": "0f71bcb78bbaddc85489e9d01ab838f0f92585e369940c393510ab82f7e1c949"
+    },
+    "other-exit": {
+      "page": "other-exit",
+      "body": "40ddc0dcfb9d3a63c75d1beea1e646c900c876d06e6799f9632fae71852ef7e9",
+      "touch": 7,
+      "frame": "bccd527e8a195a6eb7106a263d02c317cdded349148c2b98404a4313925fcce0",
+      "png": "705008984998cff70be1711bcd201fa493e7869a6c3d11312128d1e8c0f9aba7"
+    },
+    "open-again": {
+      "page": "open-again",
+      "body": "c5908785fedc6e40c41b9a1a384f6861202c32ebdee956441bf38eeee1f6eb53",
+      "touch": 7,
+      "frame": "a7db632b855d2d873d0ce7c804cc1b5883625d25f36432777d3bc4b985aa2a8b",
+      "png": "4b2866abe1ca3d0c5107387c4635f7607d826912ec722228da536e9c2f25a933"
+    },
+    "readback": {
+      "page": "readback",
+      "body": "d4c113c9c7c2839833076ccd096fba3d69d6ea63296e77734002b6deb777c2f8",
+      "touch": 7,
+      "frame": "cc591a02effc24c8b29b716f495b31f7ca706dbd7ce63a39e07fe530b792e3dd",
+      "png": "0f71bcb78bbaddc85489e9d01ab838f0f92585e369940c393510ab82f7e1c949"
+    }
+  },
+  "restart": {
+    "home": {
+      "page": "home",
+      "body": "b0ec3a3040101a73bd578fe3493349b68393f28e1b7dd664bab36745e1b65c3e",
+      "touch": 0,
+      "frame": "bb6942b52a96332a78e6b7eef9831512feb08916ed8b5e160cbd5bdeffd7fe29",
+      "png": "cd7839ca71dcc635857e1234759de70fcaae6e3528bfb4babbaf20220d2da68d"
+    },
+    "menu": {
+      "page": "menu",
+      "body": "42a6a8367a2ffe5c237856b171857575da59e9ac0f068420ed75e2205a644257",
+      "touch": 0,
+      "frame": "95ecbe6815397b47fdfd5996d6cdf0bf01a84717a221b8d6b59cff2c53bdb770",
+      "png": "5c5b8d53466ce4632d23c9f8fe2bbc4900a2eb611f9c3d6d0194a118f6620185"
+    },
+    "setting": {
+      "page": "setting",
+      "body": "6ced9afcf80edc76c4fec27d876a014742761c8fb565943975614183e9d46f60",
+      "touch": 7,
+      "frame": "9ca0ec65ec123f19249c48a57c82712da0290356952d20ada91c54aebc89acaa",
+      "png": "99c0b38879f17c1036997b59be56edc63ae74a334f22b85f6f83b32c7e5b5f13"
+    },
+    "other": {
+      "page": "other",
+      "body": "187062873ec8f07d61630514c6b856a397c07463350957e1aa243d4036d5dfe7",
+      "touch": 7,
+      "frame": "bd01d3033a00c08465c5b181f80d8f11a4043e334446fcaf7372f4008cfaeef3",
+      "png": "6141e6fadd43a3f91bc72696d9d67912fc26e6a0315a7b871833c8af7230bee5"
+    },
+    "other4": {
+      "page": "other4",
+      "body": "40ddc0dcfb9d3a63c75d1beea1e646c900c876d06e6799f9632fae71852ef7e9",
+      "touch": 7,
+      "frame": "bccd527e8a195a6eb7106a263d02c317cdded349148c2b98404a4313925fcce0",
+      "png": "705008984998cff70be1711bcd201fa493e7869a6c3d11312128d1e8c0f9aba7"
+    },
+    "start": {
+      "page": "start",
+      "body": "c5908785fedc6e40c41b9a1a384f6861202c32ebdee956441bf38eeee1f6eb53",
+      "touch": 7,
+      "frame": "a7db632b855d2d873d0ce7c804cc1b5883625d25f36432777d3bc4b985aa2a8b",
+      "png": "4b2866abe1ca3d0c5107387c4635f7607d826912ec722228da536e9c2f25a933"
+    },
+    "reboot": {
+      "page": "reboot",
+      "body": "d4c113c9c7c2839833076ccd096fba3d69d6ea63296e77734002b6deb777c2f8",
+      "touch": 7,
+      "frame": "cc591a02effc24c8b29b716f495b31f7ca706dbd7ce63a39e07fe530b792e3dd",
+      "png": "0f71bcb78bbaddc85489e9d01ab838f0f92585e369940c393510ab82f7e1c949"
+    },
+    "default-video": {
+      "page": "default-video",
+      "body": "410a1c46e782367652a3af941eba464e31063a731ce782c79a77e2e979e7682a",
+      "touch": 7,
+      "frame": "6f4ed87fcd323fea32baf37b25995d52f33827ddb4354c323bc1864493d1b086",
+      "png": "29ddebec8e9b471e098c08341f04e76735e13decd4078b7c189e425ac90a4408"
+    },
+    "default-rate": {
+      "page": "default-rate",
+      "body": "10cf06c966bc7720a2495216e65262a3415abacd8e6d9fc6808ec67f71ce9622",
+      "touch": 7,
+      "frame": "fc0321da11b5bd2a7ec3de4ad2247ee220e9bbb54e68dff0f902a3553eefc434",
+      "png": "f15576bbef3677d9c4e225bf6c15d1c9feb0a2ce5bc7c138ae52339e6bd6e266"
+    },
+    "startup-tab": {
+      "page": "startup-tab",
+      "body": "c5908785fedc6e40c41b9a1a384f6861202c32ebdee956441bf38eeee1f6eb53",
+      "touch": 7,
+      "frame": "a7db632b855d2d873d0ce7c804cc1b5883625d25f36432777d3bc4b985aa2a8b",
+      "png": "4b2866abe1ca3d0c5107387c4635f7607d826912ec722228da536e9c2f25a933"
+    },
+    "audio-tab": {
+      "page": "audio-tab",
+      "body": "90ddf530223225ee0d8f428c2ed23ce36eaade0b4ca2287876b8ad1c5ac64c58",
+      "touch": 7,
+      "frame": "e97a8e72cf07bd6363891fef308c41eb449a1db791e4c5500ea92ac9317c954c",
+      "png": "d9c7970d519a0c8138dcc37d67a3ddb0fa510eac85c8efef15d31fc9ea3f2720"
+    },
+    "shortcut-tab": {
+      "page": "shortcut-tab",
+      "body": "9c35be7e08ca5979fd4917ed7c56ece4daddd7426deb1f0a022a53040807a90f",
+      "touch": 7,
+      "frame": "cc1618c8896a3c0681a6a82f75ad009f606d0b45eebf7dde4e47c8a1663bcae8",
+      "png": "591328039c245a47363d7caf5a1d3a8a023bbb291201c39ab6aa72fc46c76ac2"
+    },
+    "backup-tab": {
+      "page": "backup-tab",
+      "body": "dcdd49efc7c9585c5b0fa826540b699d59052d3f4131484b2f34e4ae7c814925",
+      "touch": 7,
+      "frame": "aa95322db64f12d221f3befcc8d9197053cf74f278020f5ba90d742b5a1e96f5",
+      "png": "ef066de5dd4166be1cff328b3fb4aeb41240924e574708abc22d5079d3854e70"
+    },
+    "default-check": {
+      "page": "default-check",
+      "body": "10cf06c966bc7720a2495216e65262a3415abacd8e6d9fc6808ec67f71ce9622",
+      "touch": 7,
+      "frame": "fc0321da11b5bd2a7ec3de4ad2247ee220e9bbb54e68dff0f902a3553eefc434",
+      "png": "f15576bbef3677d9c4e225bf6c15d1c9feb0a2ce5bc7c138ae52339e6bd6e266"
+    },
+    "other-exit": {
+      "page": "other-exit",
+      "body": "40ddc0dcfb9d3a63c75d1beea1e646c900c876d06e6799f9632fae71852ef7e9",
+      "touch": 7,
+      "frame": "bccd527e8a195a6eb7106a263d02c317cdded349148c2b98404a4313925fcce0",
+      "png": "705008984998cff70be1711bcd201fa493e7869a6c3d11312128d1e8c0f9aba7"
+    }
+  }
+}
