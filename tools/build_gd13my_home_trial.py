@@ -112,6 +112,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if trace: command.append('-DOASIS_TRACE100')
         if 'panel103' in symbols: command.append('-DOASIS_PANEL103')
         if 'lab94' in symbols: command.append('-DOASIS_LAB94')
+        if 'archive94' in symbols: command.append('-DOASIS_ARCHIVE94')
         if 'persist94' in symbols: command.append('-DOASIS_PERSIST94')
         if 'footer174' in symbols: command.append('-DOASIS_FOOTER174')
         if 'witness108' in symbols: command.append('-DOASIS_WITNESS108')
@@ -299,7 +300,8 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
     sample89=map65==51
     witness108=map65==58
-    persist94=map65==66
+    archive94=map65 in (65,66)
+    persist94=map65 in (66,67)
     lab94=map65==65 or persist94
     footer174=map65==64 or lab94
     fresh113=map65==63 or footer174
@@ -416,6 +418,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         if reentry110: clock_symbols.update(reentry110=1)
         if retire112: clock_symbols.update(retire112=1)
         if fresh113: clock_symbols.update(fresh113=1)
+        if archive94: clock_symbols.update(archive94=1)
         if lab94: clock_symbols.update(lab94=1)
         if persist94: clock_symbols.update(persist94=1)
         if footer174: clock_symbols.update(footer174=1)

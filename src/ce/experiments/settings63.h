@@ -165,7 +165,11 @@ static int row63(unsigned page,int i){
     if(s->thread || i<0 || i>=5)return 0;
     switch(page){
 #ifdef OASIS_LAB94
+#ifdef OASIS_ARCHIVE94
     case LAB94:return i>=3 || (i!=1 && s->lab94>=0);
+#else
+    case LAB94:return i==3 || ((i==0 || i==2) && s->lab94>=0);
+#endif
 #endif
     case START63:return i<5;
     case LINK63:return i==1 || i==3 || i==4;
@@ -330,7 +334,9 @@ static void paint63(H dc){
         line63(dc,1,L"DSP 미지원  ·  적용 방식",L"ARM 소프트웨어");
         line63(dc,2,L"음향 경로 빠른 갱신",p<0 ? L"확인 필요" : p&FAST94 ? L"0.25초" : L"1초");
         line63(dc,3,L"현재 미디어 및 음향 경로",L"열기");
+#ifdef OASIS_ARCHIVE94
         line63(dc,4,L"웰컴 · 굿바이 소리",L"미리 듣기");
+#endif
         return;
     }
 #endif
@@ -546,7 +552,11 @@ static void select63(int action){
     if(!row63(page,row))return;
 #ifdef OASIS_LAB94
     if(page==LAB94){
+#ifdef OASIS_ARCHIVE94
         if(row>=3)page63(row==3 ? MEDIA63 : TONES66);
+#else
+        if(row==3)page63(MEDIA63);
+#endif
         else h->setting_error=!save94(row);
         return;
     }

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+**OASIS 94 마감 · [R16.1 시험 결과](research/gd13my-hardware-acceleration/oasis94/README.md)** — 개선형 01의 순정 메뉴 가상 설치·콜드부팅 및 전체 재독 검증을 통과했다. 설치본 후방도 약 96ms 부분 표시가 남았다. [후속 R16.2 APP](research/gd13my-hardware-acceleration/oasis94/egg67.json)는 실험 탭에서 이스터에그 노출을 제거했다. 나머지 17개 동일, 완전한 설치 매체로 재검증하지 않았다. **정상 메뉴 복원 대기** — 다음 확인은 install-cold 영수증 331f0d77…에서 시작하는 R16 복원이다. 후방 첫 8쌍과 실폰 종료·재연결 및 독립 복구가 확보되기 전 실제 설치·USB·물리 DSP 금지. 사용자 창은 그대로 둔다. 새 지시 없이 개발을 재개하지 않는다.
+
 **OASIS 94 · 정상 가상 설치 통과** — R16.1 [설치 기록](research/gd13my-hardware-acceleration/oasis94/installed.json) 및 [독립 재검산](research/gd13my-hardware-acceleration/oasis94/install-retained.json). 정상 메뉴로 119→126, 표식 해제 후 21건 포함 APP 명령 5,046개, RBMedia 데이터·체인 변경 0, 지도 914개 유지. 설정 18개 중 GPS 로그만 변경. 콜드부팅 첫 메뉴 후 쓰기 4건까지 확인. 01 파일 목록 8de9b2ac…, 영수증 331f0d77…. **R16.1 다음 단계** — 완료 경계는 install-cold다. 원본 설치본과 일치하는 새 가상 설치의 후방 기록 이름은 `MatchedA011R16Enhanced26`이다. `Ram94Persist26`과 분리한다. 정상 메뉴 복원은 아직 실행하지 않았다. 준비 단계의 시간 제한 종료 기록에서 재개하지 않는다.
 
 **OASIS 94 · R16.1 현장 보관본** — [전체 재독](research/gd13my-hardware-acceleration/oasis94/receipt.json) 220개·7,915,336,410 논리 바이트, 색인 73237070…·오류 지문 거부. [삼성폰](research/gd13my-hardware-acceleration/oasis94/phone.json)은 기존 R14 WinCE 환경에서 동일한 수신기로 인증·첫 화면·TMAP 이동·FM 및 가상 후방 왕복. 이후 release와 순정 메뉴를 확인했다. goodbye와 실패 세부 코드는 관측되지 않아 정상 종료·원인·재연결은 미확인이다. **범위** — 현장 키트와 실폰 개인 화면은 PC에만 보관한다. R16.1 단독 인증이나 음악 소리, 물리 DSP, 부팅 불능 복구는 확인되지 않았다. 원본·인증 환경·사용자 창을 보존한다.
