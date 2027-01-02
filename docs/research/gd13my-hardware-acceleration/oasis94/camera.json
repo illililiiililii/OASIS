@@ -1,0 +1,141 @@
+{
+  "observation": {
+    "key": "Ram94Persist26",
+    "profile": "a011r15-enhanced",
+    "physical": false,
+    "files": 126,
+    "inputs": [
+      [
+        "consent",
+        12159542,
+        12159597
+      ],
+      [
+        "position",
+        16800000,
+        16800234
+      ],
+      [
+        "rear",
+        26000000,
+        26000217
+      ],
+      [
+        "clear",
+        27000000,
+        27000127
+      ],
+      [
+        "observe",
+        28000000,
+        28000032
+      ],
+      [
+        "end",
+        29500000,
+        29500153
+      ]
+    ],
+    "map_ready": true,
+    "returned": true,
+    "first8": "FAIL unverified LCD",
+    "black_dma": 3,
+    "pairs": 64,
+    "first": {
+      "seq": 4,
+      "edge": "dma",
+      "tick": 72100,
+      "keys": 55995,
+      "warning": 8005,
+      "guide": 0,
+      "count_match": false,
+      "guest_s": 2.200317,
+      "during": true,
+      "host_s": 5.490323,
+      "cpu_s": 5.125
+    },
+    "full": {
+      "seq": 5,
+      "edge": "dma",
+      "tick": 75246,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true,
+      "guest_s": 2.296326,
+      "during": true,
+      "host_s": 6.192446,
+      "cpu_s": 5.828125
+    },
+    "first_number": {
+      "seq": 5,
+      "edge": "dma",
+      "tick": 75246,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true,
+      "guest_s": 2.296326,
+      "during": true,
+      "host_s": 6.192446,
+      "cpu_s": 5.828125
+    },
+    "trace": "ecc38ce2c329a8f4a843968d8bb242d50a1073a60e22ca7979d76f6de90120a0",
+    "screens": {
+      "after": "4bf4b591e6f547a7a866ed3404a5aa1d06e4301898014722b30c7a7184594b06",
+      "back": "4bf4b591e6f547a7a866ed3404a5aa1d06e4301898014722b30c7a7184594b06",
+      "camera": "a89da24efbef7c0c1d775a9febe5c898c1e0c5b3dd6a983d53837e32048df8f5",
+      "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+      "map": "2f93167a1b6a21329a875bf9823a2e264ceb5f0ba7448fb6585d64d232488aa1"
+    },
+    "record674": {
+      "offset": 94470,
+      "length": 768081,
+      "sha256": "0b4b670f904569506ccb5268d1af70bd1c86962ec1859835191709acfbdc614b",
+      "first": 184,
+      "last": 1684,
+      "request_span": [
+        20363,
+        28838
+      ],
+      "observed_sectors": 1501
+    },
+    "dispatcher": "b4cc1a8fc9c591b01e991be7e1a46009061ab08d2da90e8ef36f597cffcc647e",
+    "runs": [
+      [
+        206834,
+        8
+      ],
+      [
+        210133,
+        8918
+      ],
+      [
+        219613,
+        123
+      ],
+      [
+        221831,
+        24449
+      ]
+    ],
+    "context": "f5b4a0e2ec00bdfc193392feb777948d4813984e442180331dedfbdda9c2bb27"
+  },
+  "milestones": {
+    "key": "Ram94Persist26",
+    "ddi_pairs": 290,
+    "lcd_pairs": 64,
+    "dma": 62138,
+    "image": 72100,
+    "warning": 72100,
+    "guide": 75246,
+    "full": 75246,
+    "black_dma": 3,
+    "first8": "FAIL unverified LCD",
+    "returned": true,
+    "release_after_clear": 12898
+  },
+  "installed": false,
+  "physical": false,
+  "release": false
+}

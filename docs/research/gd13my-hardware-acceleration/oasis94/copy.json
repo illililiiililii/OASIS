@@ -1,0 +1,37 @@
+{
+  "profile": "a011r15-enhanced",
+  "draw": "bb4739b01a5215192f2b9327567cbac2f557e4a9875315000cd2434f3307efe0",
+  "verdict": "FAIL unverified LCD",
+  "first_dma": 62138,
+  "owner": 59274,
+  "to_message": 7315,
+  "message_to_copy": 5233,
+  "copy_start": 71822,
+  "copy_end": 73774,
+  "copy_ticks": 1952,
+  "full": 75246,
+  "overlap": [
+    {
+      "seq": 4,
+      "edge": "dma",
+      "elapsed": 278,
+      "copied": [
+        80,
+        0
+      ],
+      "warning": 8005,
+      "guide": 0
+    },
+    {
+      "seq": 4,
+      "edge": "w1c",
+      "elapsed": 291,
+      "copied": [
+        83,
+        416
+      ],
+      "warning": 8005,
+      "guide": 0
+    }
+  ]
+}

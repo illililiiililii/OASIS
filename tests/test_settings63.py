@@ -8,6 +8,12 @@ class Settings63(unittest.TestCase):
     def test_r16_persistent_lab(self):
         arm.AudioPreemption.run_arm(self,'ce_oasis94_disk.c')
 
+    def test_pc_dsp_replay_and_quarantine(self):
+        path=arm.CC.parents[3]/'i30-gd13my/aare-build/h264bsd/src'
+        if not (path/'h264bsd_byte_stream.h').is_file():
+            self.skipTest('PC model decoder headers unavailable')
+        arm.AudioPreemption.run_arm(self,'ce_lab94_retire.c','-I'+str(path))
+
     def test_only_pc_dsp_model_can_consume_the_preference(self):
         arm.AudioPreemption.run_arm(self,'ce_lab94_decoder.c')
 

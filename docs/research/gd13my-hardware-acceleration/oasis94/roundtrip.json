@@ -1,0 +1,90 @@
+{
+  "source": "ac14b988fe5e1b92aeeec7b47847ff589e35750c8ca656e23197853831d875d6",
+  "pins": [
+    "8de9b2ac1cad52c12b14e3c9441c21aba2b5f317754bee48a8e7fee51ac13ee5",
+    "20d40de355cd654001c604553964e4caf133dd106aaf6897411e210b462ab637"
+  ],
+  "rollback": [
+    "4b034331585768b54755528c3f98181478e89129c352f5d30010cae5acd46be2",
+    "66f98f7f2ea82664df7d78948aab017f5d9923468d28f81c233814217475e259"
+  ],
+  "rows": [
+    {
+      "step": 0,
+      "kind": "start",
+      "files": 119,
+      "changed": 0,
+      "owned": 322419,
+      "original_media": [
+        14812,
+        167578
+      ],
+      "fat_copies_equal": true,
+      "nav_runs": 1,
+      "side_runs": null
+    },
+    {
+      "step": 1,
+      "kind": "install",
+      "files": 126,
+      "changed": 18,
+      "owned": 319749,
+      "original_media": [
+        14812,
+        167578
+      ],
+      "fat_copies_equal": true,
+      "nav_runs": 2,
+      "side_runs": 1
+    },
+    {
+      "step": 2,
+      "kind": "restore",
+      "files": 119,
+      "changed": 0,
+      "owned": 322419,
+      "original_media": [
+        14812,
+        167578
+      ],
+      "fat_copies_equal": true,
+      "nav_runs": 2,
+      "side_runs": null
+    },
+    {
+      "step": 3,
+      "kind": "install",
+      "files": 126,
+      "changed": 18,
+      "owned": 319749,
+      "original_media": [
+        14812,
+        167578
+      ],
+      "fat_copies_equal": true,
+      "nav_runs": 3,
+      "side_runs": 1
+    },
+    {
+      "step": 4,
+      "kind": "restore",
+      "files": 119,
+      "changed": 0,
+      "owned": 322419,
+      "original_media": [
+        14812,
+        167578
+      ],
+      "fat_copies_equal": true,
+      "nav_runs": 2,
+      "side_runs": null
+    }
+  ],
+  "ram_only": true,
+  "allocator": "PyFatFS",
+  "ce_menu": false,
+  "ce_cold_boot": false,
+  "power_loss_tested": false,
+  "physical": false,
+  "release": false
+}
