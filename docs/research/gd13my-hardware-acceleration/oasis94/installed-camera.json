@@ -1,0 +1,87 @@
+{
+  "key": "MatchedA011R16Enhanced26",
+  "profile": "a011r16-enhanced",
+  "physical": false,
+  "release": false,
+  "installed": true,
+  "files": 126,
+  "receipt": "331f0d77a325d07f31592c49d59592a5e36ab1917f307849d95820b107854e3b",
+  "trace": "d022251b2b527ffa876931535d2d622dd16786fa8b36c8938a0a9915e7c37396",
+  "context": "4809421e77c61f4247e2e22dc738ee8f843f0b66ba3ac3e7c4745353550f906b",
+  "map_ready": true,
+  "inputs": [
+    [
+      "consent",
+      12159542,
+      12159597
+    ],
+    [
+      "position",
+      16800000,
+      16800231
+    ],
+    [
+      "rear",
+      26000000,
+      26000202
+    ],
+    [
+      "clear",
+      27000000,
+      27000112
+    ],
+    [
+      "observe",
+      28000000,
+      28000018
+    ],
+    [
+      "end",
+      29500000,
+      29500136
+    ]
+  ],
+  "first8": "FAIL unverified LCD",
+  "pairs": 64,
+  "returned": true,
+  "first": {
+    "seq": 4,
+    "edge": "dma",
+    "tick": 73410,
+    "keys": 131195,
+    "warning": 8005,
+    "guide": 0,
+    "count_match": false
+  },
+  "full": {
+    "seq": 5,
+    "edge": "dma",
+    "tick": 76556,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "black_dma": 3,
+  "screens": {
+    "after": "6391e13ff0f0fd5c19a769bd80cc3626f1d0ae6936997dbd4acfba7bd68b6bb1",
+    "back": "6391e13ff0f0fd5c19a769bd80cc3626f1d0ae6936997dbd4acfba7bd68b6bb1",
+    "camera": "211f0e9d86b5b559d29894aec4d0d39d48ba9a91c20eb5afba7d7e70c78f7bab",
+    "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+    "map": "2f93167a1b6a21329a875bf9823a2e264ceb5f0ba7448fb6585d64d232488aa1"
+  },
+  "milestones": {
+    "key": "MatchedA011R16Enhanced26",
+    "ddi_pairs": 290,
+    "lcd_pairs": 64,
+    "dma": 63448,
+    "image": 73410,
+    "warning": 73410,
+    "guide": 76556,
+    "full": 76556,
+    "black_dma": 3,
+    "first8": "FAIL unverified LCD",
+    "returned": true,
+    "release_after_clear": 14175
+  }
+}
